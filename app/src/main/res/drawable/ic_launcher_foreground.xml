@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Знак «солнце» (.vmark в прототипе): ядро с ореолом, внутреннее и внешнее кольцо. Знак 56 на холсте 108. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- ореол -->
-    <path android:pathData="M54,54m-22,0a22,22 0 1,0 44,0a22,22 0 1,0 -44,0">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="22">
-                <item android:offset="0.4" android:color="#73007AFF"/>
-                <item android:offset="1" android:color="#00007AFF"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- внешнее кольцо -->
-    <path android:strokeColor="#59007AFF" android:strokeWidth="1.6" android:pathData="M54,54m-27.2,0a27.2,27.2 0 1,0 54.4,0a27.2,27.2 0 1,0 -54.4,0"/>
-    <!-- внутреннее кольцо -->
-    <path android:strokeColor="#B3007AFF" android:strokeWidth="2.2" android:pathData="M54,54m-17.4,0a17.4,17.4 0 1,0 34.8,0a17.4,17.4 0 1,0 -34.8,0"/>
-    <!-- ядро -->
-    <path android:fillColor="#FF007AFF" android:pathData="M54,54m-10.64,0a10.64,10.64 0 1,0 21.28,0a10.64,10.64 0 1,0 -21.28,0"/>
+<!-- Знак «пульс»: один удар линии из точек (как ui/PulseLine.kt), края затухают. Знак в безопасной зоне 66 из 108. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#383D7CF7" android:pathData="M26.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#993D7CF7" android:pathData="M31.60,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M37.20,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M42.80,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M48.40,68.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,51.20m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,45.60m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,40.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M54.00,34.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M59.60,73.60m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M59.60,68.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M65.20,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF3D7CF7" android:pathData="M70.80,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#993D7CF7" android:pathData="M76.40,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#383D7CF7" android:pathData="M82.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
 </vector>

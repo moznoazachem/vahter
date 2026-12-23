@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Знак «солнце» одним цветом для тематических значков Android 13+: ядро и два кольца, без ореола. -->
+<!-- Одноцветный знак «пульс» для тематических значков. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6" android:pathData="M54,54m-27.2,0a27.2,27.2 0 1,0 54.4,0a27.2,27.2 0 1,0 -54.4,0"/>
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:pathData="M54,54m-17.4,0a17.4,17.4 0 1,0 34.8,0a17.4,17.4 0 1,0 -34.8,0"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,54m-10.64,0a10.64,10.64 0 1,0 21.28,0a10.64,10.64 0 1,0 -21.28,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M26.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M31.60,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M37.20,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M42.80,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M48.40,68.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,51.20m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,45.60m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,40.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M54.00,34.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M59.60,73.60m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M59.60,68.00m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M65.20,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M70.80,56.80m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M76.40,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
+    <path android:fillColor="#FF000000" android:pathData="M82.00,62.40m-2.3,0a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0"/>
 </vector>

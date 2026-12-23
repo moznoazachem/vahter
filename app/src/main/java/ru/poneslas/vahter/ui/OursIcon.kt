@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -25,11 +26,11 @@ import androidx.compose.ui.unit.dp
 import ru.poneslas.vahter.assistant.SheetSt
 import ru.poneslas.vahter.assistant.VMark
 
-/** Значок «Вахтёр» (ui.js, oursIcon; .ours): бледно-янтарная плитка, в ней знак — ядро и два кольца. [live] — знак «слушает» (вступление). */
+/** Значок «Вахтёр»: белая плитка со знаком «пульс» — тот же рисунок, что у значка приложения (ic_launcher_foreground). */
 @Composable
 fun OursIcon(size: Dp, radius: Dp = size * 0.31f, live: Boolean = false) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(radius))
-        .background(Brush.radialGradient(0f to Color(0xFFFFF8E6), .55f to Color(0xFFFBEFD2), 1f to Color(0xFFD6EAFF))), contentAlignment = Alignment.Center) {
-        VMark(if (live) SheetSt.REC else SheetSt.IDLE, size * .74f, still = !live, fake = live)
+    Box(Modifier.size(size).clip(RoundedCornerShape(radius)).background(Color.White), contentAlignment = Alignment.Center) {
+        // знак занимает середину холста 108 (безопасная зона 66) — увеличиваем, чтобы в плитке он был того же размера, что на значке
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(ru.poneslas.vahter.R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f))
     }
 }
