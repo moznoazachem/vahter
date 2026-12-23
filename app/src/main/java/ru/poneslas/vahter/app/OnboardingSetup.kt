@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
     var keyOpen by remember { mutableStateOf(false) }
     val legacy by app.voice.legacy.collectAsState()
     val fromPisar by app.voice.fromPisar.collectAsState()
+    LaunchedEffect(r) { key.lookInPisar() }   // вернулись в приложение — Писарь могли поставить или дать ему ключ
 
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(tr(R.string.onb_setup_h), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
@@ -123,11 +125,13 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             )
             StepRow(
                 done = st.brain, busy = key.checking, title = tr(R.string.onb_brain),
-                sub = if (st.brain) tr(R.string.onb_brain_done) else tr(R.string.onb_brain_sub),
+                sub = when { st.brain -> tr(R.string.onb_brain_done); key.inPisar && !keyOpen -> tr(R.string.onb_brain_pisar); else -> tr(R.string.onb_brain_sub) },
                 action = when {
                     st.brain -> null
-                    !keyOpen -> tr(R.string.onb_key) to { keyOpen = true }
                     key.checking -> null
+                    // Ключ уже есть в Писаре: взять одним нажатием; не подошёл — раскрыть поле с причиной.
+                    key.inPisar && !keyOpen -> tr(R.string.onb_take) to { keyOpen = true; key.takeFromPisar(scope) }
+                    !keyOpen -> tr(R.string.onb_key) to { keyOpen = true }
                     else -> tr(R.string.ui_connect) to { key.connect(scope) }
                 },
             )

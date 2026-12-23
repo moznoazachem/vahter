@@ -50,6 +50,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.LaunchedEffect
+import ru.poneslas.vahter.voice.PisarLink
 
 /** Состояние ключа: поле, проверка, итог. В мастере «Подключить» — главная кнопка внизу, поэтому состояние снаружи. */
 class KeyCtl(val brain: BrainDesc) {
@@ -68,6 +71,21 @@ class KeyCtl(val brain: BrainDesc) {
             checking = false
             status = r.ok to r.text
             if (r.ok) { app.setKey(brain.id, k); key = ""; onDone?.invoke() }
+        }
+    }
+
+    /** В Гига Писаре уже есть ключ этого мозга (voice/PisarLink.kt): можно взять его, а не вводить второй раз. */
+    var inPisar by mutableStateOf(false)
+    suspend fun lookInPisar() { inPisar = withContext(Dispatchers.IO) { PisarLink.hasBrainKey(App.instance, brain.id) } }
+
+    /** «Взять ключ из Гига Писаря»: забрать, проверить связь и сохранить — тот же путь, что у введённого руками. */
+    fun takeFromPisar(scope: CoroutineScope, onDone: (() -> Unit)? = null) {
+        if (checking) return
+        scope.launch {
+            val k = withContext(Dispatchers.IO) { PisarLink.brainKey(App.instance, brain.id) }
+            if (k.isNullOrBlank()) { inPisar = false; status = false to tr(R.string.key_pisar_gone); return@launch }
+            key = k.trim()
+            connect(scope, onDone)
         }
     }
 }
@@ -102,6 +120,9 @@ fun KeyEditor(brain: BrainDesc, onboarding: Boolean = false, ctl: KeyCtl = remem
             }
             IconBtn(Ic.paste, tr(R.string.key_paste), tint = Ink.soft) { clipboard.getText()?.text?.trim()?.let { ctl.key = it } }
         }
+        LaunchedEffect(keyV) { ctl.lookInPisar() }
+        if (ctl.inPisar && !has && !ctl.checking) Text(tr(R.string.key_from_pisar), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
+            modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50)).background(Ink.localT).clickable { ctl.takeFromPisar(scope, onDone) }.padding(horizontal = 14.dp, vertical = 8.dp))
         if (onboarding) Text(tr(R.string.key_where), fontSize = 12.5.sp, color = Ink.soft, modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 10.dp))
         else Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.End) {
             PrimaryButton(if (ctl.checking) tr(R.string.key_checking) else tr(R.string.key_check), enabled = ctl.canCheck) { ctl.connect(scope, onDone) }

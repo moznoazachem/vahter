@@ -778,4 +778,8 @@
     <string name="voice_model_name_v3">GigaAM v3</string>
     <string name="voice_from_pisar">Из Гига Писаря · уже на телефоне</string>
     <string name="voice_from_pisar_long">Общая с Гига Писарем · на телефоне одна · голос не уходит наружу</string>
+    <string name="key_from_pisar">Взять ключ из Гига Писаря</string>
+    <string name="key_pisar_gone">В Гига Писаре ключа уже нет — введите свой</string>
+    <string name="onb_brain_pisar">DeepSeek · ключ есть в Гига Писаре</string>
+    <string name="onb_take">Взять</string>
 </resources>

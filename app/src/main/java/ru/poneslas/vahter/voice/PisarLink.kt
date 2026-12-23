@@ -34,6 +34,16 @@ object PisarLink {
         authority(ctx)?.let { call(ctx, it, "status", null)?.getBoolean("ready") } == true
     } catch (_: Exception) { false }
 
+    /** У Писаря сохранён ключ этого мозга (например, «deepseek»). Сам ключ не передаётся. Не с главного потока. */
+    fun hasBrainKey(ctx: Context, brainId: String): Boolean = try {
+        authority(ctx)?.let { call(ctx, it, "brain_has", Bundle().apply { putString("provider", brainId) })?.getBoolean("has") } == true
+    } catch (_: Exception) { false }
+
+    /** Ключ мозга из Писаря — только по нажатию человека («Взять ключ из Гига Писаря»). Не с главного потока. */
+    fun brainKey(ctx: Context, brainId: String): String? = try {
+        authority(ctx)?.let { call(ctx, it, "brain_key", Bundle().apply { putString("provider", brainId) })?.getString("key") }
+    } catch (_: Exception) { null }
+
     /** Распознать запись (16 кГц, моно) у Писаря. Бросает исключение, если Писарь недоступен или ответил ошибкой. */
     fun transcribe(ctx: Context, pcm: ShortArray): String {
         val authority = authority(ctx) ?: error("Гига Писарь недоступен")
