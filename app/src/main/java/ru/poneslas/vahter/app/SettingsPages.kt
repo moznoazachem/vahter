@@ -539,7 +539,7 @@ fun AboutPage(a: MainActivity) {
                 is Updates.State.Checking -> tr(R.string.upd_checking)
                 is Updates.State.UpToDate -> tr(R.string.upd_latest)
                 is Updates.State.CheckFailed -> tr(R.string.upd_failed)
-                else -> tr(R.string.about_stable)
+                else -> if (Updates.enabled) tr(R.string.about_stable) else tr(R.string.upd_off)
             }, fontSize = 13.sp, color = Ink.soft)
         }
         when (val st = up) {
@@ -561,6 +561,6 @@ fun AboutPage(a: MainActivity) {
             }
             else -> {}
         }
-        PageSection(null) { Item(tr(R.string.upd_check), tr(R.string.upd_check_sub), icon = Ic.dl) { Updates.checkNow(a) } }
+        if (Updates.enabled) PageSection(null) { Item(tr(R.string.upd_check), tr(R.string.upd_check_sub), icon = Ic.dl) { Updates.checkNow(a) } }
     }
 }

@@ -23,6 +23,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.Locale
+import ru.poneslas.vahter.BuildConfig
 
 /**
  * Обновления как в Docsy: свой манифест `update.json` в репозитории (версия, ссылка на APK в Releases, sha256, что нового),
@@ -31,9 +32,11 @@ import java.util.Locale
  * (наш выпускной ключ). Разрешение «Установка неизвестных приложений» — по ходу, после возврата установка продолжается сама.
  */
 object Updates {
-    /** Манифест и откуда разрешено качать: публичный репозиторий Vahter (Бэклог 22.10). */
-    const val MANIFEST = "https://raw.githubusercontent.com/poneslas/vahter/main/update.json"
-    private const val APK_PREFIX = "https://github.com/poneslas/vahter/releases/download/"
+    /** Манифест и откуда разрешено качать: свой репозиторий из сборки (vahter.update.repo в local.properties). Пусто — выключено. */
+    private val REPO = BuildConfig.UPDATE_REPO
+    val enabled get() = REPO.isNotEmpty()
+    private val MANIFEST = "https://raw.githubusercontent.com/$REPO/main/update.json"
+    private val APK_PREFIX = "https://github.com/$REPO/releases/download/"
     private const val CHECK_EVERY_MS = 24 * 60 * 60_000L
 
     data class Release(val version: String, val code: Int, val url: String, val sha256: String, val size: Long, val notes: String)
@@ -59,6 +62,7 @@ object Updates {
 
     /** Вернулись в приложение: проверить, если с прошлого раза прошли сутки. */
     fun onAppResume(ctx: Context) {
+        if (!enabled) return
         val last = prefs(ctx).getLong("checked", 0)
         if (System.currentTimeMillis() - last > CHECK_EVERY_MS && state.value !is State.Downloading) checkNow(ctx)
         // вернулись из «Установка неизвестных приложений» — продолжить установку
@@ -66,6 +70,7 @@ object Updates {
     }
 
     fun checkNow(ctx: Context) {
+        if (!enabled) return
         if (state.value is State.Downloading || state.value is State.Checking) return
         val app = ctx.applicationContext
         state.value = State.Checking

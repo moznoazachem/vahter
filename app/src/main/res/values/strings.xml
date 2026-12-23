@@ -772,4 +772,5 @@
     <string name="onb_try_say">Скажи, например:</string>
     <string name="onb_try_phrase">«Поставь таймер на минуту»</string>
     <string name="onb_try_wait">Делаю…</string>
+    <string name="upd_off">Обновления в этой сборке выключены</string>
 </resources>

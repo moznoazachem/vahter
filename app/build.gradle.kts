@@ -40,13 +40,21 @@ android {
     // При установке Android их распаковывает; на работу распознавания не влияет.
     packaging { jniLibs { useLegacyPackaging = true } }
 
+    // Откуда приходят обновления: свой репозиторий на GitHub («владелец/имя»), где лежат update.json и выпуски, подписанные
+    // нашим ключом. Пусто — проверка выключена: чужой update.json предложил бы APK с другой подписью, Android его не поставит.
+    val updateRepo = (localProps.getProperty("vahter.update.repo") ?: "").trim()
+    require(updateRepo.isEmpty() || Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+").matches(updateRepo)) { "vahter.update.repo: владелец/имя" }
+    buildFeatures { buildConfig = true }
+
     buildTypes {
         release {
             isMinifyEnabled = false   // распознавание (onnxruntime) ходит через JNI — ужимать код без правил нельзя
+            buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
             if (releaseStore != null) signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isMinifyEnabled = false
+            buildConfigField("String", "UPDATE_REPO", "\"\"")   // .dev — другой пакет: выпускной APK его не обновит
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
         }
