@@ -465,7 +465,7 @@ private fun Field(value: String, hint: String, bad: Boolean = false, paste: (() 
 }
 
 
-private fun policyWord(p: Policy) = when (p) { Policy.AUTO -> tr(R.string.actions_policy_auto); Policy.ASK -> tr(R.string.actions_policy_ask); Policy.OFF -> tr(R.string.actions_policy_off) }
+internal fun policyWord(p: Policy) = when (p) { Policy.AUTO -> tr(R.string.actions_policy_auto); Policy.ASK -> tr(R.string.actions_policy_ask); Policy.OFF -> tr(R.string.actions_policy_off) }
 
 /** Строка «Как позвать Вахтёра»: заголовок, подпись, предупреждение (ui.js, callStatus). */
 private fun callStatus(a: MainActivity, role: Boolean, probe: Boolean?): Triple<String, String, Boolean> {

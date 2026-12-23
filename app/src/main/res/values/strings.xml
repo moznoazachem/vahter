@@ -749,4 +749,27 @@
     <string name="hermes_check_tls">Сертификат сервера недействителен.</string>
     <string name="mode_brain_pick">Мозг режима</string>
     <string name="mode_brain_hermes_off">Hermes не подключён</string>
+    <!-- Новый первый запуск (app/Onboarding.kt, app/OnboardingSetup.kt): «Настроим» и «Попробуй», на «ты» -->
+    <string name="onb_setup_h">Настроим</string>
+    <string name="onb_left_n">Осталось %1$d шага — около минуты</string>
+    <string name="onb_left_1">Остался один шаг</string>
+    <string name="onb_left_0">Всё готово</string>
+    <string name="onb_need">Чтобы работал</string>
+    <string name="onb_voice_sub">GigaAM, 225 МБ · голос не уходит с телефона</string>
+    <string name="onb_voice_dl">Скачиваю · %1$d %%</string>
+    <string name="onb_voice_done">Готово · распознаёт без сети</string>
+    <string name="onb_btn">Боковая кнопка</string>
+    <string name="onb_btn_done">Готово · Вахтёр на боковой кнопке</string>
+    <string name="onb_brain">Мозг</string>
+    <string name="onb_brain_sub">DeepSeek · нужен ключ</string>
+    <string name="onb_brain_done">DeepSeek · на связи</string>
+    <string name="onb_key">Ключ</string>
+    <string name="onb_need_note">Без мозга работают будильник, таймер и команды телефона.</string>
+    <string name="onb_may">Что Вахтёру можно</string>
+    <string name="onb_may_note">Доступы Android попросим, когда понадобятся. Всё меняется в настройках.</string>
+    <string name="onb_try_h">Попробуй</string>
+    <string name="onb_try_p">Зажми микрофон, скажи и отпусти. Так же — по боковой кнопке из любого приложения.</string>
+    <string name="onb_try_say">Скажи, например:</string>
+    <string name="onb_try_phrase">«Поставь таймер на минуту»</string>
+    <string name="onb_try_wait">Делаю…</string>
 </resources>

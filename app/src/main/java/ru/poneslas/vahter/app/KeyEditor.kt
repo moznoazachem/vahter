@@ -106,7 +106,7 @@ fun KeyEditor(brain: BrainDesc, onboarding: Boolean = false, ctl: KeyCtl = remem
         else Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.End) {
             PrimaryButton(if (ctl.checking) tr(R.string.key_checking) else tr(R.string.key_check), enabled = ctl.canCheck) { ctl.connect(scope, onDone) }
         }
-        KeyResult(ctl, reserve = onboarding)
+        KeyResult(ctl, reserve = false)   // в «Настроим» поле внутри карточки: место под итог не держим
         if (onboarding) Row(Modifier.padding(start = 2.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(Ic.info), null, Modifier.size(16.dp), tint = Ink.soft)
             Spacer(Modifier.width(8.dp))
