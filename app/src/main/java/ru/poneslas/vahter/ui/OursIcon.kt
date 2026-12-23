@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import ru.poneslas.vahter.assistant.SheetSt
 import ru.poneslas.vahter.assistant.VMark
 
-/** Значок «Вахтёр»: белая плитка со знаком «пульс» — тот же рисунок, что у значка приложения (ic_launcher_foreground). */
+/** Значок «Вахтёр»: белая плитка со знаком «волна» — тот же рисунок, что у значка приложения (ic_launcher_foreground). */
 @Composable
 fun OursIcon(size: Dp, radius: Dp = size * 0.31f, live: Boolean = false) {
     Box(Modifier.size(size).clip(RoundedCornerShape(radius)).background(Color.White), contentAlignment = Alignment.Center) {
