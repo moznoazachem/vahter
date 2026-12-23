@@ -13,6 +13,7 @@ import ru.poneslas.vahter.pisar.audio.AudioRecorder
 import ru.poneslas.vahter.pisar.model.ModelDownload
 import ru.poneslas.vahter.pisar.model.ModelManager
 import ru.poneslas.vahter.pisar.speech.GigaAmOnnxRecognizer
+import ru.poneslas.vahter.pisar.text.Dashes
 import ru.poneslas.vahter.pisar.audio.LevelMeter
 
 /**
@@ -66,7 +67,7 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
         return withContext(Dispatchers.IO) {
             val audio = recorder.stop()
             if (audio.size < AudioRecorder.SAMPLE_RATE / 5) return@withContext Result.TooShort
-            runCatching { recognizer.transcribe(audio).trim() }.fold(
+            runCatching { Dashes.removed(recognizer.transcribe(audio)).trim() }.fold(
                 { if (it.isBlank()) Result.Empty else Result.Text(it) },
                 { Result.Failed(it.message ?: it.javaClass.simpleName) },
             )
@@ -86,5 +87,5 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     }
 
     /** Распознать готовую запись — для системного распознавателя ([RecognizerService]) и отладки. */
-    fun transcribe(pcm: ShortArray): String = recognizer.transcribe(pcm)
+    fun transcribe(pcm: ShortArray): String = Dashes.removed(recognizer.transcribe(pcm))   // v4 пишет длинные тире — как в Писаре, в запятые
 }

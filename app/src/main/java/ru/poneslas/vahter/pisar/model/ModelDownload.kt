@@ -1,4 +1,4 @@
-// Перенесено из Гига Писаря для Android 0.2.11 (MIT, (c) 2026 moznoazachem), github.com/moznoazachem/giga-pisar-android.
+// Перенесено из Гига Писаря для Android 0.2.20 (MIT, (c) 2026 moznoazachem), github.com/moznoazachem/giga-pisar-android.
 // Правки — только пакет, строки и то, что помечено «Вахтёр:».
 package ru.poneslas.vahter.pisar.model
 
@@ -11,9 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import ru.poneslas.vahter.R
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 /**
  * The model download, kept out of the screen that started it: turning the phone recreates
@@ -46,15 +43,15 @@ object ModelDownload {
                 _state.value =
                     try {
                         manager.download { value -> _state.value = State.Running(value) }
-                        if (!manager.isInstalled()) {
+                        if (!manager.isNewInstalled()) {
                             State.Failed(app.getString(R.string.model_verification_failed))
                         } else {
                             State.Done
                         }
                     } catch (e: Throwable) {
-                        if (e is UnknownHostException ||
-                            e is ConnectException ||
-                            e is SocketTimeoutException
+                        if (e is java.net.UnknownHostException ||
+                            e is java.net.ConnectException ||
+                            e is java.net.SocketTimeoutException
                         ) {
                             // A DNS or connection failure reads like a server problem; it is the phone's network.
                             State.Failed(app.getString(R.string.download_no_network))

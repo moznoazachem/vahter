@@ -153,7 +153,7 @@
     <string name="set_modes_sub">Название, промпт, что принимает</string>
     <string name="set_voice">Голос</string>
     <string name="set_voice_title">Распознавание речи</string>
-    <string name="set_voice_ready">GigaAM · на телефоне · 225 МБ</string>
+    <string name="set_voice_ready">GigaAM v4 · на телефоне · 250 МБ</string>
     <string name="set_voice_loading">Качается: %1$s %%</string>
     <string name="set_mic">Микрофон</string>
     <string name="set_mic_ask">Спросит при первой записи</string>
@@ -241,7 +241,7 @@
     <string name="phone_screen">Экран</string>
     <string name="voice_ready_h">Всё готово</string>
     <string name="voice_ready_p">Зажмите микрофон, скажите что-нибудь и отпустите.</string>
-    <string name="voice_about">GigaAM, 225 МБ. Скачивается один раз, потом голос распознаётся без интернета. Лучше по Wi-Fi.</string>
+    <string name="voice_about">GigaAM v4 от Сбера, 172 МБ. Понимает русский и английские слова. Скачивается один раз, потом голос распознаётся без интернета. Лучше по Wi-Fi.</string>
     <string name="voice_download">Скачать</string>
     <string name="voice_retry">Попробовать ещё раз</string>
     <string name="voice_error">Ошибка загрузки: %1$s</string>
@@ -663,8 +663,8 @@
     <string name="hermes_token_stored">Ключ телефона</string>
     <string name="hermes_token_stored_sub">Только на этом телефоне, в защищённом хранилище</string>
     <string name="voice_model_h">Модель</string>
-    <string name="voice_model_name">GigaAM v3</string>
-    <string name="voice_model_ready">На телефоне · 225 МБ · голос не уходит наружу</string>
+    <string name="voice_model_name">GigaAM v4</string>
+    <string name="voice_model_ready">На телефоне · 250 МБ · голос не уходит наружу</string>
     <string name="voice_try_h">Проверить</string>
     <string name="voice_try_note">Та же кнопка, что в листе: удержать — сказать — отпустить; вверх — без рук; влево — отмена.</string>
     <string name="brain_step_search">Ищу: %1$s</string>
@@ -755,7 +755,7 @@
     <string name="onb_left_1">Остался один шаг</string>
     <string name="onb_left_0">Всё готово</string>
     <string name="onb_need">Чтобы работал</string>
-    <string name="onb_voice_sub">GigaAM, 225 МБ · голос не уходит с телефона</string>
+    <string name="onb_voice_sub">GigaAM v4, 172 МБ · голос не уходит с телефона</string>
     <string name="onb_voice_dl">Скачиваю · %1$d %%</string>
     <string name="onb_voice_done">Готово · распознаёт без сети</string>
     <string name="onb_btn">Боковая кнопка</string>
