@@ -773,4 +773,7 @@
     <string name="onb_try_phrase">«Поставь таймер на минуту»</string>
     <string name="onb_try_wait">Делаю…</string>
     <string name="upd_off">Обновления в этой сборке выключены</string>
+    <string name="voice_legacy_sub">GigaAM v3 · есть v4: понимает английские слова, 172 МБ</string>
+    <string name="voice_upgrade">Обновить</string>
+    <string name="voice_model_name_v3">GigaAM v3</string>
 </resources>

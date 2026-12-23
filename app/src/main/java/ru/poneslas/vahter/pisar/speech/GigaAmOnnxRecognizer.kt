@@ -41,6 +41,20 @@ class GigaAmOnnxRecognizer(
      * Any length: a take longer than the model hears at once is cut at pauses into
      * pieces of up to [CHUNK_SECONDS], recognized one by one and joined.
      */
+    /**
+     * Вахтёр: прогрев без распознавания. transcribe() на тишине при v4 выходит раньше загрузки модели (проверка громкости),
+     * поэтому сессии открываем здесь; заодно закрываем v3, если её уже сменила v4 — 225 МБ не держим в памяти зря.
+     */
+    @Synchronized
+    fun prepare() {
+        if (modelManager.isNewInstalled()) {
+            session?.close(); session = null; vocabulary = null
+            openNew()
+        } else {
+            transcribe(ShortArray(AudioRecorder.SAMPLE_RATE))
+        }
+    }
+
     @Synchronized
     fun transcribe(pcm: ShortArray): String {
         require(pcm.isNotEmpty()) {
@@ -116,6 +130,8 @@ class GigaAmOnnxRecognizer(
         if (encoder != null && advance != null && pieces != null) return
         val options = OrtSession.SessionOptions()
         options.setIntraOpNumThreads(max(2, Runtime.getRuntime().availableProcessors() - 1))
+        // Вахтёр: потоки ORT после распознавания засыпают сразу, а не крутятся вхолостую — Вахтёр живёт в фоне весь день.
+        options.addConfigEntry("session.intra_op.allow_spinning", "0")
         try {
             if (encoder == null) encoder = environment.createSession(modelManager.file(ModelConfig.ENCODER_FILE_NAME).absolutePath, options)
             if (advance == null) advance = environment.createSession(modelManager.file(ModelConfig.ADVANCE_FILE_NAME).absolutePath, options)

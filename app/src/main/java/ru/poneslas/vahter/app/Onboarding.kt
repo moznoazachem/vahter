@@ -20,6 +20,7 @@ import ru.poneslas.vahter.ui.PrimaryButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.LaunchedEffect
 import ru.poneslas.vahter.R
+import androidx.lifecycle.repeatOnLifecycle
 import ru.poneslas.vahter.core.FeedItem
 import ru.poneslas.vahter.core.Modes
 import ru.poneslas.vahter.ui.PulseLine
@@ -197,9 +198,22 @@ private fun ColumnScope.TryStep(activity: MainActivity, installed: Boolean, mic:
     val feed = state.saved.feeds[Modes.MAIN].orEmpty()
     val mine = sentId?.let { id -> feed.indexOfFirst { it.id == id } }?.takeIf { it >= 0 }
     val me = mine?.let { feed[it] as? FeedItem.Me }
-    val reply = mine?.let { feed.drop(it + 1).firstOrNull { f -> f is FeedItem.Act || f is FeedItem.Ai || f is FeedItem.Card } }
+    val reply = mine?.let { feed.drop(it + 1).firstOrNull { f -> f is FeedItem.Act || f is FeedItem.Ai || f is FeedItem.Card || f is FeedItem.Err } }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(reply) { while (reply is FeedItem.Act && reply.countdown) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(250) } }
+    // Отсчёт — раз в секунду, по границе секунды; дошёл до нуля — стоп. Свернули приложение — не тикаем (STARTED).
+    val life = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(reply, life) {
+        val r = reply as? FeedItem.Act ?: return@LaunchedEffect
+        val at = r.at ?: return@LaunchedEffect
+        if (!r.countdown) return@LaunchedEffect
+        life.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                if (now >= at) break
+                kotlinx.coroutines.delay(1000 - (at - now) % 1000 + 5)
+            }
+        }
+    }
 
     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         val center = TextAlign.Center
@@ -217,6 +231,7 @@ private fun ColumnScope.TryStep(activity: MainActivity, installed: Boolean, mic:
                     }
                     is FeedItem.Ai -> Text(reply.text, fontSize = 16.sp, color = Ink.ink, modifier = Modifier.fillMaxWidth())
                     is FeedItem.Card -> Text(reply.title, fontSize = 16.sp, color = Ink.ink, modifier = Modifier.fillMaxWidth())
+                    is FeedItem.Err -> Text(reply.text, fontSize = 15.sp, color = Ink.danger, modifier = Modifier.fillMaxWidth())
                     else -> Text(tr(R.string.onb_try_wait), fontSize = 15.sp, color = Ink.soft)
                 }
                 Spacer(Modifier.height(18.dp))

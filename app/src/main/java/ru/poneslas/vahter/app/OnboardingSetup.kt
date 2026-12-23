@@ -80,6 +80,7 @@ fun setupState(activity: MainActivity): SetupState {
 @Composable
 fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, scope: CoroutineScope) {
     val app = App.instance
+    @Suppress("UNUSED_VARIABLE") val r = activity.resumed.intValue   // вернулись из системы — перечитать роль, микрофон, уведомления
     val state by app.conversation.state.collectAsState()
     val dl by ModelDownload.state.collectAsState()
     val running = dl as? ModelDownload.State.Running
@@ -87,6 +88,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
     val mic = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val role = activity.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)
     var keyOpen by remember { mutableStateOf(false) }
+    val legacy by app.voice.legacy.collectAsState()
 
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(tr(R.string.onb_setup_h), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
@@ -97,13 +99,15 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             StepRow(
                 done = st.voice, busy = running != null, title = tr(R.string.wiz_voice_h),
                 sub = when {
-                    st.voice -> tr(R.string.onb_voice_done)
                     running != null -> tr(R.string.onb_voice_dl, running.percent)
+                    st.voice && legacy -> tr(R.string.voice_legacy_sub)
+                    st.voice -> tr(R.string.onb_voice_done)
                     error != null -> tr(R.string.voice_error, error)
                     else -> tr(R.string.onb_voice_sub)
                 },
                 progress = running?.percent,
-                action = if (!st.voice && running == null) (if (error == null) tr(R.string.voice_download) else tr(R.string.wiz_voice_retry)) to {
+                action = if (st.voice && legacy && running == null) tr(R.string.voice_upgrade) to { ModelDownload.start(activity) }
+                else if (!st.voice && running == null) (if (error == null) tr(R.string.voice_download) else tr(R.string.wiz_voice_retry)) to {
                     // «Скачать» — и сразу системный запрос микрофона, пока качается модель.
                     ModelDownload.start(activity); if (!mic && !state.settings.micAsked) activity.askMic()
                 } else null,

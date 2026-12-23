@@ -6,6 +6,7 @@ import ru.poneslas.vahter.ui.Item
 import ru.poneslas.vahter.ui.Ic
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import ru.poneslas.vahter.ui.TryVoice
 import androidx.compose.ui.platform.LocalContext
 import ru.poneslas.vahter.ui.PrimaryButton
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import ru.poneslas.vahter.ui.ScrollPage
 import ru.poneslas.vahter.pisar.model.ModelDownload
 import androidx.compose.foundation.layout.Column
@@ -45,8 +47,15 @@ fun VoicePage(onBack: () -> Unit) {
     FormPage {
         PageSection(tr(R.string.voice_model_h)) {
             val pct = (dl as? ModelDownload.State.Running)?.percent
-            Item(tr(R.string.voice_model_name), when { installed -> tr(R.string.voice_model_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
+            val legacy by app.voice.legacy.collectAsState()
+            val ctx = LocalContext.current
+            Item(if (legacy) tr(R.string.voice_model_name_v3) else tr(R.string.voice_model_name),
+                when { pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.voice_model_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
                 warn = !installed && pct == null, icon = Ic.wave)
+            // Стоит v3 — v4 качается рядом, старая работает, пока новая не готова (как в Писаре).
+            if (legacy && pct == null) Row(Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+                PrimaryButton(tr(R.string.voice_upgrade)) { ModelDownload.start(ctx) }
+            }
         }
         if (installed) PageSection(tr(R.string.voice_try_h), tr(R.string.voice_try_note)) {
             Box(Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)) { TryVoice() }

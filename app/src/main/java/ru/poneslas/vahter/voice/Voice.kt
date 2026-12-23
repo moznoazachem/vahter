@@ -38,13 +38,16 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
 
     private val _installed = MutableStateFlow(model.isInstalled())
     val installed: StateFlow<Boolean> = _installed
+    /** Стоит старая GigaAM v3 (с выпусков до v4): работает, но интерфейс предлагает скачать v4 — она понимает английские слова. */
+    private val _legacy = MutableStateFlow(model.isLegacyInstalled() && !model.isNewInstalled())
+    val legacy: StateFlow<Boolean> = _legacy
     private val _recording = MutableStateFlow(false)
     val recording: StateFlow<Boolean> = _recording
 
     init {
         scope.launch {
             ModelDownload.state.collect {
-                if (it is ModelDownload.State.Done) { _installed.value = model.isInstalled(); warmUp() }
+                if (it is ModelDownload.State.Done) { _installed.value = model.isInstalled(); _legacy.value = model.isLegacyInstalled() && !model.isNewInstalled(); warmUp() }
             }
         }
     }
@@ -83,7 +86,7 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     /** Первое распознавание грузит модель: делаем его заранее, на секунде тишины. */
     fun warmUp() {
         if (!_installed.value) return
-        scope.launch(Dispatchers.IO) { runCatching { recognizer.transcribe(ShortArray(AudioRecorder.SAMPLE_RATE)) } }
+        scope.launch(Dispatchers.IO) { runCatching { recognizer.prepare() } }   // v4 тишину не распознаёт — открываем сессии напрямую
     }
 
     /** Распознать готовую запись — для системного распознавателя ([RecognizerService]) и отладки. */
