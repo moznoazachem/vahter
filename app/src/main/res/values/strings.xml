@@ -280,7 +280,7 @@
     <string name="mode_dictate_hint">Зажмите и надиктуйте — допишется в конец. Можно поправить руками.</string>
     <string name="ui_later">Позже</string>
     <string name="ui_next">Далее</string>
-    <string name="wiz_voice_h">Голос на телефоне</string>
+    <string name="wiz_voice_h">Распознавание речи</string>
     <string name="wiz_voice_progress">Скачиваю голос — %1$s %% · можно идти дальше</string>
     <string name="wiz_voice_retry">Ещё раз</string>
     <string name="wiz_voice_mic_sub">Нужен для голосового ввода</string>
