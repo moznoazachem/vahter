@@ -26,13 +26,16 @@ android {
 
     // Выпускная подпись — из local.properties (не в git): ключ лежит вне репозитория. Нет записей — выпускная сборка без подписи.
     val localProps = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
-    val releaseStore = localProps.getProperty("vahter.release.storeFile")
+    // Вариант: vahter.release.keyProps=/путь/к/android.properties — тот же файл, что у Гига Писаря (GIGA_PISAR_RELEASE_*):
+    // подпись одна на оба приложения, поэтому они доверяют друг другу (общий голос), а пароли лежат в одном месте.
+    val keyProps = localProps.getProperty("vahter.release.keyProps")?.let { p -> Properties().apply { file(p).inputStream().use { load(it) } } }
+    val releaseStore = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_FILE") ?: localProps.getProperty("vahter.release.storeFile")
     signingConfigs {
         if (releaseStore != null) create("release") {
             storeFile = file(releaseStore)
-            storePassword = localProps.getProperty("vahter.release.storePassword")
-            keyAlias = localProps.getProperty("vahter.release.keyAlias")
-            keyPassword = localProps.getProperty("vahter.release.keyPassword")
+            storePassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_PASSWORD") ?: localProps.getProperty("vahter.release.storePassword")
+            keyAlias = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_ALIAS") ?: localProps.getProperty("vahter.release.keyAlias")
+            keyPassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_PASSWORD") ?: localProps.getProperty("vahter.release.keyPassword")
         }
     }
 

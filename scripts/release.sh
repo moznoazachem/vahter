@@ -10,7 +10,7 @@ notes="${1:?Что нового: scripts/release.sh \"текст\"}"
 prop() { grep "^$1=" local.properties 2>/dev/null | head -1 | cut -d= -f2- | tr -d ' ' || true; }
 repo=$(prop vahter.update.repo)
 [[ -n "$repo" ]] || { echo "нет vahter.update.repo=владелец/имя в local.properties"; exit 1; }
-[[ -n "$(prop vahter.release.storeFile)" ]] || { echo "нет ключа подписи (vahter.release.*) в local.properties"; exit 1; }
+[[ -n "$(prop vahter.release.storeFile)$(prop vahter.release.keyProps)" ]] || { echo "нет ключа подписи (vahter.release.*) в local.properties"; exit 1; }
 [[ -z "$(git status --porcelain -- app)" ]] || { echo "в app/ есть несохранённые правки — сначала коммит"; exit 1; }
 
 ver=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
