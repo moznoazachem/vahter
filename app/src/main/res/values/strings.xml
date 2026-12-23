@@ -776,4 +776,6 @@
     <string name="voice_legacy_sub">GigaAM v3 · есть v4: понимает английские слова, 172 МБ</string>
     <string name="voice_upgrade">Обновить</string>
     <string name="voice_model_name_v3">GigaAM v3</string>
+    <string name="voice_from_pisar">Из Гига Писаря · уже на телефоне</string>
+    <string name="voice_from_pisar_long">Общая с Гига Писарем · на телефоне одна · голос не уходит наружу</string>
 </resources>

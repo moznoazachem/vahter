@@ -57,6 +57,12 @@ class ModelManager(
             false
         }
 
+    /** Вахтёр: голос теперь у Гига Писаря (voice/PisarLink.kt) — своя копия модели, новая и старая, больше не нужна. */
+    fun removeAll() {
+        newInstalledCached = false
+        modelDirectory.listFiles()?.forEach { it.delete() }
+    }
+
     /** There is a model to dictate with, new or old. */
     fun isInstalled(): Boolean = isNewInstalled() || isLegacyInstalled()
 

@@ -45,6 +45,10 @@ android {
     val updateRepo = (localProps.getProperty("vahter.update.repo") ?: "").trim()
     require(updateRepo.isEmpty() || Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+").matches(updateRepo)) { "vahter.update.repo: владелец/имя" }
     buildFeatures { buildConfig = true }
+    // Отпечатки (SHA-256) подписей наших приложений, с которыми делим голос и модель, через запятую — нужны, когда Писарь
+    // из Google Play (подписывает Google). Приложения с той же подписью, что у Вахтёра, доверенные и без списка.
+    val trustedCerts = (localProps.getProperty("vahter.trusted.certs") ?: "").replace("\"", "").trim()
+    defaultConfig { buildConfigField("String", "TRUSTED_CERTS", "\"$trustedCerts\"") }
 
     buildTypes {
         release {

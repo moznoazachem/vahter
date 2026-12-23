@@ -27,6 +27,9 @@
         <intent><action android:name="android.intent.action.SHOW_TIMERS" /></intent>
         <intent><action android:name="android.intent.action.SHOW_ALARMS" /></intent>
         <package android:name="com.android.settings" />
+        <!-- Гига Писарь: общий голос — модель GigaAM одна на телефоне (voice/PisarLink.kt) -->
+        <package android:name="ru.gigapisar" />
+        <package android:name="ru.gigapisar.dev" />
         <package android:name="org.telegram.messenger" />
         <package android:name="com.whatsapp" />
         <intent><action android:name="android.intent.action.DISMISS_ALARM" /></intent>
@@ -150,6 +153,12 @@
         <activity-alias
             android:name=".app.SettingsEntry"
             android:targetActivity=".app.MainActivity"
+            android:exported="true" />
+        <!-- Модель GigaAM для Гига Писаря, если Вахтёр поставили первым. Открыт системе, но каждый вызов сверяет подпись
+             вызывающего (voice/Trust.kt): чужому — SecurityException. Только чтение четырёх файлов модели. -->
+        <provider
+            android:name=".voice.ModelShareProvider"
+            android:authorities="${applicationId}.model"
             android:exported="true" />
         <!-- onnxruntime (распознавание) регистрирует свою телеметрию при запуске приложения, раньше нашего кода — убираем:
              голос и данные с телефона никуда не уходят (Архитектура 6). Выключение в коде — GigaAmOnnxRecognizer. -->

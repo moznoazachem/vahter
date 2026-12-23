@@ -49,8 +49,9 @@ fun VoicePage(onBack: () -> Unit) {
             val pct = (dl as? ModelDownload.State.Running)?.percent
             val legacy by app.voice.legacy.collectAsState()
             val ctx = LocalContext.current
+            val fromPisar by app.voice.fromPisar.collectAsState()
             Item(if (legacy) tr(R.string.voice_model_name_v3) else tr(R.string.voice_model_name),
-                when { pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.voice_model_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
+                when { fromPisar -> tr(R.string.voice_from_pisar_long); pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.voice_model_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
                 warn = !installed && pct == null, icon = Ic.wave)
             // Стоит v3 — v4 качается рядом, старая работает, пока новая не готова (как в Писаре).
             if (legacy && pct == null) Row(Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {

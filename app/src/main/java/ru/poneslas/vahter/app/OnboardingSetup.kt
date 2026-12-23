@@ -89,6 +89,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
     val role = activity.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)
     var keyOpen by remember { mutableStateOf(false) }
     val legacy by app.voice.legacy.collectAsState()
+    val fromPisar by app.voice.fromPisar.collectAsState()
 
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(tr(R.string.onb_setup_h), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
@@ -99,13 +100,14 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             StepRow(
                 done = st.voice, busy = running != null, title = tr(R.string.wiz_voice_h),
                 sub = when {
+                    fromPisar -> tr(R.string.voice_from_pisar)
                     running != null -> tr(R.string.onb_voice_dl, running.percent)
                     st.voice && legacy -> tr(R.string.voice_legacy_sub)
                     st.voice -> tr(R.string.onb_voice_done)
                     error != null -> tr(R.string.voice_error, error)
                     else -> tr(R.string.onb_voice_sub)
                 },
-                progress = running?.percent,
+                progress = running?.percent.takeIf { !fromPisar },
                 action = if (st.voice && legacy && running == null) tr(R.string.voice_upgrade) to { ModelDownload.start(activity) }
                 else if (!st.voice && running == null) (if (error == null) tr(R.string.voice_download) else tr(R.string.wiz_voice_retry)) to {
                     // «Скачать» — и сразу системный запрос микрофона, пока качается модель.

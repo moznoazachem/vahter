@@ -36,8 +36,12 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     var onTimeout: (() -> Unit)? = null
     private val recorder = AudioRecorder(onTimeout = { scope.launch { onTimeout?.invoke() } })
 
+    /** Есть чем распознавать: своя модель или Гига Писарь с моделью ([PisarLink]). */
     private val _installed = MutableStateFlow(model.isInstalled())
     val installed: StateFlow<Boolean> = _installed
+    /** Голос берём у Гига Писаря: он на телефоне, подпись своя, v4 у него готова. Своя копия модели тогда не нужна. */
+    private val _fromPisar = MutableStateFlow(false)
+    val fromPisar: StateFlow<Boolean> = _fromPisar
     /** Стоит старая GigaAM v3 (с выпусков до v4): работает, но интерфейс предлагает скачать v4 — она понимает английские слова. */
     private val _legacy = MutableStateFlow(model.isLegacyInstalled() && !model.isNewInstalled())
     val legacy: StateFlow<Boolean> = _legacy
@@ -47,9 +51,41 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     init {
         scope.launch {
             ModelDownload.state.collect {
-                if (it is ModelDownload.State.Done) { _installed.value = model.isInstalled(); _legacy.value = model.isLegacyInstalled() && !model.isNewInstalled(); warmUp() }
+                if (it is ModelDownload.State.Done) { syncState(); warmUp() }
             }
         }
+        refresh()
+    }
+
+    private fun syncState() {
+        _installed.value = _fromPisar.value || model.isInstalled()
+        _legacy.value = !_fromPisar.value && model.isLegacyInstalled() && !model.isNewInstalled()
+    }
+
+    /** Перечитать, на месте ли Писарь с моделью: его могли поставить или удалить. Зовётся при запуске, возврате в приложение и перед записью. */
+    fun refresh() {
+        scope.launch(Dispatchers.IO) {
+            _fromPisar.value = PisarLink.ready(context)
+            syncState()
+        }
+    }
+
+    /**
+     * Распознать: у Писаря, если он на месте; не вышло — своей моделью, пока она есть. После первого удачного ответа Писаря
+     * своя копия удаляется: модель на телефоне одна.
+     */
+    private fun recognize(pcm: ShortArray): String {
+        if (_fromPisar.value) {
+            val remote = runCatching { PisarLink.transcribe(context, pcm) }
+            remote.getOrNull()?.let { text ->
+                if (model.isInstalled()) { recognizer.close(); model.removeAll(); syncState() }
+                return text
+            }
+            _fromPisar.value = PisarLink.ready(context)
+            syncState()
+            if (!model.isInstalled()) throw remote.exceptionOrNull()!!
+        }
+        return recognizer.transcribe(pcm)
     }
 
     /** Громкость 0..1, подстроенная под микрофон ([LevelMeter]). */
@@ -60,6 +96,7 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     fun start(): Boolean {
         if (_recording.value) return true
         if (!recorder.start()) return false
+        refresh()   // заодно будит процесс Писаря, пока человек говорит
         _recording.value = true
         return true
     }
@@ -70,7 +107,7 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
         return withContext(Dispatchers.IO) {
             val audio = recorder.stop()
             if (audio.size < AudioRecorder.SAMPLE_RATE / 5) return@withContext Result.TooShort
-            runCatching { Dashes.removed(recognizer.transcribe(audio)).trim() }.fold(
+            runCatching { Dashes.removed(recognize(audio)).trim() }.fold(
                 { if (it.isBlank()) Result.Empty else Result.Text(it) },
                 { Result.Failed(it.message ?: it.javaClass.simpleName) },
             )
@@ -85,10 +122,11 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
 
     /** Первое распознавание грузит модель: делаем его заранее, на секунде тишины. */
     fun warmUp() {
-        if (!_installed.value) return
-        scope.launch(Dispatchers.IO) { runCatching { recognizer.prepare() } }   // v4 тишину не распознаёт — открываем сессии напрямую
+        if (!model.isInstalled()) return
+        // Голос у Писаря — свою модель в память не грузим.
+        scope.launch(Dispatchers.IO) { if (!PisarLink.ready(context)) runCatching { recognizer.prepare() } }   // v4 тишину не распознаёт — открываем сессии напрямую
     }
 
     /** Распознать готовую запись — для системного распознавателя ([RecognizerService]) и отладки. */
-    fun transcribe(pcm: ShortArray): String = Dashes.removed(recognizer.transcribe(pcm))   // v4 пишет длинные тире — как в Писаре, в запятые
+    fun transcribe(pcm: ShortArray): String = Dashes.removed(recognize(pcm))   // v4 пишет длинные тире — как в Писаре, в запятые
 }

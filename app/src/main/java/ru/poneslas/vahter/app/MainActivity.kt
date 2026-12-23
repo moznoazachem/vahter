@@ -128,7 +128,7 @@ open class MainActivity : ComponentActivity() {
 
     /** Приложение на экране (для уведомлений и дочитывания хода); у листа — только развёрнутого. */
     protected open val appShown get() = true
-    override fun onResume() { App.instance.conversation.freshen(); Updates.onAppResume(this); super.onResume(); App.instance.appVisible.value = appShown; resumed.intValue++ }
+    override fun onResume() { App.instance.conversation.freshen(); App.instance.voice.refresh(); Updates.onAppResume(this); super.onResume(); App.instance.appVisible.value = appShown; resumed.intValue++ }
     override fun onPause() { super.onPause(); App.instance.appVisible.value = false }
 
     protected open fun readIntent(i: Intent) {

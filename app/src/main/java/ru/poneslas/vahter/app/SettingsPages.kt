@@ -135,7 +135,8 @@ fun SettingsPage(a: MainActivity) {
         Group(tr(R.string.set_voice)) {
         val pct = (dl as? ModelDownload.State.Running)?.percent
         val legacy by app.voice.legacy.collectAsState()
-        Item(tr(R.string.set_voice_title), when { pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.set_voice_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
+        val fromPisar by app.voice.fromPisar.collectAsState()
+        Item(tr(R.string.set_voice_title), when { fromPisar -> tr(R.string.voice_from_pisar); pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.set_voice_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
             warn = !installed && pct == null, icon = Ic.wave) { a.go("voice") }
         // Микрофон — строкой, только пока доступа нет (с доступом строке нечего делать).
         val micOff = !mic && state.settings.micAsked && !a.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
