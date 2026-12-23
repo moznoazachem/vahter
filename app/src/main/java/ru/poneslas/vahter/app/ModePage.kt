@@ -177,7 +177,7 @@ private fun IconGrid(current: String, onPick: (String) -> Unit) {
                 row.forEach { k ->
                     val on = if (k == null) emo != null else current == k
                     Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(if (on) Ink.ink else Color.White)
-                        .then(if (k == null && emo == null) Modifier.dashedBorder() else Modifier.border(1.dp, if (on) Ink.ink else Ink.line, RoundedCornerShape(12.dp)))
+                        .then(if (k == null && emo == null) Modifier.dashedBorder() else Modifier.border(1.dp, if (on) Ink.accent else Ink.line, RoundedCornerShape(12.dp)))
                         .clickable { if (k == null) picking = !picking else onPick(k) }, contentAlignment = Alignment.Center) {
                         when {
                             k != null -> Icon(painterResource(Ic.mode(k)), k, Modifier.size(22.dp), tint = if (on) Color.White else Ink.soft)
@@ -199,7 +199,7 @@ private fun IconGrid(current: String, onPick: (String) -> Unit) {
             }, Modifier.fillMaxWidth(), placeholder = { Text(tr(R.string.mode_emoji_hint)) }, singleLine = true)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 EMOJI_QUICK.forEach { e ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF1F2EE)).clickable { onPick("emoji:$e"); picking = false }.padding(vertical = 6.dp),
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF2F2F7)).clickable { onPick("emoji:$e"); picking = false }.padding(vertical = 6.dp),
                         contentAlignment = Alignment.Center) { Text(e, fontSize = 20.sp) }
                 }
             }
@@ -215,7 +215,7 @@ private fun Modifier.dashedBorder() = drawBehind {
 
 /** .mform .lh */
 @Composable
-private fun Lh(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+private fun Lh(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
 
 /** .fl: подпись 12.5/600 синим, поле .fin — рамка 1.5, скругление 12; в фокусе рамка тёмная. */
 @Composable
@@ -234,7 +234,7 @@ private fun Area(value: String, placeholder: String, onChange: (String) -> Unit)
 private fun Input(value: String, placeholder: String, size: TextUnit, minHeight: Dp, onChange: (String) -> Unit) {
     var focus by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth().heightIn(min = minHeight).clip(RoundedCornerShape(12.dp)).background(Color.White)
-        .border(1.5.dp, if (focus) Ink.ink else Ink.line, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        .border(1.5.dp, if (focus) Ink.accent else Ink.line, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (value.isEmpty()) Text(placeholder, color = Ink.faint, fontSize = size)
         BasicTextField(value, onChange, textStyle = BaseText.copy(fontSize = size), cursorBrush = SolidColor(Ink.ink),
             modifier = Modifier.fillMaxWidth().onFocusChanged { focus = it.isFocused })

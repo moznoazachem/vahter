@@ -26,6 +26,18 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -75,61 +87,85 @@ fun IconBtn(icon: Int, label: String, size: Dp = 44.dp, tint: Color = Ink.ink, o
 /** .lh: заголовок раздела. */
 @Composable
 fun Section(title: String) =
-    Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 6.dp))
+    Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 32.dp, end = 20.dp, top = 22.dp, bottom = 2.dp))
 
 /** .li: иконка 24 · заголовок 15.5/500 · пояснение 13 (до двух строк); .warn — красным с треугольником. */
 @Composable
 fun Item(
     title: String, subtitle: String? = null, warn: Boolean = false, trailing: String? = null, trailingColor: Color = Ink.soft,
+    divider: Boolean = true,
+    /** Стрелка «на страницу»; у строки с переключателем её нет — как в настройках Samsung. */
+    chevron: Boolean = true,
     icon: Int? = null, end: (@Composable () -> Unit)? = null, modifier: Modifier = Modifier, minHeight: Dp = 64.dp,
     /** Свой эмодзи вместо значка (значок режима «emoji:…»). */
     emoji: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val line = Ink.line
+    val inCard = LocalInCard.current && divider
     Row(
-        modifier.fillMaxWidth().heightIn(min = minHeight).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 22.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().let { if (inCard) it.drawBehind { drawLine(line, Offset(18.dp.toPx(), 0f), Offset(size.width - 18.dp.toPx(), 0f), 1.dp.toPx()) } else it }
+            .heightIn(min = 58.dp).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 20.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (emoji != null && !warn) {
-            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { Text(emoji, fontSize = 18.sp) }
-            Spacer(Modifier.width(16.dp))
-        } else if (icon != null || warn) {
-            Icon(painterResource(if (warn) Ic.warn else icon!!), null, Modifier.size(24.dp).padding(2.dp), tint = if (warn) Ink.danger else Ink.soft)
-            Spacer(Modifier.width(16.dp))
-        }
+        // Как в Писаре: значков слева нет; эмодзи — только у своих режимов, это их имя.
+        if (emoji != null && !warn) { Text(emoji, fontSize = 18.sp); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.5.sp, lineHeight = 1.35.em, fontWeight = FontWeight.Medium, color = Ink.ink)
-            if (subtitle != null) Text(subtitle, fontSize = 13.sp, lineHeight = 1.35.em, color = if (warn) Ink.danger else Ink.soft,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))
+            Text(title, fontSize = 17.sp, lineHeight = 22.sp, color = Ink.ink)
+            if (subtitle != null) Text(subtitle, fontSize = 13.sp, lineHeight = 17.sp, color = if (warn) Ink.accent else Ink.soft,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         }
         if (trailing != null) Text(trailing, fontSize = 14.sp, color = trailingColor, modifier = Modifier.padding(start = 12.dp))
         if (end != null) { Spacer(Modifier.width(12.dp)); end() }
+        else if (chevron && onClick != null && trailing == null) { Spacer(Modifier.width(8.dp)); Chevron() }
     }
 }
+
+/** Стрелка в конце строки, которая открывает другую страницу (OneChevron Писаря). */
+@Composable
+fun Chevron() = Icon(painterResource(Ic.chev), null, Modifier.size(20.dp).graphicsLayer { rotationZ = -90f }, tint = Ink.faint)
 
 /** .lirow + .swbtn: строка-ссылка и отдельный переключатель за тонкой чертой. */
 @Composable
 fun ItemWithSwitch(title: String, subtitle: String?, icon: Int?, on: Boolean, onToggle: () -> Unit, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { Item(title, subtitle, icon = icon, onClick = onClick) }
-        Box(Modifier.width(1.dp).height(40.dp).background(Ink.line))
-        Box(Modifier.height(40.dp).clickable(onClick = onToggle).padding(start = 16.dp, end = 22.dp), contentAlignment = Alignment.Center) { Sw(on) }
+    val line = Ink.line
+    val inCard = LocalInCard.current
+    Row(Modifier.fillMaxWidth().let { if (inCard) it.drawBehind { drawLine(line, Offset(18.dp.toPx(), 0f), Offset(size.width - 18.dp.toPx(), 0f), 1.dp.toPx()) } else it },
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Item(title, subtitle, icon = icon, divider = false, chevron = false, onClick = onClick) }
+        Box(Modifier.width(1.dp).height(24.dp).background(Ink.faint.copy(alpha = .55f)))
+        Box(Modifier.height(44.dp).clickable(onClick = onToggle).padding(start = 14.dp, end = 20.dp), contentAlignment = Alignment.Center) { Sw(on) }
     }
 }
 
 @Composable
 fun Sw(on: Boolean) {
-    Box(Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Ink.ink else Ink.swOff)) {
-        if (on) Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).size(24.dp).clip(CircleShape).background(Color.White))
-        else Box(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).size(16.dp).clip(CircleShape).background(Ink.swOffThumb))
+    val track by animateColorAsState(if (on) Ink.accent else Ink.swOff, label = "sw")
+    val shift by animateDpAsState(if (on) 16.dp else 0.dp, label = "sw")
+    Box(Modifier.size(38.dp, 22.dp).clip(RoundedCornerShape(11.dp)).background(track).padding(2.5.dp)) {
+        Box(Modifier.offset(x = shift).size(17.dp).clip(CircleShape).background(Color.White))
     }
 }
 
-/** .setcard: белая карточка с рамкой, скругление 18. */
+/** Строка внутри карточки рисует над собой тонкую линию (SettingsGroup Писаря); над первой её закрывает карточка. */
+val LocalInCard = compositionLocalOf { false }
+
+/** Белая карточка Писаря: скругление 26, между строками — тонкие линии с отступом 18. */
 @Composable
-fun SetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(18.dp)).background(Ink.surf)
-        .border(1.dp, Ink.line, RoundedCornerShape(18.dp)).padding(vertical = 4.dp), content = content)
+fun SetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val surf = Ink.surf
+    Column(modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(26.dp)).background(surf)
+        .drawWithContent { drawContent(); drawRect(surf, size = Size(size.width, 1.dp.toPx())) }) {
+        CompositionLocalProvider(LocalInCard provides true) { content() }
+    }
+}
+
+/** Раздел настроек: серый заголовок над белой карточкой, отступ от краёв 12 (как SettingsGroup Писаря). */
+@Composable
+fun Group(title: String?, content: @Composable ColumnScope.() -> Unit) = Column {
+    if (title != null) Section(title)
+    SetCard(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp), content = content)
+}
 
 /** .divider */
 @Composable
@@ -138,7 +174,7 @@ fun Divider() = Box(Modifier.padding(horizontal = 22.dp, vertical = 4.dp).fillMa
 /** .fbtn: тёмная «таблетка». */
 @Composable
 fun PrimaryButton(label: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(50)).background(if (enabled) Ink.ink else Ink.swOff)
+    Box(modifier.clip(RoundedCornerShape(50)).background(if (enabled) Ink.accent else Ink.swOff)
         .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 22.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
         Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, softWrap = false)   // кнопка не ломает слово
     }
@@ -171,7 +207,7 @@ fun H2(text: String) = Text(text, fontSize = 22.sp, lineHeight = 1.2.em, fontWei
 /** .mchip: «таблетка» с рамкой; выбранная — тёмная. */
 @Composable
 fun MChip(label: String, on: Boolean, icon: Int? = null, onClick: (() -> Unit)? = null) {
-    Row(Modifier.clip(RoundedCornerShape(50)).background(if (on) Ink.ink else Ink.surf).border(1.dp, if (on) Ink.ink else Ink.line, RoundedCornerShape(50))
+    Row(Modifier.clip(RoundedCornerShape(50)).background(if (on) Ink.accent else Ink.surf).border(1.dp, if (on) Ink.accent else Ink.line, RoundedCornerShape(50))
         .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(painterResource(icon), null, Modifier.size(16.dp), tint = if (on) Color.White else Ink.ink); Spacer(Modifier.width(6.dp)) }
@@ -182,8 +218,8 @@ fun MChip(label: String, on: Boolean, icon: Int? = null, onClick: (() -> Unit)? 
 /** .banner: карточка с иконкой, текстом, полосой и кнопками справа. */
 @Composable
 fun Banner(text: String, error: Boolean = false, progress: Int? = null, actions: List<Pair<String, () -> Unit>> = emptyList()) {
-    Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Ink.surf)
-        .border(1.dp, Ink.line, RoundedCornerShape(18.dp)).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
+    Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Ink.surf)
+        .padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
         Icon(painterResource(if (error) Ic.warn else Ic.info), null, Modifier.padding(top = 2.dp).size(20.dp), tint = if (error) Ink.danger else Ink.localD)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -215,7 +251,7 @@ fun FormPage(content: @Composable ColumnScope.() -> Unit) =
 /** Раздел страницы настроек по канону (ui.js, sect): заголовок, карточка, пояснение. */
 @Composable
 fun PageSection(title: String?, note: String? = null, content: @Composable ColumnScope.() -> Unit) = Column {
-    if (title != null) Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
+    if (title != null) Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 8.dp))
     SetCard(content = content)
     if (note != null) MNote(note, Modifier.padding(horizontal = 6.dp))
 }

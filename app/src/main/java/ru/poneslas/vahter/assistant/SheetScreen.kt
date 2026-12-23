@@ -416,7 +416,7 @@ fun VMark(st: SheetSt, size: Dp, still: Boolean = false, fake: Boolean = false, 
         val mid = Offset(w / 2, w / 2)
         val small = w < 30.dp.toPx()
         fun wave(per: Float, off: Float = 0f) = (((sec + off) / per) % 1f)
-        val grey = Color(0xFFC9CEC4)
+        val grey = Color(0xFFD1D1D6)
         val c = if (sleep != null) grey else color
         val core = when {
             sleep != null -> .9f
@@ -430,9 +430,9 @@ fun VMark(st: SheetSt, size: Dp, still: Boolean = false, fake: Boolean = false, 
         val s1 = (if (small) 1.5f else 2f).dp.toPx(); val s2 = (if (small) 1f else 1.5f).dp.toPx()
         when {
             sleep != null -> {
-                drawCircle(Color(0xFFD5D9D0), r1 - s1 / 2, mid, style = Stroke(s1))
+                drawCircle(Color(0xFFE5E5EA), r1 - s1 / 2, mid, style = Stroke(s1))
                 val sw = 4.dp.toPx()
-                drawCircle(Color(0xFFE7EAE2), r2 - sw / 2, mid, style = Stroke(sw))
+                drawCircle(Color(0xFFE5E5EA), r2 - sw / 2, mid, style = Stroke(sw))
                 drawArc(color, -90f, 360f * sleep.coerceIn(0f, 1f), false, Offset(sw / 2, sw / 2), Size(w - sw, w - sw), style = Stroke(sw, cap = StrokeCap.Round))
             }
             rec -> {

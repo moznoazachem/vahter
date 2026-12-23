@@ -29,7 +29,7 @@ import ru.poneslas.vahter.assistant.VMark
 @Composable
 fun OursIcon(size: Dp, radius: Dp = size * 0.31f, live: Boolean = false) {
     Box(Modifier.size(size).clip(RoundedCornerShape(radius))
-        .background(Brush.radialGradient(0f to Color(0xFFFFF8E6), .55f to Color(0xFFFBEFD2), 1f to Color(0xFFF5DFA8))), contentAlignment = Alignment.Center) {
+        .background(Brush.radialGradient(0f to Color(0xFFFFF8E6), .55f to Color(0xFFFBEFD2), 1f to Color(0xFFD6EAFF))), contentAlignment = Alignment.Center) {
         VMark(if (live) SheetSt.REC else SheetSt.IDLE, size * .74f, still = !live, fake = live)
     }
 }

@@ -83,7 +83,7 @@ class LockBadge(
         val pad = SHADOW_DP * density
         val w = width.toFloat()
         val cx = w / 2f
-        val color = if (locked) ArgbEvaluator().evaluate(morph, 0xFF5C6358.toInt(), 0xFF2E6B30.toInt()) as Int else 0xFF5C6358.toInt()
+        val color = if (locked) ArgbEvaluator().evaluate(morph, 0xFF8E8E93.toInt(), 0xFF007AFF.toInt()) as Int else 0xFF8E8E93.toInt()
         icon.color = color
         stroke.color = color
 

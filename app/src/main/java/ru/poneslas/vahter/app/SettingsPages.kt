@@ -46,6 +46,7 @@ import ru.poneslas.vahter.core.LockScope
 import androidx.compose.runtime.collectAsState
 import ru.poneslas.vahter.ui.ScrollPage
 import ru.poneslas.vahter.core.BrainDesc
+import ru.poneslas.vahter.ui.Group
 import ru.poneslas.vahter.ui.SetCard
 import ru.poneslas.vahter.ui.FormPage
 import androidx.compose.foundation.layout.Column
@@ -112,14 +113,15 @@ fun SettingsPage(a: MainActivity) {
     }
     ScrollPage {
         // Режимы — главное, первым разделом (Продукт 5.11).
-        Section(tr(R.string.set_modes))
+        Group(tr(R.string.set_modes)) {
         ModesList(state.modes, reorder, ::modeSummary, onReorder = { reorder = true }, onMove = app.conversation::moveMode,
             onToggle = { m -> app.conversation.editMode(m.id) { it.copy(enabled = !it.enabled) } }, onOpen = { m -> a.go("mode:${m.id}") })
         if (!reorder) Item(tr(R.string.feed_new_mode), tr(R.string.set_modes_sub), icon = Ic.plus) { a.go("mode:" + app.conversation.addMode()) }
-        if (!reorder && !state.settings.modesReordered) MNote(tr(R.string.set_modes_hold), Modifier.padding(horizontal = 22.dp))
+        }
+        if (!reorder && !state.settings.modesReordered) MNote(tr(R.string.set_modes_hold), Modifier.padding(horizontal = 26.dp))
         // Как позвать: одна строка-статус вместо «Цифровой помощник» + «Боковая кнопка» — встраивание в систему настраивают один раз,
         // показывать стоит, только когда что-то не так. Подробности — на странице «Как позвать Вахтёра» (CallPage).
-        Section(tr(R.string.set_call))
+        Group(tr(R.string.set_call)) {
         val call = callStatus(a, roleHeld, state.settings.sideProbe)
         Item(call.first, call.second, warn = call.third, icon = Ic.btn) { a.go("call") }
         Item(tr(R.string.set_listen_on_call), tr(if (state.settings.listenOnCall) R.string.set_listen_on_call_on else R.string.set_listen_on_call_off),
@@ -129,14 +131,16 @@ fun SettingsPage(a: MainActivity) {
                 app.conversation.updateSettings { it.copy(returnToAssistant = ReturnToAssistant.valueOf(v)) }
             })
         }
-        Section(tr(R.string.set_voice))
+        }
+        Group(tr(R.string.set_voice)) {
         val pct = (dl as? ModelDownload.State.Running)?.percent
         Item(tr(R.string.set_voice_title), when { installed -> tr(R.string.set_voice_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
             warn = !installed && pct == null, icon = Ic.wave) { a.go("voice") }
         // Микрофон — строкой, только пока доступа нет (с доступом строке нечего делать).
         val micOff = !mic && state.settings.micAsked && !a.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
         if (!mic) Item(tr(R.string.set_mic), tr(if (micOff) R.string.set_mic_denied else R.string.set_mic_ask), warn = micOff, icon = Ic.mic) { a.askMic() }
-        Section(tr(R.string.set_brains))
+        }
+        Group(tr(R.string.set_brains)) {
         Brains.all.forEach { b ->
             val api = b.kind == BrainDesc.Kind.API
             val has = app.hasKey(b.id)
@@ -145,7 +149,8 @@ fun SettingsPage(a: MainActivity) {
                 else if (hermes != null) tr(R.string.set_hermes_on, HermesBrain.host(hermes.url)) else tr(R.string.set_hermes_sub),
                 warn = api && !has, icon = if (api) Ic.spark else Ic.srv) { a.go(if (api) "brain:${b.id}" else "hermes") }
         }
-        Section(tr(R.string.set_notif))
+        }
+        Group(tr(R.string.set_notif)) {
         // Уведомления: нет разрешения — спросить; Android больше не спрашивает — наше окно → настройки; выключены в системе
         // (разрешение есть, но приложение или канал выключены) — в настройки; всё включено — переключатель — своя настройка «сообщать».
         val sysOn = notif && Notifier.enabled(a)
@@ -165,16 +170,19 @@ fun SettingsPage(a: MainActivity) {
                 else -> app.conversation.updateSettings { it.copy(notifyAnswers = !it.notifyAnswers) }
             }
         }
-        Section(tr(R.string.set_actions_section))
+        }
+        Group(tr(R.string.set_actions_section)) {
         val pol = Registry.all.map { Registry.policy(state.settings, it.id) }
         val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
         Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else tr(R.string.set_actions_counts, pol.count { it == Policy.AUTO }, pol.count { it == Policy.ASK }, pol.count { it == Policy.OFF }),
             warn = blockedN > 0, icon = Ic.shield) { a.go("actions") }
-        Divider()
+        }
+        Group(null) {
         val upd by Updates.state.collectAsState()
         val newVer = (upd as? Updates.State.Available)?.r?.version
         Item(tr(R.string.set_about), if (newVer != null) tr(R.string.set_about_new, newVer) else tr(R.string.set_about_version, a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: ""),
             icon = Ic.info, end = if (newVer != null) ({ Box(Modifier.size(8.dp).clip(CircleShape).background(Ink.local)) }) else null) { a.go("about") }
+        }
     }
 }
 
@@ -292,7 +300,7 @@ fun ActionsPage(a: MainActivity) {
                 actions = listOf(tr(R.string.actions_fix) to { Phone.openDndAccess(a); Unit }))
         }
         Registry.groups.forEach { g ->
-            Section(g)
+            Group(g) {
             Registry.all.filter { it.group == g }.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 val miss = Registry.missing(a, t)
@@ -310,15 +318,17 @@ fun ActionsPage(a: MainActivity) {
                     })
                 }
             }
+            }
         }
-        Section(tr(R.string.actions_lock_h))
+        Group(tr(R.string.actions_lock_h)) {
         Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope), icon = Ic.lock) {
             a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name) { v ->
                 app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
             })
         }
+        }
         MNote(tr(R.string.actions_note),
-            Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp, bottom = 20.dp))
+            Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 20.dp))
     }
 }
 
@@ -365,7 +375,7 @@ fun HermesPage(a: MainActivity) {
             H2(tr(R.string.hermes_h))
             Text(tr(R.string.hermes_about_1) + tr(R.string.hermes_about_2), color = Ink.soft)
             Column {
-                Text(tr(R.string.hermes_pair_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+                Text(tr(R.string.hermes_pair_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
                 SetCard {
                     Item(tr(R.string.hermes_pair_tg), tr(R.string.hermes_pair_tg_sub), icon = Ic.chat)
                     Item(tr(R.string.hermes_paste_invite), tr(R.string.hermes_paste_invite_sub), icon = Ic.paste) {
@@ -376,7 +386,7 @@ fun HermesPage(a: MainActivity) {
                 }
             }
             if (ctl.manual) Column {
-                Text(tr(R.string.hermes_addr_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+                Text(tr(R.string.hermes_addr_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
                 Field(ctl.url, tr(R.string.hermes_addr_ph), bad = ctl.status?.first == false && ctl.url.isNotEmpty() && !ctl.url.startsWith("https://")) { ctl.url = it.trim() }
                 Spacer(Modifier.height(8.dp))
                 Field(ctl.token, tr(R.string.hermes_token_ph), paste = { clipboard.getText()?.text?.trim()?.let { t -> HermesBrain.parseInvite(t)?.let { ctl.url = it.url; ctl.token = it.token } ?: run { ctl.token = t } } }) { ctl.token = it.trim() }
@@ -412,7 +422,7 @@ fun HermesPage(a: MainActivity) {
             }
             PageSection(null) { Item(tr(R.string.hermes_disconnect), tr(R.string.hermes_disconnect_sub), icon = Ic.del) { app.setHermes(null); ctl.status = null } }
         } else Column {
-            Text(tr(R.string.hermes_will_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+            Text(tr(R.string.hermes_will_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
             SetCard {
                 Item(tr(R.string.hermes_will_memory), tr(R.string.hermes_will_memory_sub), icon = Ic.hist)
                 Item(tr(R.string.hermes_will_search), tr(R.string.hermes_will_search_sub), icon = Ic.lens)
@@ -444,7 +454,7 @@ private fun InviteOffer(inv: HermesLink, current: HermesLink?, done: () -> Unit)
 /** Поле ввода в стиле ключа (KeyEditor): рамка, подсказка, необязательная кнопка «Вставить». */
 @Composable
 private fun Field(value: String, hint: String, bad: Boolean = false, paste: (() -> Unit)? = null, onChange: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.5.dp, if (bad) Ink.danger else Ink.ink, RoundedCornerShape(12.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.5.dp, if (bad) Ink.danger else Ink.line, RoundedCornerShape(12.dp))
         .padding(start = 12.dp, end = if (paste == null) 12.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
             if (value.isEmpty()) Text(hint, color = Ink.faint)
@@ -486,7 +496,7 @@ fun CallPage(a: MainActivity) {
     TopBar(tr(R.string.set_call), onBack = a::back)
     FormPage {
         Column {
-            Text(tr(R.string.call_section), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+            Text(tr(R.string.call_section), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
             SetCard {
                 Item(tr(R.string.set_assistant_role), if (role) tr(R.string.app_name) else tr(R.string.sidekey_other_assistant), warn = !role, icon = Ic.spark) {
                     a.startActivity(Intent(AndroidSettings.ACTION_VOICE_INPUT_SETTINGS))
@@ -500,7 +510,7 @@ fun CallPage(a: MainActivity) {
             MNote(tr(if (known) R.string.call_note_samsung else R.string.call_note_other))
         }
         if (!known) Column {
-            Text(tr(R.string.call_check_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.serverD, modifier = Modifier.padding(vertical = 4.dp))
+            Text(tr(R.string.call_check_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
             SetCard {
                 Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
                     Text(tr(when (probe) { true -> R.string.call_probe_yes; false -> R.string.call_probe_no; null -> R.string.sidekey_probe }), fontSize = 15.sp, color = Ink.ink)

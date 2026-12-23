@@ -143,8 +143,8 @@ private fun BoxScope.Logo() {
     val lp = .5f + .5f * sin(lamp * 2 * Math.PI.toFloat())
     Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).graphicsLayer { shadowElevation = 8f; shape = RoundedCornerShape(10.dp); clip = true }
         .background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(9.dp).drawBehind { drawCircle(Color(0xFFF5C35A).copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
-            .clip(CircleShape).background(Color(0xFFF5C35A).copy(alpha = .75f + .25f * (1 - lp))))
+        Box(Modifier.size(9.dp).drawBehind { drawCircle(Color(0xFF5AC8FA).copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
+            .clip(CircleShape).background(Color(0xFF5AC8FA).copy(alpha = .75f + .25f * (1 - lp))))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.intro_post), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .02.em, color = Ink.ink)
     }
@@ -214,14 +214,14 @@ private fun BoxScope.SceneQueue() {
             .background(Ink.localT).border(2.dp, Ink.local, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val press = window(t, 0f, .02f, .05f, .09f)
-                Box(Modifier.size(28.dp).graphicsLayer { scaleX = 1 - .12f * press; scaleY = 1 - .12f * press }.clip(CircleShape).background(Ink.ink), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(28.dp).graphicsLayer { scaleX = 1 - .12f * press; scaleY = 1 - .12f * press }.clip(CircleShape).background(Ink.accent), contentAlignment = Alignment.Center) {
                     Icon(painterResource(Ic.power), null, Modifier.size(15.dp), tint = Ink.local)
                 }
                 Spacer(Modifier.width(9.dp))
                 Text(stringResource(R.string.app_name), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink.ink)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.intro_free), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = Ink.localD,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, Color(0xFFEBCB86), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
                 Spacer(Modifier.weight(1f))
                 Clock(t, 2, .38f, Ink.localD)
                 Spacer(Modifier.width(6.dp))
@@ -234,14 +234,14 @@ private fun BoxScope.SceneQueue() {
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .06f, .09f) }.clip(RoundedCornerShape(9.dp)).background(Color.White)
-                    .border(1.dp, Color(0xFFEBCB86), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    .border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(Ic.power), null, Modifier.size(12.dp), tint = Ink.ink)
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.intro_hold), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink)
                 }
                 Text(" → ", fontSize = 13.sp, color = Ink.soft)
                 Box(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .08f, .10f) }.clip(RoundedCornerShape(9.dp)).background(Color.White)
-                    .border(1.dp, Color(0xFFEBCB86), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    .border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                     DictEq(window(t, .09f, .11f, .29f, .31f))
                     val tx = ramp(t, .29f, .31f)
                     if (tx > 0f) Text(stringResource(R.string.intro_s1_q), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.graphicsLayer { alpha = tx })
@@ -299,7 +299,7 @@ private fun SceneChat() {
                 Spacer(Modifier.weight(1f))
                 Counter(stringResource(R.string.wiz_one_press), Ink.localD, power = true)
             }
-            Stopwatch((3 * ramp(t, .03f, .14f)).toInt(), Ink.localD, Color(0xFFD9B977))
+            Stopwatch((3 * ramp(t, .03f, .14f)).toInt(), Ink.localD, Color(0xFF8FC3FF))
         }
     }
 }
@@ -359,8 +359,8 @@ private fun SceneKeys() {
                             }
                         }
                     } else {
-                        Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFBEF))
-                            .dashed(Color(0xFFE3C77E), 18.dp).padding(12.dp)) {
+                        Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.clip(RoundedCornerShape(18.dp)).background(Color(0xFFF5F9FF))
+                            .dashed(Color(0xFF9CCBFF), 18.dp).padding(12.dp)) {
                             Text(stringResource(R.string.wiz_back).uppercase(), fontSize = 9.5.sp, letterSpacing = .06.em, color = Ink.localD, modifier = Modifier.padding(bottom = 4.dp))
                             Text(back, fontSize = 12.sp, lineHeight = 1.35.em, fontStyle = FontStyle.Italic, color = Ink.ink)
                         }
@@ -483,7 +483,7 @@ private fun VoiceArtBody() {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ink.localT).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val glow = window(t, .14f, .24f, .40f, .50f)
                 Box(Modifier.size(30.dp).drawBehind { drawRoundRect(Ink.local.copy(alpha = .35f * glow), Offset(-6.dp.toPx(), -6.dp.toPx()), Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx()), CornerRadius(12.dp.toPx())) }
-                    .clip(RoundedCornerShape(8.dp)).background(Ink.ink).padding(8.dp)) {
+                    .clip(RoundedCornerShape(8.dp)).background(Ink.accent).padding(8.dp)) {
                     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Ink.local))
                 }
                 Spacer(Modifier.width(10.dp))

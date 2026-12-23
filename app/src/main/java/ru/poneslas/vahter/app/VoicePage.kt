@@ -73,7 +73,7 @@ fun VoiceBlock() {
             running != null -> {
                 Text(tr(R.string.voice_about), fontSize = 15.sp, color = Ink.soft)
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Ink.line)) {
-                    Box(Modifier.fillMaxWidth(running.percent / 100f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Ink.ink))
+                    Box(Modifier.fillMaxWidth(running.percent / 100f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Ink.accent))
                 }
                 Text(tr(R.string.app_voice_loading, running.percent), fontSize = 14.sp, color = Ink.ink)
             }

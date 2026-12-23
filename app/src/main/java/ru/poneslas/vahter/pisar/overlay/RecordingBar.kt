@@ -59,12 +59,12 @@ class RecordingBar(
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE53935.toInt() }
     private val timePaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF1A1C19.toInt()
+            color = 0xFF1C1C1E.toInt()
             textSize = 15 * density
         }
     private val hintPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF7B8276.toInt()
+            color = 0xFF8E8E93.toInt()
             textSize = 14 * density
         }
 

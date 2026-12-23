@@ -86,7 +86,7 @@ fun ModesList(
                         .zIndex(if (dragging) 1f else 0f)
                         .graphicsLayer { translationY = if (dragging) dragY else slide }
                         .then(if (dragging) Modifier.shadow(10.dp, RoundedCornerShape(14.dp)) else Modifier)
-                        .background(if (reorder) Ink.surf else Ink.paper)
+                        .background(Ink.surf)
                         .pointerInput(m.id) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { onReorder(); dragIdx = idx; dragY = 0f; haptic.performHapticFeedback(HapticFeedbackType.LongPress) },

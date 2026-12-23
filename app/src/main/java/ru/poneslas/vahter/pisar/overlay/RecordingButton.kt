@@ -442,7 +442,7 @@ class RecordingButton(
                 c - r,
                 c + r,
                 c + r,
-                intArrayOf(0xFF3B4C7A.toInt(), 0xFF1A2850.toInt(), 0xFF0E1A36.toInt()),
+                intArrayOf(0xFF5AB0FF.toInt(), 0xFF007AFF.toInt(), 0xFF0062CC.toInt()),
                 floatArrayOf(0f, 0.55f, 1f),
                 Shader.TileMode.CLAMP,
             )
@@ -483,7 +483,7 @@ class RecordingButton(
             val loud = raw.coerceIn(0f, 1f)
             smoothLevel += (loud - smoothLevel) * 0.3f
             effectPaint.style = Paint.Style.FILL
-            effectPaint.color = if (red) 0x40EF5350 else 0x4063CF62
+            effectPaint.color = if (red) 0x40EF5350 else 0x40007AFF
             canvas.drawCircle(c, c, r * (1.04f + 0.3f * smoothLevel), effectPaint)
 
             // Two halos spreading out from the button, brighter while speaking.

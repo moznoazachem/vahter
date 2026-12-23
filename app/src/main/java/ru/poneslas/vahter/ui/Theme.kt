@@ -10,38 +10,40 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
- * Цвета прототипа один в один (docs/design/prototype/app.css, :root). Янтарный — телефон, синий — мозг.
+ * Как в Гига Писаре (ui/GigaPisarTheme.kt, ui/OneUi.kt): палитра настроек телефона — серый фон, почти белые карточки, синий #3D7CF7.
  * Шрифт — системный (на S24 — шрифт One UI): свои шрифты не встраиваем.
  */
 object Ink {
-    val page = Color(0xFFDFE3DA)
-    val paper = Color(0xFFF7F8F4)
-    val surf = Color(0xFFFFFFFF)
-    val ink = Color(0xFF0E1A36)
-    val soft = Color(0xFF4A5670)
-    val faint = Color(0xFF8A93A6)
-    val line = Color(0xFFD3D8CE)
-    val local = Color(0xFFE8A317)
-    val localD = Color(0xFF9A6A00)
-    val localT = Color(0xFFFBEFD2)
-    val server = Color(0xFF2F4BE8)
-    val serverD = Color(0xFF2238B8)
-    val danger = Color(0xFFC2412D)
-    val dangerT = Color(0xFFF8E1DC)
-    val ok = Color(0xFF2E7D4F)
-    val okT = Color(0xFFDCEFE3)
+    val page = Color(0xFFF2F2F4)
+    val paper = Color(0xFFF2F2F4)
+    val surf = Color(0xFFFCFCFE)
+    val ink = Color(0xFF141416)
+    val soft = Color(0xFF6F7178)
+    val faint = Color(0xFFA9A9AF)
+    val line = Color(0xFFE4E4E8)
+    val local = Color(0xFF3D7CF7)
+    val localD = Color(0xFF2F63D0)
+    val localT = Color(0xFFDCE8FE)
+    val server = Color(0xFF3D7CF7)
+    val serverD = Color(0xFF3D7CF7)
+    val danger = Color(0xFFFF3B30)
+    val dangerT = Color(0xFFFFE5E3)
+    val ok = Color(0xFF248A3D)
+    val okT = Color(0xFFE3F5E8)
 
     // Нейтральные из правил app.css
-    val me = Color(0xFFE7EAE2)        // .me
-    val chipBg = Color(0xFFECEEE8)    // .cb, .seg2, .recbtn
-    val swOff = Color(0xFFC9CFC4)     // .sw.off, .dots i
-    val swOffThumb = Color(0xFF7A8090)
-    val grab = Color(0xFFCBD0C6)
-    val prog = Color(0xFFE7EAE2)
-    val noteText = Color(0xFF5B4300)
-    val errText = Color(0xFF7A2416)
-    val dlg = Color(0xFFFAFAFC)
-    val brain = Color(0xFF3B5BDB)     // var(--brain) в полях режима и диалогах
+    val me = Color(0xFFDCE8FE)        // .me
+    val chipBg = Color(0xFFE4E4E8)    // .cb, .seg2, .recbtn
+    val swOff = Color(0xFFA9A9AF)     // .sw.off, .dots i
+    val swOffThumb = Color(0xFFFFFFFF)
+    val grab = Color(0xFFA9A9AF)
+    val prog = Color(0xFFE4E4E8)
+    val noteText = Color(0xFF0B2A66)
+    val errText = Color(0xFFB3261E)
+    val dlg = Color(0xFFFCFCFE)
+    val brain = Color(0xFF3D7CF7)
+    /** Синий Писаря (primary): заливка главных кнопок, включённых переключателей и выбранных чипов. */
+    val accent = Color(0xFF3D7CF7)     // var(--brain) в полях режима и диалогах
 }
 
 /** Базовый текст прототипа: 15px, межстрочный 1.45, без разрядки. */
@@ -52,7 +54,7 @@ fun VahterTheme(content: @Composable () -> Unit) {
     val t = Typography()
     MaterialTheme(
         colorScheme = lightColorScheme(
-            primary = Ink.ink, onPrimary = Color.White,
+            primary = Ink.accent, onPrimary = Color.White,
             background = Ink.paper, surface = Ink.surf, onSurface = Ink.ink, onBackground = Ink.ink,
             error = Ink.danger,
         ),

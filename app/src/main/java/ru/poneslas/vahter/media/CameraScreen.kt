@@ -342,7 +342,7 @@ fun CameraPanel(
                                     if (frozen != null && editIdx == null) commit()
                                     frozen = f.bitmap; editIdx = i; tool = null; marks.clear(); marks += f.marks; crop = f.crop
                                 }, contentScale = ContentScale.Fit)
-                        Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(22.dp).clip(CircleShape).background(Ink.ink).clickable {
+                        Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(22.dp).clip(CircleShape).background(Ink.accent).clickable {
                             frames.removeAt(i); if (editIdx == i) live() else editIdx?.let { if (it > i) editIdx = it - 1 }
                         }, contentAlignment = Alignment.Center) { Icon(painterResource(Ic.x), stringResource(R.string.cam_frame_delete, i + 1), Modifier.size(14.dp), tint = white) }
                     }
@@ -363,7 +363,7 @@ fun CameraPanel(
                 Round(Ic.plus, stringResource(R.string.cam_add), enabled = canAdd, onDark = onDark, size = small) { if (commit()) live() }
                 val count = frames.size + if (editIdx == null) 1 else 0
                 Box {
-                    Box(Modifier.size(big).clip(CircleShape).background(if (onDark) white else Ink.ink)
+                    Box(Modifier.size(big).clip(CircleShape).background(if (onDark) white else Ink.accent)
                         .clickable(enabled = !busy, onClickLabel = stringResource(if (frames.isEmpty()) R.string.ui_send else R.string.cam_send_all)) { send(question) },
                         contentAlignment = Alignment.Center) {
                         if (busy) Text("…", fontSize = 26.sp, color = if (onDark) Ink.ink else white)

@@ -5,15 +5,15 @@
     <path android:pathData="M54,54m-22,0a22,22 0 1,0 44,0a22,22 0 1,0 -44,0">
         <aapt:attr name="android:fillColor">
             <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="22">
-                <item android:offset="0.4" android:color="#73E8A317"/>
-                <item android:offset="1" android:color="#00E8A317"/>
+                <item android:offset="0.4" android:color="#73007AFF"/>
+                <item android:offset="1" android:color="#00007AFF"/>
             </gradient>
         </aapt:attr>
     </path>
     <!-- внешнее кольцо -->
-    <path android:strokeColor="#59E8A317" android:strokeWidth="1.6" android:pathData="M54,54m-27.2,0a27.2,27.2 0 1,0 54.4,0a27.2,27.2 0 1,0 -54.4,0"/>
+    <path android:strokeColor="#59007AFF" android:strokeWidth="1.6" android:pathData="M54,54m-27.2,0a27.2,27.2 0 1,0 54.4,0a27.2,27.2 0 1,0 -54.4,0"/>
     <!-- внутреннее кольцо -->
-    <path android:strokeColor="#B3E8A317" android:strokeWidth="2.2" android:pathData="M54,54m-17.4,0a17.4,17.4 0 1,0 34.8,0a17.4,17.4 0 1,0 -34.8,0"/>
+    <path android:strokeColor="#B3007AFF" android:strokeWidth="2.2" android:pathData="M54,54m-17.4,0a17.4,17.4 0 1,0 34.8,0a17.4,17.4 0 1,0 -34.8,0"/>
     <!-- ядро -->
-    <path android:fillColor="#FFE8A317" android:pathData="M54,54m-10.64,0a10.64,10.64 0 1,0 21.28,0a10.64,10.64 0 1,0 -21.28,0"/>
+    <path android:fillColor="#FF007AFF" android:pathData="M54,54m-10.64,0a10.64,10.64 0 1,0 21.28,0a10.64,10.64 0 1,0 -21.28,0"/>
 </vector>
