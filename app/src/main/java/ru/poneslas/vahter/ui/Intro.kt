@@ -126,25 +126,22 @@ private fun ActRow(icon: String, title: String, sub: String, alpha: Float, check
     }
 }
 
-// ── 0. девиз: логотип — знак Вахтёра на бледно-янтарной плитке, ореол расходится ───────────────
+// ── 0. девиз: белая карточка, в ней линия пульса — вахтёр на месте, сердце бьётся ───────────────
 
 @Composable
 private fun BoxScope.Logo() {
-    val t = loop(2400)
-    Box(Modifier.align(Alignment.Center).padding(bottom = 34.dp), contentAlignment = Alignment.Center) {
-        listOf(0f to Ink.local, .5f to Ink.localD).forEach { (d, c) ->
-            val p = (t + d) % 1f
-            Box(Modifier.size(104.dp).graphicsLayer { scaleX = 1 + .32f * p; scaleY = 1 + .32f * p; alpha = .6f * (1 - p) }.border(2.dp, c, RoundedCornerShape(32.dp)))
-        }
-        OursIcon(104.dp, 32.dp, live = true)
+    Box(Modifier.align(Alignment.Center).padding(bottom = 34.dp).size(260.dp, 128.dp)
+        .graphicsLayer { shadowElevation = 18f; shape = RoundedCornerShape(26.dp); clip = true }
+        .background(Ink.surf), contentAlignment = Alignment.Center) {
+        PulseLine(Modifier.size(228.dp, 96.dp))
     }
     // табличка поста: лампа мигает — вахтёр на месте
     val lamp = loop(1600)
     val lp = .5f + .5f * sin(lamp * 2 * Math.PI.toFloat())
-    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).graphicsLayer { shadowElevation = 8f; shape = RoundedCornerShape(10.dp); clip = true }
-        .background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(9.dp).drawBehind { drawCircle(Color(0xFF5AC8FA).copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
-            .clip(CircleShape).background(Color(0xFF5AC8FA).copy(alpha = .75f + .25f * (1 - lp))))
+    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).graphicsLayer { shadowElevation = 8f; shape = RoundedCornerShape(50); clip = true }
+        .background(Ink.surf).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(9.dp).drawBehind { drawCircle(Ink.accent.copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
+            .clip(CircleShape).background(Ink.accent.copy(alpha = .75f + .25f * (1 - lp))))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.intro_post), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .02.em, color = Ink.ink)
     }
