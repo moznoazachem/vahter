@@ -131,11 +131,11 @@ private fun ActRow(icon: String, title: String, sub: String, alpha: Float, check
 @Composable
 private fun BoxScope.Logo() {
     PulseLine(Modifier.align(Alignment.Center).padding(bottom = 34.dp).size(300.dp, 110.dp))
-    // табличка поста: лампа мигает — вахтёр на месте
+    // подпись без подложки: лампа мигает — вахтёр на месте
     val lamp = loop(1600)
     val lp = .5f + .5f * sin(lamp * 2 * Math.PI.toFloat())
-    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).graphicsLayer { shadowElevation = 8f; shape = RoundedCornerShape(50); clip = true }
-        .background(Ink.surf).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp)
+        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(9.dp).drawBehind { drawCircle(Ink.accent.copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
             .clip(CircleShape).background(Ink.accent.copy(alpha = .75f + .25f * (1 - lp))))
         Spacer(Modifier.width(8.dp))
