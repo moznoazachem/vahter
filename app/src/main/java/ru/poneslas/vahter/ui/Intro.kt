@@ -131,16 +131,6 @@ private fun ActRow(icon: String, title: String, sub: String, alpha: Float, check
 @Composable
 private fun BoxScope.Logo() {
     PulseLine(Modifier.align(Alignment.Center).padding(bottom = 34.dp).size(300.dp, 110.dp))
-    // подпись без подложки: лампа мигает — вахтёр на месте
-    val lamp = loop(1600)
-    val lp = .5f + .5f * sin(lamp * 2 * Math.PI.toFloat())
-    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp)
-        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(9.dp).drawBehind { drawCircle(Ink.accent.copy(alpha = .7f * (1 - lp)), radius = size.minDimension / 2 + 7.dp.toPx() * lp) }
-            .clip(CircleShape).background(Ink.accent.copy(alpha = .75f + .25f * (1 - lp))))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.intro_post), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .02.em, color = Ink.ink)
-    }
 }
 
 // ── 1. зажал — и спрашивай: гонка. Обычное приложение — талончики №1–4; Вахтёр — зажал, и вопрос уже задан ──
