@@ -126,15 +126,11 @@ private fun ActRow(icon: String, title: String, sub: String, alpha: Float, check
     }
 }
 
-// ── 0. девиз: белая карточка, в ней линия пульса — вахтёр на месте, сердце бьётся ───────────────
+// ── 0. девиз: линия пульса прямо на белом — вахтёр на месте, сердце бьётся ───────────────
 
 @Composable
 private fun BoxScope.Logo() {
-    Box(Modifier.align(Alignment.Center).padding(bottom = 34.dp).size(260.dp, 128.dp)
-        .graphicsLayer { shadowElevation = 18f; shape = RoundedCornerShape(26.dp); clip = true }
-        .background(Ink.surf), contentAlignment = Alignment.Center) {
-        PulseLine(Modifier.size(228.dp, 96.dp))
-    }
+    PulseLine(Modifier.align(Alignment.Center).padding(bottom = 34.dp).size(300.dp, 110.dp))
     // табличка поста: лампа мигает — вахтёр на месте
     val lamp = loop(1600)
     val lp = .5f + .5f * sin(lamp * 2 * Math.PI.toFloat())

@@ -146,7 +146,8 @@ fun Onboarding(activity: MainActivity, start: Int = 0, onDone: () -> Unit) {
             if (dx > px) swipeBack.value() else if (dx < -px && canNext.value()) swipeNext.value()
         })
     }
-    Column(Modifier.fillMaxSize().then(swipe).statusBarsPadding().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp)) {
+    // Вступление — на белом: линия пульса и сцены без подложек.
+    Column(Modifier.fillMaxSize().background(Color.White).then(swipe).statusBarsPadding().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp)) {
         // Сцена — во всём свободном месте над текстом, текст — у кнопок (как было). Внутри шага, где по ходу что-то появляется
         // (полоска загрузки, «Готово», микрофон, строки кнопки), под текстом — резерв [Slot] на самое высокое состояние: не прыгает.
         @Composable fun Art(k: WizScene, minH: Dp = 300.dp) =
