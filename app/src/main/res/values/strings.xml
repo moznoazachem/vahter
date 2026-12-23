@@ -508,8 +508,8 @@
     <string name="restart_text">Промпт и настройки режима останутся.</string>
     <string name="restart_yes">Стереть</string>
     <!-- Приветствие (ui/Intro.kt; сцены — как docs/design/prototype/intro.css) -->
-    <string name="intro_0_h">Помощник прямо в телефоне</string>
-    <string name="intro_0_p">Будильник, звонок, перевод, вопрос — голосом или текстом. Голос распознаётся на телефоне, рекламы нет, а мозг выбираете вы.</string>
+    <string name="intro_0_h">Личный помощник в твоём телефоне</string>
+    <string name="intro_0_p">Зажал кнопку, сказал, сделано. Как Алиса или Gemini, только быстрее, без рекламы и с мозгом, который выбираете вы.</string>
     <string name="intro_1_h">Зажал — и спрашивай</string>
     <string name="intro_3_h">Привычки знает наизусть</string>
     <string-array name="intro_steps">
