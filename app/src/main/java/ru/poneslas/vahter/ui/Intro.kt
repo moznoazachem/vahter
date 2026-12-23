@@ -79,9 +79,6 @@ fun WizArt(k: WizScene) = Box(Modifier.widthIn(max = 340.dp).fillMaxWidth().heig
 
 @Composable
 private fun MiniHeader(title: String, sub: String) = Column {
-    Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(26.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Ink.grab))
-    }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(Ink.localD))
         Spacer(Modifier.width(6.dp))
@@ -93,7 +90,7 @@ private fun MiniHeader(title: String, sub: String) = Column {
 @Composable
 private fun MiniSheet(modifier: Modifier, round: Boolean = false, content: @Composable () -> Unit) {
     val shape = if (round) RoundedCornerShape(22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
-    Box(modifier.graphicsLayer { shadowElevation = 18f; this.shape = shape; clip = true }.background(Ink.paper).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp)) { content() }
+    Box(modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 10.dp)) { content() }   // без подложки
 }
 
 @Composable
@@ -110,11 +107,11 @@ private fun Ai(text: String, alpha: Float, modifier: Modifier = Modifier) = Row(
 @Composable
 private fun ActRow(icon: String, title: String, sub: String, alpha: Float, check: Float) = Row(
     Modifier.fillMaxWidth().padding(top = 6.dp).graphicsLayer { this.alpha = alpha; translationX = (1 - alpha) * -28f }
-        .clip(RoundedCornerShape(11.dp)).background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(11.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
+        .padding(horizontal = 2.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Box {
-        Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(Ink.localT), contentAlignment = Alignment.Center) { Text(icon, fontSize = 12.sp) }
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { Text(icon, fontSize = 15.sp) }
         // галочка «пружинит»: 0 → 1.35 → 1
         val s = if (check < .5f) check * 2 * 1.35f else 1.35f - (check - .5f) * 2 * .35f
         Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(12.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape).background(Ink.ok)
@@ -163,7 +160,8 @@ private fun Clock(t: Float, n: Int, until: Float, color: Color) {
 fun DictEq(alpha: Float, bars: Int = 9, maxH: Float = 16f, w: Dp = 3.dp, calm: Boolean = false) {
     if (alpha <= 0f) return
     Box(Modifier.graphicsLayer { this.alpha = alpha }) {
-        VMark(if (calm) SheetSt.RECOG else SheetSt.REC, if (maxH > 20f) 52.dp else 18.dp, fake = true)
+        if (maxH > 20f) PulseLine(Modifier.size(200.dp, 64.dp), amp = { if (calm) .35f else 1f })
+        else PulseLine(Modifier.size(72.dp, 18.dp), amp = { if (calm) .35f else .6f }, beat = .7f)
     }
 }
 
@@ -174,47 +172,45 @@ private fun BoxScope.SceneQueue() {
     val steps = stringArrayResource(R.array.intro_steps)
     Column(Modifier.fillMaxSize().graphicsLayer { alpha = out }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Обычное ИИ-приложение: шаги-талончики загораются по одному, секундомер бежит до 0:14.
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFE2E5EB)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(2) { Box(Modifier.size(9.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFA9B0BE))) } } }
+                    repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(2) { Box(Modifier.size(9.dp).clip(RoundedCornerShape(3.dp)).background(Ink.faint)) } } }
                 }
                 Spacer(Modifier.width(9.dp))
-                Text(stringResource(R.string.intro_usual), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF5B6478))
+                Text(stringResource(R.string.intro_usual), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink.soft)
                 Spacer(Modifier.weight(1f))
-                Clock(t, 14, .70f, Color(0xFF6B7487))
+                Clock(t, 14, .70f, Ink.soft)
             }
             Spacer(Modifier.height(9.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(5.dp),
                 itemVerticalAlignment = Alignment.CenterVertically) {
                 steps.forEachIndexed { i, st ->
                     val on = .3f + .7f * ramp(t, .06f + i * .14f, .09f + i * .14f)
-                    Row(Modifier.graphicsLayer { alpha = on }.clip(RoundedCornerShape(9.dp)).background(Color.White).dashed(Ink.line, 9.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.intro_ticket, i + 1), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A93A5))
+                    Row(Modifier.graphicsLayer { alpha = on }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.intro_ticket, i + 1), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink.faint)
                         Spacer(Modifier.width(5.dp))
                         Text(st, fontSize = 12.sp, color = Ink.ink)
                     }
                     Text("→", fontSize = 13.sp, color = Ink.soft, modifier = Modifier.graphicsLayer { alpha = .2f + .8f * ramp(t, .06f + i * .14f, .09f + i * .14f) })
                 }
                 Text(stringResource(R.string.intro_question), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink,
-                    modifier = Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .64f, .67f) }.clip(RoundedCornerShape(9.dp)).background(Color.White)
-                        .border(1.dp, Ink.line, RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp))
+                    modifier = Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .64f, .67f) }.padding(vertical = 2.dp))
             }
         }
         // Вахтёр: зажал — вопрос надиктован — ответ; секундомер встаёт на 0:02.
-        Column(Modifier.fillMaxWidth().weight(1f).graphicsLayer { shadowElevation = 14f; shape = RoundedCornerShape(18.dp); clip = true }
-            .background(Ink.localT).border(2.dp, Ink.local, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(1.dp).background(Ink.line))
+        Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 4.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val press = window(t, 0f, .02f, .05f, .09f)
                 Box(Modifier.size(28.dp).graphicsLayer { scaleX = 1 - .12f * press; scaleY = 1 - .12f * press }.clip(CircleShape).background(Ink.accent), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(Ic.power), null, Modifier.size(15.dp), tint = Ink.local)
+                    Icon(painterResource(Ic.power), null, Modifier.size(15.dp), tint = Color.White)
                 }
                 Spacer(Modifier.width(9.dp))
                 Text(stringResource(R.string.app_name), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink.ink)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.intro_free), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = Ink.localD,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+                    modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.weight(1f))
                 Clock(t, 2, .38f, Ink.localD)
                 Spacer(Modifier.width(6.dp))
@@ -226,15 +222,13 @@ private fun BoxScope.SceneQueue() {
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .06f, .09f) }.clip(RoundedCornerShape(9.dp)).background(Color.White)
-                    .border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .06f, .09f) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(Ic.power), null, Modifier.size(12.dp), tint = Ink.ink)
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.intro_hold), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink)
                 }
                 Text(" → ", fontSize = 13.sp, color = Ink.soft)
-                Box(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .08f, .10f) }.clip(RoundedCornerShape(9.dp)).background(Color.White)
-                    .border(1.dp, Color(0xFFB3DBFF), RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.graphicsLayer { alpha = .3f + .7f * ramp(t, .08f, .10f) }.padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
                     DictEq(window(t, .09f, .11f, .29f, .31f))
                     val tx = ramp(t, .29f, .31f)
                     if (tx > 0f) Text(stringResource(R.string.intro_s1_q), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.graphicsLayer { alpha = tx })
@@ -256,8 +250,8 @@ private fun SceneChat() {
     Row(Modifier.fillMaxSize().graphicsLayer { alpha = out }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         // чат: просьба заново
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFE2E5EB)).padding(11.dp)) {
-                ColHead("💬", stringResource(R.string.wiz_chat), stringResource(R.string.wiz_chat_new), Color(0xFF5B6478))
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
+                ColHead("💬", stringResource(R.string.wiz_chat), stringResource(R.string.wiz_chat_new), Ink.soft)
                 val ask = stringResource(R.string.wiz_chat_ask)
                 // по словам, как печатают; счётчик — сколько слов видно («₽» и «📎» — не слова), как askWords в intro.js
                 val tokens = remember(ask) { ask.split(' ') }
@@ -267,18 +261,17 @@ private fun SceneChat() {
                 // показываем токены до w-го слова включительно и знаки без букв сразу за ним
                 var seen = 0
                 val shown = tokens.indices.takeWhile { i -> if (isWord[i]) seen++; seen <= w }.size
-                Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp, 12.dp, 3.dp, 12.dp)).background(Color.White).padding(horizontal = 9.dp, vertical = 8.dp)) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp)) {
                     Text(tokens.take(shown).joinToString(" "), fontSize = 12.sp, lineHeight = 1.38.em, color = Ink.ink, overflow = TextOverflow.Clip)
                 }
-                Counter(pluralStringResource(R.plurals.wiz_chat_words, w, w), Color(0xFF6B7487))
+                Counter(pluralStringResource(R.plurals.wiz_chat_words, w, w), Ink.soft)
             }
-            Stopwatch((40 * p).toInt(), Color(0xFF6B7487), Color(0xFFA9B0BE))
+            Stopwatch((40 * p).toInt(), Ink.soft, Ink.faint)
         }
         // свой режим: «как обычно» — ответ репликой, правила слышны в словах «как вы любите»
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f).fillMaxWidth().graphicsLayer { shadowElevation = 14f; shape = RoundedCornerShape(18.dp); clip = true }
-                .background(Ink.localT).border(2.dp, Ink.local, RoundedCornerShape(18.dp)).padding(11.dp)) {
-                ColHead("🍽", stringResource(R.string.mode_gastro), stringResource(R.string.intro_my_mode), Ink.ink)
+            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
+                ColHead("🍽", stringResource(R.string.mode_gastro), stringResource(R.string.intro_my_mode), Ink.accent)
                 val th = ramp(t, .04f, .08f)
                 Box(Modifier.fillMaxWidth().height(58.dp)) {
                     Box(Modifier.fillMaxSize().graphicsLayer { alpha = th; scaleX = .8f + .2f * th; scaleY = .8f + .2f * th }, contentAlignment = Alignment.CenterEnd) { MenuPhoto() }
@@ -292,7 +285,7 @@ private fun SceneChat() {
                 Spacer(Modifier.weight(1f))
                 Counter(stringResource(R.string.wiz_one_press), Ink.localD, power = true)
             }
-            Stopwatch((3 * ramp(t, .03f, .14f)).toInt(), Ink.localD, Color(0xFF8FC3FF))
+            Stopwatch((3 * ramp(t, .03f, .14f)).toInt(), Ink.accent, Ink.accent.copy(alpha = .5f))
         }
     }
 }
@@ -342,18 +335,16 @@ private fun SceneKeys() {
                 Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { rotationY = deg; cameraDistance = 12f * density }) {
                     if (deg <= 90f) {
                         val own = i == 3
-                        Column(Modifier.fillMaxSize().graphicsLayer { shadowElevation = 8f; shape = RoundedCornerShape(18.dp); clip = true }
-                            .background(if (own) Ink.localT else Ink.surf).border(if (own) 2.dp else 1.5.dp, if (own) Ink.local else Ink.line, RoundedCornerShape(18.dp)).padding(12.dp),
+                        Column(Modifier.fillMaxSize().padding(8.dp),
                             verticalArrangement = Arrangement.SpaceBetween) {
                             Text(icon, fontSize = 22.sp)
                             Column {
-                                Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink.ink, maxLines = 1)
+                                Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (own) Ink.accent else Ink.ink, maxLines = 1)
                                 Text(tag, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) Ink.soft else Ink.localD, maxLines = 1)
                             }
                         }
                     } else {
-                        Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.clip(RoundedCornerShape(18.dp)).background(Color(0xFFF5F9FF))
-                            .dashed(Color(0xFF9CCBFF), 18.dp).padding(12.dp)) {
+                        Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.padding(8.dp)) {
                             Text(stringResource(R.string.wiz_back).uppercase(), fontSize = 9.5.sp, letterSpacing = .06.em, color = Ink.localD, modifier = Modifier.padding(bottom = 4.dp))
                             Text(back, fontSize = 12.sp, lineHeight = 1.35.em, fontStyle = FontStyle.Italic, color = Ink.ink)
                         }
@@ -389,10 +380,9 @@ private fun BoxScope.SceneBrain() {
     // наверху — «Мозг Вахтёра»
     val glow = window(t, .58f, .61f, .66f, .72f)
     Row(Modifier.align(Alignment.TopCenter).width(232.dp).height(66.dp)
-        .drawBehind { drawRoundRect(Ink.localD.copy(alpha = .22f * glow), Offset(-6.dp.toPx(), -6.dp.toPx()), Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx()), CornerRadius(22.dp.toPx())) }
-        .clip(RoundedCornerShape(16.dp)).background(Ink.localT).border(1.5.dp, Ink.localD, RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 9.dp),
+        .graphicsLayer { scaleX = 1 + .04f * glow; scaleY = 1 + .04f * glow }.padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Color.White), contentAlignment = Alignment.Center) { Text("🧠", fontSize = 17.sp) }
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { Text("🧠", fontSize = 22.sp) }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.wiz_brain_name), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink.ink)
@@ -402,7 +392,7 @@ private fun BoxScope.SceneBrain() {
             val a = window(f, 0f, .18f, .82f, 1f)
             Text(names[i], fontSize = 10.5.sp, color = Ink.localD, modifier = Modifier.graphicsLayer { alpha = a; translationY = 16f * (1 - a) * (if (f < .5f) 1 else -1) })
         }
-        Text("☁", fontSize = 22.sp, color = Color(0xFFB7C2F4))
+        Text("☁", fontSize = 22.sp, color = Ink.faint)
     }
     // провод и пакет: вверх синий (вопрос), вниз янтарный (ответ)
     Canvas(Modifier.align(Alignment.TopCenter).padding(top = 70.dp).size(10.dp, 44.dp)) {
@@ -425,7 +415,7 @@ private fun BoxScope.SceneBrain() {
                 ActRow("⏱", stringResource(R.string.intro_s4_r2), stringResource(R.string.intro_s4_r2s), ramp(t, .13f, .18f), ramp(t, .18f, .24f))
                 val off = ramp(t, .25f, .30f)
                 Text(stringResource(R.string.wiz_brain_off), fontSize = 11.sp, color = Ink.soft, modifier = Modifier.padding(top = 6.dp)
-                    .graphicsLayer { alpha = off; scaleX = .9f + .1f * off; scaleY = .9f + .1f * off }.clip(RoundedCornerShape(50)).background(Ink.chipBg).padding(horizontal = 10.dp, vertical = 4.dp))
+                    .graphicsLayer { alpha = off; scaleX = .9f + .1f * off; scaleY = .9f + .1f * off })
             }
             val pb = window(t, .43f, .46f, .96f, 1f)
             if (pb > 0f) Column(Modifier.padding(top = 26.dp).graphicsLayer { alpha = pb }) {
@@ -457,12 +447,12 @@ private fun VoiceArtBody() {
     val t = loop(5000)
     Column(Modifier.height(280.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.height(44.dp), contentAlignment = Alignment.Center) {
-            Text("☁", fontSize = 40.sp, lineHeight = 40.sp, color = Color(0xFFB9C0CC))
+            Text("☁", fontSize = 40.sp, lineHeight = 40.sp, color = Ink.faint)
             val x = ramp(t, .46f, .54f) * (1 - ramp(t, .96f, 1f))
             Canvas(Modifier.size(52.dp, 44.dp)) {
                 if (x > 0f) rotate(-20f) {
                     val y = size.height / 2
-                    drawLine(Color(0xFFC9483B), Offset(0f, y), Offset(size.width * x, y), 3.dp.toPx(), cap = StrokeCap.Round)
+                    drawLine(Ink.danger, Offset(0f, y), Offset(size.width * x, y), 3.dp.toPx(), cap = StrokeCap.Round)
                 }
             }
         }
@@ -470,14 +460,13 @@ private fun VoiceArtBody() {
             var y = 0f
             while (y < size.height) { drawRect(Color(0xB3B9C0CC), Offset(0f, y), Size(size.width, 4.dp.toPx())); y += 8.dp.toPx() }
         }
-        Column(Modifier.width(240.dp).weight(1f).graphicsLayer { shadowElevation = 16f; shape = RoundedCornerShape(24.dp); clip = true }
-            .background(Ink.surf).border(3.dp, Ink.ink, RoundedCornerShape(24.dp)).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
+        Column(Modifier.width(260.dp).weight(1f).padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ink.localT).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val glow = window(t, .14f, .24f, .40f, .50f)
                 Box(Modifier.size(30.dp).drawBehind { drawRoundRect(Ink.local.copy(alpha = .35f * glow), Offset(-6.dp.toPx(), -6.dp.toPx()), Size(size.width + 12.dp.toPx(), size.height + 12.dp.toPx()), CornerRadius(12.dp.toPx())) }
                     .clip(RoundedCornerShape(8.dp)).background(Ink.accent).padding(8.dp)) {
-                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Ink.local))
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Color.White))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
@@ -496,6 +485,6 @@ private fun VoiceArtBody() {
         }
         val l = ramp(t, .52f, .58f) * (1 - ramp(t, .96f, 1f))
         Text(stringResource(R.string.wiz_voice_lock), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Ink.localD, maxLines = 1,
-            modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = l; translationY = 12f * (1 - l) }.clip(RoundedCornerShape(50)).background(Ink.localT).padding(horizontal = 12.dp, vertical = 5.dp))
+            modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = l; translationY = 12f * (1 - l) })
     }
 }
