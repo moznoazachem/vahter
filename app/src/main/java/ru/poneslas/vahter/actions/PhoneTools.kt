@@ -60,7 +60,7 @@ class PhoneTools(
         spec("reminder_list", tr(R.string.act_rem_list_desc), ""),
         spec("reminder_cancel", tr(R.string.act_rem_cancel_desc), """"text":{"type":"string","description":"Слова из напоминания"}""", "\"text\""),
         spec("route_open", tr(R.string.act_route_desc),
-            """"to":{"type":"string","description":"Куда: адрес или место, с городом, если он известен"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"}""", "\"to\""),
+            """"to":{"type":"string","description":"Куда: адрес или место, с городом, если он известен"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"},"look":{"type":"boolean","description":"true — человек спрашивает, сколько ехать или далеко ли, а ехать не собирается: навигатор покажет маршрут и время в пути, ведение не начнётся"}""", "\"to\""),
         spec("alarm_dismiss", tr(R.string.act_alarm_off_desc),
             """"time":{"type":"string","description":"ЧЧ:ММ — только если человек сам назвал время будильника"},"label":{"type":"string"}"""),
         spec("alarm_next", tr(R.string.act_alarm_next_desc), ""),
@@ -391,10 +391,12 @@ class PhoneTools(
             if (!ask(policy, tr(R.string.act_route_title, to), app?.title ?: "")) declined
             else {
                 val ll = Nav.geocode(context, to)
+                val look = a.bool("look") == true
                 // Названное приложение запоминаем: в следующий раз не спрашиваем (сменить — в настройках действий).
                 if (named != null && s().navApp != named.id) App.instance.conversation.updateSettings { it.copy(navApp = named.id) }
-                (if (app != null) Nav.open(context, app, to, ll) else Nav.openAny(context, to, ll)).fold(
-                    { act("🧭", tr(R.string.act_route_title, to), app?.title ?: tr(R.string.act_route_any)); res(true) { app?.let { put("app", it.title) }; if (ll == null) put("note", tr(R.string.act_route_no_geo)) } },
+                (if (app != null) Nav.open(context, app, to, ll, look) else Nav.openAny(context, to, ll)).fold(
+                    { act("🧭", tr(if (look) R.string.act_route_look_title else R.string.act_route_title, to), app?.title ?: tr(R.string.act_route_any))
+                      res(true) { app?.let { put("app", it.title) }; if (look) put("note", tr(R.string.act_route_look_note)); if (ll == null && app?.id != "google" && app?.id != "waze") put("note", tr(R.string.act_route_no_geo)) } },
                     { err("no_app", tr(R.string.act_route_failed)) })
             }
         }

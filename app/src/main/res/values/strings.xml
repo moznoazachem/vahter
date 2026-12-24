@@ -434,11 +434,13 @@
     <string name="act_rem_not_found">Напоминания про «%1$s» нет.</string>
     <string name="act_rem_cancelled">Напоминание отменено</string>
     <string name="act_rem_ambiguous">Подходящих напоминаний было %1$d — отменено ближайшее.</string>
-    <string name="act_route_desc">Проложить маршрут: открыть навигатор с готовым маршрутом до адреса или места («поехали в аэропорт»). Приложение не называй сам: если их несколько и выбор не сделан, функция попросит спросить человека.</string>
+    <string name="act_route_desc">Проложить маршрут: открыть навигатор с готовым маршрутом до адреса или места («поехали в аэропорт»). Для вопроса «сколько ехать до…» — то же с look=true: навигатор покажет время в пути с пробками. Приложение не называй сам: если их несколько и выбор не сделан, функция попросит спросить человека.</string>
     <string name="act_route_need_to">Нужно, куда ехать.</string>
     <string name="act_route_not_installed">Приложение «%1$s» не установлено.</string>
     <string name="act_route_choose">На телефоне несколько навигаторов. Спроси, каким ехать, и вызови функцию ещё раз с app — выбор запомнится.</string>
     <string name="act_route_title">Маршрут · %1$s</string>
+    <string name="act_route_look_title">Сколько ехать · %1$s</string>
+    <string name="act_route_look_note">Время в пути человек видит на экране навигатора; тебе оно неизвестно — не называй цифр.</string>
     <string name="act_route_any">в приложении карт</string>
     <string name="act_route_no_geo">Адрес не удалось превратить в координаты — в навигаторе открыт поиск по тексту.</string>
     <string name="act_route_failed">Навигатор не открылся.</string>

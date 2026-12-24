@@ -41,8 +41,16 @@ object Nav {
         }
     }
 
-    private fun uri(app: App, text: String, ll: Pair<Double, Double>?): String {
+    /**
+     * [look] — «сколько ехать»: не вести, а показать маршрут целиком, со временем в пути (у навигаторов оно с пробками).
+     * Отличается только там, где обычная ссылка сразу начинает ведение, — в Google Картах и Waze.
+     */
+    private fun uri(app: App, text: String, coords: Pair<Double, Double>?, look: Boolean): String {
         val q = Uri.encode(text)
+        // Google Карты и Waze находят место по названию сами и точнее геокодера телефона («аэропорт», «Икея») — им отдаём текст.
+        val ll = coords.takeIf { app.id != "google" && app.id != "waze" }
+        if (look && app.id == "google") return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + (ll?.let { "${it.first},${it.second}" } ?: q)
+        if (look && app.id == "waze") return ll?.let { "waze://?ll=${it.first},${it.second}" } ?: "waze://?q=$q"
         return if (ll != null) {
             val (lat, lon) = ll
             when (app.id) {
@@ -61,8 +69,8 @@ object Nav {
         }
     }
 
-    fun open(ctx: Context, app: App, text: String, ll: Pair<Double, Double>?): Result<Unit> =
-        Launch.activity(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(uri(app, text, ll))).setPackage(app.pkg))
+    fun open(ctx: Context, app: App, text: String, ll: Pair<Double, Double>?, look: Boolean = false): Result<Unit> =
+        Launch.activity(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(uri(app, text, ll, look))).setPackage(app.pkg))
 
     /** Ни одного знакомого навигатора — любое приложение карт, какое есть. */
     fun openAny(ctx: Context, text: String, ll: Pair<Double, Double>?): Result<Unit> =
