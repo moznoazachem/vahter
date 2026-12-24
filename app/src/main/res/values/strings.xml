@@ -49,6 +49,8 @@
     <string name="feed_way_home">зажмите «Домой»</string>
     <string name="feed_chip_timer">Таймер на пять минут</string>
     <string name="feed_chip_alarm">Разбуди в 7:30</string>
+    <string name="feed_chip_local">Не беспокоить до 9 утра</string>
+    <string name="set_link_none">Нейросеть не подключена</string>
     <string name="feed_chip_brain">Как настроить бэкап сервера?</string>
     <string name="feed_cancel_upload">Отменить отправку</string>
     <string name="feed_add_question">Можно дописать вопрос — уйдёт вместе с фото</string>
@@ -125,7 +127,7 @@
     <string name="key_paste">Вставить</string>
     <string name="key_checking">Проверяю…</string>
     <string name="key_check">Проверить</string>
-    <string name="set_no_brain_banner">Мозг не подключён. Работают только команды телефона.</string>
+    <string name="set_no_brain_banner">Нейросеть не подключена. Работают только команды телефона.</string>
     <string name="set_call">Как позвать Вахтёра</string>
     <string name="call_ok">Зажали — Вахтёр уже тут</string>
     <string name="call_busy">%1$s — пост занят</string>
@@ -665,7 +667,7 @@
     <string name="set_mic_denied">Запрещён</string>
     <string name="brain_up_no_net">Наверх не дозвониться: нет связи с %1$s.</string>
     <string name="live_up">Звоню наверх · %1$s…</string>
-    <string name="cmp_hint_no_brain">Команда агенту</string>
+    <string name="cmp_hint_no_brain">Команда телефону</string>
     <string name="sheet_hello">Вам чего?</string>
     <string name="intro_post">Вахтёр · на месте</string>
     <string name="intro_free">без очереди</string>
@@ -743,7 +745,7 @@
     <string name="sheet_chip_timer">⏱ Таймер на 5 минут</string>
     <string name="sheet_chip_torch">🔦 Включи фонарик</string>
     <string name="sheet_chip_brain">Что посмотреть в Казани?</string>
-    <string name="sheet_strip_no_brain">Мозг не подключён — пока только команды телефона</string>
+    <string name="sheet_strip_no_brain">Нейросеть не подключена, пока только команды телефона</string>
     <string name="sheet_strip_dl">Распознавание качается — %1$d %%, пока клавиатура</string>
     <string name="sheet_strip_no_voice">Голос не скачан — пока клавиатура</string>
     <string name="sheet_strip_dl_failed">Голос не скачался — пока клавиатура</string>

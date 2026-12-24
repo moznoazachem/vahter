@@ -246,7 +246,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
             ) {
                 // Шапка приложения проявляется сверху, пока лист растёт: к подмене он уже выглядит как экран приложения.
                 if (g > 0f) Box(Modifier.fillMaxWidth().height(with(d) { (92.dp.toPx() * g).toDp() }).graphicsLayer { alpha = g }) {
-                    TopBar(state.current.title, tr(R.string.set_link_status, brain.title, tr(if (connected) R.string.set_link_on else R.string.set_link_off)),
+                    TopBar(state.current.title, if (connected) tr(R.string.set_link_status, brain.title, tr(R.string.set_link_on)) else tr(R.string.set_link_none),
                         onBack = {}, backIcon = Ic.down, dot = if (connected) Ink.local else Ink.faint) {
                         IconBtn(Ic.gear, tr(R.string.ui_settings)) {}
                         IconBtn(Ic.more, tr(R.string.restart_more)) {}

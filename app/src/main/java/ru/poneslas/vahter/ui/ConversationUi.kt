@@ -1,5 +1,9 @@
 package ru.poneslas.vahter.ui
 
+import androidx.compose.runtime.collectAsState
+import ru.poneslas.vahter.core.BrainDesc
+import ru.poneslas.vahter.core.Brains
+import ru.poneslas.vahter.App
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -125,7 +129,10 @@ fun Feed(
                 Text(tr(R.string.feed_empty, way), color = Ink.soft, fontSize = 14.5.sp, lineHeight = 1.45.em,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 24.dp))
                 if (onChip != null) FlowRow(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(tr(R.string.feed_chip_timer), tr(R.string.feed_chip_alarm), tr(R.string.feed_chip_brain)).forEach { c ->
+                    // Без нейросети предлагаем только то, что телефон сделает сам.
+                    val keyV by App.instance.keyVersion.collectAsState()
+                    val brainOn = remember(keyV, state.current.brain) { Brains.byId(state.current.brain).let { if (it.kind == BrainDesc.Kind.API) App.instance.hasKey(it.id) else App.instance.hermesLink() != null } }
+                    listOf(tr(R.string.feed_chip_timer), tr(R.string.feed_chip_alarm), tr(if (brainOn) R.string.feed_chip_brain else R.string.feed_chip_local)).forEach { c ->
                         Text(c, fontSize = 13.sp, color = Ink.ink, modifier = Modifier.clip(RoundedCornerShape(50)).background(Ink.surf)
                             .border(1.dp, Ink.line, RoundedCornerShape(50)).clickable { onChip(c) }.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
