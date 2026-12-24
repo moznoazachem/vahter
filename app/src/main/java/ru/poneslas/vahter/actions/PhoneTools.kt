@@ -76,16 +76,11 @@ class PhoneTools(
         spec("calendar_delete", tr(R.string.act_cal_del_desc),
             """"title":{"type":"string","description":"Слова из названия"},"date":{"type":"string","description":"ГГГГ-ММ-ДД, если известно"}""", "\"title\""),
         spec("torch_set", tr(R.string.act_torch_desc), """"on":{"type":"boolean"}""", "\"on\""),
-        spec("volume_set", tr(R.string.act_volume_desc),
-            """"stream":{"type":"string","enum":["media","ring","alarm","notification"],"description":"media — музыка и видео"},"percent":{"type":"integer","description":"0–100"},"step":{"type":"integer","description":"+1 громче, −1 тише"}""",
-            "\"stream\""),
         spec("ringer_set", tr(R.string.act_ringer_desc), """"mode":{"type":"string","enum":["sound","vibrate","silent"]}""", "\"mode\""),
         spec("music_play", tr(R.string.act_music_desc),
             """"query":{"type":"string","description":"Что включить: исполнитель, песня, альбом или настроение — как сказал человек"},"app":{"type":"string","enum":[${Music.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, где включить"}""", "\"query\""),
         spec("dnd_set", tr(R.string.act_dnd_desc),
             """"on":{"type":"boolean"},"until":{"type":"string","description":"ГГГГ-ММ-ДДTЧЧ:ММ — когда выключить самому («до 9 утра»)"},"minutes":{"type":"integer","description":"На сколько минут включить («на два часа» — 120)"}""", "\"on\""),
-        spec("media_control", tr(R.string.act_media_desc),
-            """"action":{"type":"string","enum":["play","pause","toggle","next","previous"]}""", "\"action\""),
         spec("location_get", tr(R.string.act_location_desc), ""),
         spec("photos_search", tr(R.string.act_photos_desc),
             """"from":{"type":"string","description":"Первый день ГГГГ-ММ-ДД"},"to":{"type":"string","description":"Последний день ГГГГ-ММ-ДД, включительно"},"lat":{"type":"number","description":"Широта центра места"},"lon":{"type":"number","description":"Долгота центра места"},"radius_km":{"type":"number","description":"Радиус, который накрывает всё место: город — 30, остров или область — 100–300, страна — больше"},"album":{"type":"string","description":"Слова из названия альбома, только если человек назвал альбом"},"kind":{"type":"string","enum":["photo","video","any"]}"""),
@@ -250,14 +245,6 @@ class PhoneTools(
                 { act("🔦", if (on) tr(R.string.conv_torch_on) else tr(R.string.conv_torch_off), tr(R.string.conv_on_phone), undo = if (on) tr(R.string.conv_turn_off) else null, undoAction = if (on) "torch:off" else null); res(true) },
                 { err("no_flash", tr(R.string.act_torch_failed)) })
         }
-        "volume_set" -> {
-            val stream = a.str("stream") ?: "media"
-            Phone.volume(context, stream, a.int("percent"), a.int("step")).fold(
-                { (was, now) -> act("🔊", tr(R.string.act_volume_title, Phone.streamTitles[stream] ?: "", now), if (was == now) tr(R.string.act_volume_same) else tr(R.string.act_volume_was, was),
-                      undo = if (was == now) null else tr(R.string.act_undo), undoAction = if (was == now) null else "vol:$stream:$was")
-                  res(true) { put("was", was); put("now", now) } },
-                { err("volume_failed", tr(R.string.act_volume_unchanged)) })
-        }
         "dnd_set" -> {
             val on = a.bool("on") ?: true
             if (!Phone.dndGranted(context)) {
@@ -280,13 +267,6 @@ class PhoneTools(
                     res(true) { at?.let { put("until", Phone.iso(it)); if (!DndTimer.exact(context)) put("note", tr(R.string.act_dnd_until_note)) } } },
                 { err("dnd_failed", tr(R.string.act_dnd_failed)) })
             }
-        }
-        "media_control" -> {
-            val action = a.str("action") ?: "toggle"
-            val word = mapOf("play" to tr(R.string.act_media_playing), "pause" to tr(R.string.act_media_paused), "next" to tr(R.string.act_media_next), "previous" to tr(R.string.act_media_prev)).getOrDefault(action, tr(R.string.act_media_toggled))
-            val back = when (action) { "pause" -> tr(R.string.act_media_play) to "media:play"; "play" -> tr(R.string.act_media_pause) to "media:pause"; else -> null }
-            Phone.media(context, action).fold({ act("🎵", tr(R.string.act_media_title, word), tr(R.string.act_media_sub), undo = back?.first, undoAction = back?.second); res(true) },
-                { err("media_failed", tr(R.string.act_media_nothing)) })
         }
         "location_get" -> {
             if (!ask(policy, tr(R.string.act_location_title), tr(R.string.act_location_ask_sub))) declined
