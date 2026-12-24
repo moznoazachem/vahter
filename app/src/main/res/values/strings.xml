@@ -197,10 +197,10 @@
     <string name="about_stable">стабильная версия</string>
     <string name="set_about">О программе</string>
     <string name="set_about_version">Версия %1$s</string>
-    <string name="set_return_30m">Последнюю кнопку, а через 30 минут снова Ассистента</string>
-    <string name="set_return_30m_short">Последнюю кнопку, через 30 минут Ассистента</string>
-    <string name="set_return_never">Всегда последнюю кнопку</string>
-    <string name="set_return_never_short">Всегда последнюю кнопку</string>
+    <string name="set_return_30m">Там, где остановился, а через 30 минут снова Ассистента</string>
+    <string name="set_return_30m_short">Где остановился, через 30 минут Ассистента</string>
+    <string name="set_return_never">Всегда там, где остановился</string>
+    <string name="set_return_never_short">Всегда там, где остановился</string>
     <string name="set_return_always">Всегда Ассистента</string>
     <string name="set_return_always_short">Всегда Ассистента</string>
     <string name="set_lock_off">Не открывать</string>
