@@ -298,8 +298,8 @@ fun BrainPage(a: MainActivity, id: String) {
         Registry.groups.forEach { g ->
             val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
             if (tools.isNotEmpty()) {
-                if (has) Group(g) { ToolRows(a, tools) }
-                else Box(Modifier.alpha(.4f)) { Group(g) { tools.forEach { Item(it.title, it.sub, chevron = false, minHeight = 52.dp) } } }
+                if (has) PageSection(g) { ToolRows(a, tools) }
+                else Box(Modifier.alpha(.4f)) { PageSection(g) { tools.forEach { Item(it.title, it.sub, chevron = false, minHeight = 52.dp) } } }
             }
         }
         // Второй способ подключить нейросеть, через свой сервер: живёт здесь же, отдельной строки в настройках у него нет.
