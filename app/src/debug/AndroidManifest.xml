@@ -3,6 +3,7 @@
     <!-- Отладочная сборка ходит к Hermes по http на 10.0.2.2 — SSH-туннель с Mac в эмулятор (Архитектура 9.8); выпускная — только https -->
     <application android:networkSecurityConfig="@xml/network_security_config">
         <receiver android:name=".DebugAsr" android:exported="true" />
-            <receiver android:name=".DebugSay" android:exported="true" />
+        <receiver android:name=".DebugSay" android:exported="true" />
+        <receiver android:name=".DebugTool" android:exported="true" />
     </application>
 </manifest>

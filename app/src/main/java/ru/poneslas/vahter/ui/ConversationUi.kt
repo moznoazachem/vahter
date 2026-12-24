@@ -214,7 +214,7 @@ private fun AiItem(item: FeedItem.Ai) {
 /** Значок карточки — монохромный, как в настройках (ui.js, ACT_CARDS); незнакомый — как пришёл. */
 private fun actIcon(e: String): Int? = when (e) {
     "⏰" -> Ic.alarm; "⏱" -> Ic.timer; "📅" -> Ic.cal; "🔦" -> Ic.torch; "🔊" -> Ic.vol; "🌙" -> Ic.dnd; "🎵" -> Ic.music
-    "📍" -> Ic.pin; "📝" -> Ic.note; "📱" -> Ic.apps; "⚙️" -> Ic.gear; "📞" -> Ic.phone; "💬" -> Ic.msg; "🔒" -> Ic.lock
+    "📍" -> Ic.pin; "📝" -> Ic.note; "📱" -> Ic.apps; "⚙️" -> Ic.gear; "📞" -> Ic.phone; "💬" -> Ic.msg; "🔒" -> Ic.lock; "🖼" -> Ic.image
     else -> null
 }
 
@@ -332,7 +332,9 @@ private fun FilesItem(item: FeedItem.Files) {
         if (item.images.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val n = item.images.size
             item.images.forEach { path ->
-                Thumb(path, 600, Modifier.size(if (n > 1) 120.dp else 240.dp, if (n > 1) 90.dp else 180.dp).clip(RoundedCornerShape(14.dp)).clickable { Launch.openFile(ctx, path) })
+                // Кадры из галереи телефона (поиск по фото) — квадратами по три в ряд; картинки от мозга — как были.
+                val size = if (path.startsWith("content://") && n > 1) Modifier.size(96.dp) else Modifier.size(if (n > 1) 120.dp else 240.dp, if (n > 1) 90.dp else 180.dp)
+                Thumb(path, 600, size.clip(RoundedCornerShape(14.dp)).clickable { Launch.openFile(ctx, path) })
             }
         }
         item.files.forEach { f ->
@@ -357,7 +359,14 @@ private fun FilesItem(item: FeedItem.Files) {
  */
 @Composable
 private fun Thumb(path: String, side: Int, modifier: Modifier) {
-    val bmp by produceState<Result<ImageBitmap?>?>(null, path) { value = Result.success(withContext(Dispatchers.IO) { Attachments.thumb(path, side)?.asImageBitmap() }) }
+    val ctx = LocalContext.current
+    val bmp by produceState<Result<ImageBitmap?>?>(null, path) {
+        value = Result.success(withContext(Dispatchers.IO) {
+            // Кадр из галереи телефона (поиск по фото) — готовая миниатюра системы; свой файл — читаем сами.
+            if (path.startsWith("content://")) runCatching { ctx.contentResolver.loadThumbnail(android.net.Uri.parse(path), android.util.Size(side, side), null) }.getOrNull()?.asImageBitmap()
+            else Attachments.thumb(path, side)?.asImageBitmap()
+        })
+    }
     when (val r = bmp) {
         null -> Spacer(modifier)
         else -> r.getOrNull()?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) }

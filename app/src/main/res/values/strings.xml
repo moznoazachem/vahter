@@ -329,6 +329,8 @@
     <string name="reg_call">Звонки</string>
     <string name="reg_message">Сообщения</string>
     <string name="reg_contacts">Контакты</string>
+    <string name="reg_photos">Фото и видео</string>
+    <string name="reg_photos_sub">Найти по дате, альбому и месту съёмки</string>
     <string name="reg_dnd">«Не беспокоить»</string>
     <string name="act_alarm_set_desc">Поставить будильник в «Часах».</string>
     <string name="act_alarm_off_desc">Только для БУДИЛЬНИКОВ (не таймеров): попросить «Часы» выключить ближайшее срабатывание. «Часы» могут показать список — результат не гарантирован.</string>
@@ -342,6 +344,17 @@
     <string name="act_volume_desc">Громкость: задать в процентах или прибавить/убавить шагами.</string>
     <string name="act_dnd_desc">Включить или выключить режим «Не беспокоить».</string>
     <string name="act_media_desc">Управление музыкой и видео, которые сейчас играют.</string>
+    <string name="act_photos_desc">Найти фото и видео в галерее телефона по дате съёмки, месту съёмки и альбому. Место задавай координатами центра и радиусом. Найденное человек видит сам — миниатюрами в разговоре; тебе приходит только число и даты.</string>
+    <string name="act_photos_ask">Поискать в фото?</string>
+    <string name="act_photos_ask_sub">Только на телефоне, снимки никуда не уходят</string>
+    <string name="act_photos_found">Найдено %1$d фото</string>
+    <string name="act_photos_found_video">Найдено %1$d видео</string>
+    <string name="act_photos_found_mixed">Найдено %1$d фото и видео</string>
+    <string name="act_photos_none">Ничего не нашлось</string>
+    <string name="act_photos_none_sub">За это время снимков нет</string>
+    <string name="act_photos_no_geo">У %1$d снимков за это время нет геометки</string>
+    <string name="act_photos_partial">Галерея большая — разобрал не всю. Назови год или месяц</string>
+    <string name="act_photos_geo_note">Место ищется по геометке снимка. Её нет, если в камере выключены геотеги, и у снимков из мессенджеров.</string>
     <string name="act_location_desc">Текущее местоположение телефона: координаты и адрес.</string>
     <string name="act_app_open_desc">Открыть приложение по названию.</string>
     <string name="act_settings_open_desc">Открыть экран системных настроек.</string>

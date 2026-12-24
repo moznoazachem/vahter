@@ -336,7 +336,7 @@ class Conversation(
         return PhoneTools(
             context, settings = { _state.value.settings },
             confirm = { title, detail -> confirm(modeId, title, detail) },
-            report = { a -> push(modeId, a.copy(id = nextId())) },
+            report = { a -> push(modeId, when (a) { is FeedItem.Act -> a.copy(id = nextId()); is FeedItem.Files -> a.copy(id = nextId()); else -> a }) },
             timers = { _state.value.saved.feeds.values.flatten().filterIsInstance<FeedItem.Act>().filter { it.countdown && it.state == "done" }.mapNotNull { it.at } },
         )
     }
@@ -531,6 +531,7 @@ class Conversation(
             "alarms" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_ALARMS)).isSuccess
             "perm" -> { Launch.askPermissions(context, a.removePrefix("perm:").split(",")); true }
             "dndaccess" -> P.openDndAccess(context).isSuccess
+            "photo" -> Launch.openMedia(context, a.removePrefix("photo:")).isSuccess
             "map" -> P.openMap(context, parts[1].toDouble(), parts[2].toDouble(), parts.drop(3).joinToString(":")).isSuccess
             "cal" -> if (parts[1] == "open") P.openEvent(context, parts[2].toLong()).isSuccess else P.deleteEvent(context, parts[2].toLong()).isSuccess
             "torch" -> P.torch(context, false).isSuccess

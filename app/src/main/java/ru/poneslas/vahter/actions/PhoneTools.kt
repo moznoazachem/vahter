@@ -11,6 +11,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -35,7 +36,7 @@ class PhoneTools(
     /** Карточка «Да / Отмена» в разговоре; true — пользователь согласился. */
     private val confirm: suspend (title: String, detail: String) -> Boolean,
     /** Строка итога в ленте (id назначает разговор). */
-    private val report: (FeedItem.Act) -> Unit,
+    private val report: (FeedItem) -> Unit,
     /** Когда должны прозвенеть таймеры, которые ставили мы (по строкам разговора). */
     private val timers: () -> List<Long>,
 ) : ToolHost {
@@ -67,6 +68,8 @@ class PhoneTools(
         spec("media_control", tr(R.string.act_media_desc),
             """"action":{"type":"string","enum":["play","pause","toggle","next","previous"]}""", "\"action\""),
         spec("location_get", tr(R.string.act_location_desc), ""),
+        spec("photos_search", tr(R.string.act_photos_desc),
+            """"from":{"type":"string","description":"Первый день ГГГГ-ММ-ДД"},"to":{"type":"string","description":"Последний день ГГГГ-ММ-ДД, включительно"},"lat":{"type":"number","description":"Широта центра места"},"lon":{"type":"number","description":"Долгота центра места"},"radius_km":{"type":"number","description":"Радиус, который накрывает всё место: город — 30, остров или область — 100–300, страна — больше"},"album":{"type":"string","description":"Слова из названия альбома, только если человек назвал альбом"},"kind":{"type":"string","enum":["photo","video","any"]}"""),
         spec("app_open", tr(R.string.act_app_open_desc), """"name":{"type":"string"}""", "\"name\""),
         spec("settings_open", tr(R.string.act_settings_open_desc),
             """"screen":{"type":"string","enum":[${Phone.settingsScreens.keys.joinToString(",") { "\"$it\"" }}]}""", "\"screen\""),
@@ -109,6 +112,7 @@ class PhoneTools(
     private suspend fun ask(policy: Policy, title: String, detail: String) = policy != Policy.ASK || confirm(title, detail)
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.trim()?.ifEmpty { null }
     private fun JsonObject.int(k: String) = this[k]?.jsonPrimitive?.intOrNull
+    private fun JsonObject.dbl(k: String) = this[k]?.jsonPrimitive?.doubleOrNull
     private fun JsonObject.bool(k: String) = this[k]?.jsonPrimitive?.booleanOrNull
     private fun clock(sec: Int) = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
     private val declined get() = err("declined_by_user", tr(R.string.act_user_declined))
@@ -241,6 +245,43 @@ class PhoneTools(
                 val addr = Phone.address(context, l)
                 act("📍", tr(R.string.act_location_done, addr ?: "%.4f, %.4f".format(l.latitude, l.longitude)), tr(R.string.act_location_accuracy, l.accuracy.toInt()), tr(R.string.act_location_map), tr(R.string.act_location_map_action, l.latitude, l.longitude), state = "info")
                 res(true) { put("lat", l.latitude); put("lon", l.longitude); put("accuracy_m", l.accuracy.toInt()); addr?.let { put("address", it) } }
+            }
+        }
+        "photos_search" -> {
+            val from = a.str("from")?.let { Phone.parseIso(it)?.first ?: return err("bad_date", tr(R.string.act_cal_date_format)) }
+            val to = a.str("to")?.let { (Phone.parseIso(it)?.first ?: return err("bad_date", tr(R.string.act_cal_date_format))) + 86_400_000L }
+            val lat = a.dbl("lat")?.takeIf { it in -90.0..90.0 }; val lon = a.dbl("lon")?.takeIf { it in -180.0..180.0 }
+            val q = Photos.Query(from, to, a.str("album"), null, lat.takeIf { lon != null }, lon.takeIf { lat != null },
+                (a.dbl("radius_km") ?: 50.0).coerceIn(1.0, 3000.0), a.str("kind") ?: "any")
+            if (!ask(policy, tr(R.string.act_photos_ask), tr(R.string.act_photos_ask_sub))) declined
+            else {
+                val f = Photos.search(context, q)
+                val n = f.items.size
+                val day = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("ru"))
+                if (n == 0) {
+                    val why = when {
+                        q.byPlace && f.noGeo > 0 -> tr(R.string.act_photos_no_geo, f.noGeo)
+                        q.byPlace && f.partial -> tr(R.string.act_photos_partial)
+                        else -> tr(R.string.act_photos_none_sub)
+                    }
+                    act("🖼", tr(R.string.act_photos_none), why, state = "info")
+                    res(true) { put("count", 0); if (q.byPlace) { put("without_geotag", f.noGeo); put("note", tr(R.string.act_photos_geo_note)) } }
+                } else {
+                    val first = f.items.first(); val last = f.items.last()
+                    val span = day.format(java.util.Date(first.taken)).let { a1 -> day.format(java.util.Date(last.taken)).let { b1 -> if (a1 == b1) a1 else "$a1 – $b1" } }
+                    val videos = f.items.count { it.video }
+                    val title = tr(if (videos == 0) R.string.act_photos_found else if (videos == n) R.string.act_photos_found_video else R.string.act_photos_found_mixed, n)
+                    act("🖼", title, span, tr(R.string.ui_open), "photo:" + first.uri, state = "info")
+                    // В ленту — не всё найденное, а девять кадров равномерно по съёмке; остальное — в галерее.
+                    val shown = if (n <= 9) f.items else (0 until 9).map { f.items[it * (n - 1) / 8] }
+                    report(FeedItem.Files(0, images = shown.map { it.uri.toString() }))
+                    res(true) {
+                        put("count", n); put("shown", shown.size); put("first", Phone.iso(first.taken)); put("last", Phone.iso(last.taken))
+                        put("albums", f.items.mapNotNull { it.album }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(3).joinToString(", ") { it.key })
+                        if (q.byPlace && f.noGeo > 0) put("without_geotag", f.noGeo)
+                        if (f.partial) put("note", tr(R.string.act_photos_partial))
+                    }
+                }
             }
         }
         "app_open" -> {

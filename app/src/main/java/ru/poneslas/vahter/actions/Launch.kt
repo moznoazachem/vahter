@@ -30,11 +30,19 @@ object Launch {
      * Открыть файл от мозга системным приложением (FileProvider «…files», кэш hermes/). Без проверки заранее: на content:// с
      * типом resolveActivity видит не все приложения (видимость пакетов Android 11+) — ловим «нет приложения» при запуске.
      */
-    fun openFile(ctx: Context, path: String): Result<Unit> = runCatching {
+    fun openFile(ctx: Context, path: String): Result<Unit> = if (path.startsWith("content://")) openMedia(ctx, path) else runCatching {
         val f = File(path)
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
         try { start(ctx, Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+        catch (e: ActivityNotFoundException) { error("no_activity") }
+    }
+
+    /** Открыть фото или видео из галереи телефона (content://media/…) системным просмотрщиком. */
+    fun openMedia(ctx: Context, uri: String): Result<Unit> = runCatching {
+        val u = android.net.Uri.parse(uri)
+        val mime = ctx.contentResolver.getType(u) ?: if ("/video/" in uri) "video/*" else "image/*"
+        try { start(ctx, Intent(Intent.ACTION_VIEW).setDataAndType(u, mime)) }
         catch (e: ActivityNotFoundException) { error("no_activity") }
     }
 
