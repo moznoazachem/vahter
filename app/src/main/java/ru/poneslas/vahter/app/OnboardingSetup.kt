@@ -208,8 +208,9 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
         }
         if (action != null) {
             Spacer(Modifier.width(10.dp))
-            Text(action.first, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(Ink.localT).clickable { action.second() }.padding(horizontal = 14.dp, vertical = 7.dp))
+            // Действие в строке, как в системных настройках: синий текст без подложки, нажимается с запасом вокруг.
+            Text(action.first, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable { action.second() }.padding(horizontal = 10.dp, vertical = 10.dp))
         }
     }
 }
