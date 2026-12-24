@@ -101,10 +101,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
 
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(tr(R.string.onb_setup_h), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
-        Text(when (st.left) { 0 -> tr(R.string.onb_left_0); 1 -> tr(R.string.onb_left_1); else -> tr(R.string.onb_left_n, st.left) },
-            fontSize = 14.sp, color = Ink.soft, modifier = Modifier.padding(start = 24.dp, top = 4.dp))
-
-        Group(tr(R.string.onb_need)) {
+        Group(null) {
             StepRow(
                 done = st.voice, busy = running != null, title = tr(R.string.wiz_voice_h),
                 sub = when {

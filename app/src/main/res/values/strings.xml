@@ -890,7 +890,7 @@
     <string name="mode_brain_pick">Мозг режима</string>
     <string name="mode_brain_hermes_off">Hermes не подключён</string>
     <!-- Новый первый запуск (app/Onboarding.kt, app/OnboardingSetup.kt): «Настроим» и «Попробуй», на «ты» -->
-    <string name="onb_setup_h">Настроим</string>
+    <string name="onb_setup_h">Настройки</string>
     <string name="onb_left_n">Осталось %1$d шага, около минуты</string>
     <string name="onb_left_1">Остался один шаг</string>
     <string name="onb_left_0">Всё готово</string>
