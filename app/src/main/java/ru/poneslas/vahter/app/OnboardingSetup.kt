@@ -1,5 +1,10 @@
 package ru.poneslas.vahter.app
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.Canvas
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -185,11 +190,14 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
     ) {
         Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
             when {
-                done -> Box(Modifier.size(26.dp).clip(CircleShape).background(Ink.accent), contentAlignment = Alignment.Center) {
-                    Text("✓", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                // Отметка как в системных настройках: синий кружок и ровная белая галочка, нарисованная линией (не буквой «✓»).
+                done -> Canvas(Modifier.size(22.dp).clip(CircleShape).background(Ink.accent)) {
+                    val w = size.width
+                    val tick = Path().apply { moveTo(w * .29f, w * .52f); lineTo(w * .44f, w * .66f); lineTo(w * .72f, w * .36f) }
+                    drawPath(tick, Color.White, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
                 busy -> CircularProgressIndicator(Modifier.size(22.dp), color = Ink.accent, strokeWidth = 2.5.dp)
-                else -> Box(Modifier.size(26.dp).border(2.dp, Ink.line, CircleShape))
+                else -> Box(Modifier.size(22.dp).border(1.5.dp, Ink.faint, CircleShape))
             }
         }
         Spacer(Modifier.width(12.dp))
