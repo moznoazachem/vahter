@@ -905,7 +905,7 @@
     <string name="onb_brain_done">Нейросеть на связи</string>
     <string name="onb_key">Ключ</string>
     <string name="onb_need_note">Нейросеть подключим позже, в настройках. Без неё уже работают будильник, таймер, фонарик, режим звука и «не беспокоить».</string>
-    <string name="onb_may">Что работает сразу</string>
+    <string name="onb_may">Работает без интернета</string>
     <string name="onb_may_note">Доступы Android попросим, когда понадобятся. Всё меняется в настройках.</string>
     <string name="onb_try_h">Попробуй</string>
     <string name="onb_try_p">Зажми микрофон, скажи и отпусти. Так же — по боковой кнопке из любого приложения.</string>
