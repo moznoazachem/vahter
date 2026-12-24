@@ -1,5 +1,7 @@
 package ru.poneslas.vahter.app
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import ru.poneslas.vahter.core.Providers
 import androidx.compose.foundation.layout.size
 import ru.poneslas.vahter.ui.PageSection
@@ -96,64 +98,57 @@ import ru.poneslas.vahter.update.Updates
 
 /** Страницы за шестерёнкой (ui.js: settings, brainPage, actionsPage, hermesPage). */
 
+/**
+ * Единственная страница настроек (24.12): она же первый запуск ([onDone] задан: без «Назад», внизу «Готово») и она же за шестерёнкой.
+ * Семь строк, подробности на шаг глубже, и ни одна подстраница не ссылается на соседнюю:
+ * речь → «voice», вызов → «call», команды телефона → «actions», команды нейросети → «brain:…», горячие кнопки → «modes».
+ */
 @Composable
-fun SettingsPage(a: MainActivity) {
+fun SettingsPage(a: MainActivity, onDone: (() -> Unit)? = null) {
     val app = App.instance
     val state by app.conversation.state.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val r = a.resumed.intValue // баг №1: перечитать после возврата из системных настроек
+    @Suppress("UNUSED_VARIABLE") val r = a.resumed.intValue // перечитать после возврата из системных настроек
     val roleHeld = a.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT)
     val mic = a.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val notif = a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     val installed by app.voice.installed.collectAsState()
     val dl by ModelDownload.state.collectAsState()
-    // Перестановка режимов: долгое нажатие на режим — переключатели становятся ручками, в шапке «Готово» (ModesList).
-    var reorder by remember { mutableStateOf(false) }
-    BackHandler(reorder) { reorder = false }
-    TopBar(tr(if (reorder) R.string.set_modes_order else R.string.ui_settings), onBack = if (reorder) ({ reorder = false }) else a::back) {
-        if (reorder) TextButton(tr(R.string.ui_done)) { reorder = false }
-    }
-    ScrollPage {
-        // Режимы — главное, первым разделом (Продукт 5.11).
-        Group(tr(R.string.set_modes)) {
-        ModesList(state.modes, reorder, ::modeSummary, onReorder = { reorder = true }, onMove = app.conversation::moveMode,
-            onToggle = { m -> app.conversation.editMode(m.id) { it.copy(enabled = !it.enabled) } }, onOpen = { m -> a.go("mode:${m.id}") })
-        if (!reorder) Item(tr(R.string.feed_new_mode), tr(R.string.set_modes_sub), icon = Ic.plus) { a.go("mode:" + app.conversation.addMode()) }
-        }
-        if (!reorder && !state.settings.modesReordered) MNote(tr(R.string.set_modes_hold), Modifier.padding(horizontal = 26.dp))
-        // Как позвать: одна строка-статус вместо «Цифровой помощник» + «Боковая кнопка» — встраивание в систему настраивают один раз,
-        // показывать стоит, только когда что-то не так. Подробности — на странице «Как позвать Вахтёра» (CallPage).
-        Group(tr(R.string.set_call)) {
-        val call = callStatus(a, roleHeld, state.settings.sideProbe)
-        Item(call.first, call.second, warn = call.third, icon = Ic.btn) { a.go("call") }
-        Item(tr(R.string.set_listen_on_call), tr(if (state.settings.listenOnCall) R.string.set_listen_on_call_on else R.string.set_listen_on_call_off),
-            icon = Ic.mic, end = { Sw(state.settings.listenOnCall) }) { app.conversation.updateSettings { it.copy(listenOnCall = !it.listenOnCall) } }
-        Item(tr(R.string.set_return), returnShort(state.settings.returnToAssistant), icon = Ic.hist) {
-            a.choose(MainActivity.ChoiceDialog(tr(R.string.set_return), ReturnToAssistant.entries.map { it.name to returnLabel(it) }, state.settings.returnToAssistant.name) { v ->
-                app.conversation.updateSettings { it.copy(returnToAssistant = ReturnToAssistant.valueOf(v)) }
-            })
-        }
-        }
-        Group(tr(R.string.set_voice)) {
+    val keyV by app.keyVersion.collectAsState()
+    Column(Modifier.fillMaxSize()) {
+    TopBar(tr(R.string.ui_settings), onBack = if (onDone != null) null else a::back)
+    Box(Modifier.weight(1f)) { ScrollPage {
+        // Без чего Вахтёр не работает: слышать и открываться.
+        Group(null) {
         val pct = (dl as? ModelDownload.State.Running)?.percent
         val legacy by app.voice.legacy.collectAsState()
         val fromPisar by app.voice.fromPisar.collectAsState()
-        Item(tr(R.string.set_voice_title), when { fromPisar -> tr(R.string.voice_from_pisar); pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.set_voice_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) },
-            warn = !installed && pct == null, icon = Ic.wave) { a.go("voice") }
-        // Микрофон — строкой, только пока доступа нет (с доступом строке нечего делать).
+        val none = !installed && pct == null
+        Item(tr(R.string.set_voice_title), when { fromPisar -> tr(R.string.voice_from_pisar); pct != null && installed -> tr(R.string.set_voice_loading, pct); installed && legacy -> tr(R.string.voice_legacy_sub); installed -> tr(R.string.set_voice_ready); pct != null -> tr(R.string.set_voice_loading, pct); else -> tr(R.string.app_voice_none) }, warn = none,
+            trailing = if (none) tr(R.string.voice_download) else null, trailingColor = Ink.accent) {
+            // Не скачано: одно нажатие качает и сразу спрашивает микрофон. Скачано: страница с выбором модели.
+            if (none) { ModelDownload.start(a); if (!mic && !state.settings.micAsked) a.askMic() } else a.go("voice")
+        }
+        // Микрофон строкой, только если доступ запрещён: иначе телефон сам спросит при первой записи.
         val micOff = !mic && state.settings.micAsked && !a.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
-        if (!mic) Item(tr(R.string.set_mic), tr(if (micOff) R.string.set_mic_denied else R.string.set_mic_ask), warn = micOff, icon = Ic.mic) { a.askMic() }
+        if (micOff) Item(tr(R.string.set_mic), tr(R.string.set_mic_denied), warn = true) { a.askMic() }
+        val side = SideKey.read(a)
+        val callOk = roleHeld && (side == SideKey.State.UNKNOWN || side == SideKey.State.ASSISTANT)
+        Item(tr(R.string.set_call), when {
+            callOk && side == SideKey.State.ASSISTANT -> tr(R.string.set_side_key)
+            callOk -> tr(R.string.set_call_role_ok)
+            !roleHeld -> tr(R.string.onb_btn_role_sub)
+            else -> tr(R.string.onb_btn_key_sub, SideKey.now(a))
+        }, warn = !callOk) { a.go("call") }
         }
-        Group(tr(R.string.set_brains)) {
-        Brains.all.forEach { b ->
-            val api = b.kind == BrainDesc.Kind.API
-            val has = app.hasKey(b.id)
-            val hermes = if (api) null else app.hermesLink()
-            Item(if (api) tr(R.string.set_cloud) else b.title, if (api) (if (has) tr(R.string.set_brain_has_key, b.title) else tr(R.string.set_cloud_off))
-                else if (hermes != null) tr(R.string.set_hermes_on, HermesBrain.host(hermes.url)) else tr(R.string.set_hermes_sub),
-                warn = api && !has, icon = if (api) Ic.spark else Ic.srv) { a.go(if (api) "brain:${b.id}" else "hermes") }
+        // Что он умеет: три строки, в каждую проваливаются.
+        Group(null) {
+        val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
+        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else null, warn = blockedN > 0) { a.go("actions") }
+        val has = remember(keyV) { app.hasKey(Brains.API) }
+        Item(tr(R.string.set_cloud), if (has) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off)) { a.go("brain:${Brains.API}") }
+        Item(tr(R.string.set_hot), state.modes.filter { it.enabled }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }) { a.go("modes") }
         }
-        }
-        Group(tr(R.string.set_notif)) {
+        Group(null) {
         // Уведомления: нет разрешения — спросить; Android больше не спрашивает — наше окно → настройки; выключены в системе
         // (разрешение есть, но приложение или канал выключены) — в настройки; всё включено — переключатель — своя настройка «сообщать».
         val sysOn = notif && Notifier.enabled(a)
@@ -173,19 +168,36 @@ fun SettingsPage(a: MainActivity) {
                 else -> app.conversation.updateSettings { it.copy(notifyAnswers = !it.notifyAnswers) }
             }
         }
-        }
-        Group(tr(R.string.set_actions_section)) {
-        val pol = Registry.listed.map { Registry.policy(state.settings, it.id) }
-        val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
-        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else null,
-            warn = blockedN > 0, icon = Ic.shield) { a.go("actions") }
-        }
-        Group(null) {
         val upd by Updates.state.collectAsState()
         val newVer = (upd as? Updates.State.Available)?.r?.version
         Item(tr(R.string.set_about), if (newVer != null) tr(R.string.set_about_new, newVer) else tr(R.string.set_about_version, a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: ""),
             icon = Ic.info, end = if (newVer != null) ({ Box(Modifier.size(8.dp).clip(CircleShape).background(Ink.local)) }) else null) { a.go("about") }
         }
+    } }
+    if (onDone != null) Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 22.dp)) {
+        Box(Modifier.align(Alignment.CenterEnd)) { PrimaryButton(tr(R.string.ui_done), onClick = onDone) }
+    }
+    }
+}
+
+/** «Горячие кнопки»: кнопки внизу главного экрана (в коде это режимы). Включить, выключить, переставить, добавить свою. */
+@Composable
+fun ModesPage(a: MainActivity) {
+    val app = App.instance
+    val state by app.conversation.state.collectAsState()
+    // Перестановка: долгое нажатие, переключатели становятся ручками, в шапке «Готово» (ModesList).
+    var reorder by remember { mutableStateOf(false) }
+    BackHandler(reorder) { reorder = false }
+    TopBar(tr(if (reorder) R.string.set_modes_order else R.string.set_hot), onBack = if (reorder) ({ reorder = false }) else a::back) {
+        if (reorder) TextButton(tr(R.string.ui_done)) { reorder = false }
+    }
+    ScrollPage {
+        Group(null) {
+        ModesList(state.modes, reorder, ::modeSummary, onReorder = { reorder = true }, onMove = app.conversation::moveMode,
+            onToggle = { m -> app.conversation.editMode(m.id) { it.copy(enabled = !it.enabled) } }, onOpen = { m -> a.go("mode:${m.id}") })
+        if (!reorder) Item(tr(R.string.feed_new_mode), tr(R.string.set_modes_sub)) { a.go("mode:" + app.conversation.addMode()) }
+        }
+        if (!reorder && !state.settings.modesReordered) MNote(tr(R.string.set_modes_hold), Modifier.padding(horizontal = 26.dp))
     }
 }
 
@@ -271,14 +283,10 @@ fun BrainPage(a: MainActivity, id: String) {
             val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
             if (tools.isNotEmpty()) Group(g) { ToolRows(a, tools) }
         } else MNote(tr(R.string.set_cloud_locked), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 8.dp))
-        PageSection(tr(R.string.set_brain_caps)) {
-            CapItem(Ic.cam, tr(R.string.cap_photo), tr(R.string.cap_photo_sub), b.vision)
-            CapItem(Ic.shield, tr(R.string.set_cap_tools), tr(R.string.cap_tools_sub), b.tools)
-            CapItem(Ic.lens, tr(R.string.hermes_will_search), tr(if (b.search) R.string.cap_search_sub else R.string.cap_search_soon), b.search)
-            CapItem(Ic.hist, tr(R.string.hermes_will_memory), tr(R.string.cap_memory_no), false)
-        }
-        PageSection(tr(R.string.set_modes)) {
-            Item(state.modes.filter { it.brain == b.id }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }, tr(R.string.brain_modes_sub), icon = Ic.list)
+        // Второй способ подключить нейросеть, через свой сервер: живёт здесь же, отдельной строки в настройках у него нет.
+        PageSection(tr(R.string.set_own_server)) {
+            val h = app.hermesLink()
+            Item(Brains.hermes.title, if (h != null) tr(R.string.set_hermes_on, HermesBrain.host(h.url)) else tr(R.string.set_hermes_sub)) { a.go("hermes") }
         }
         if (has) PageSection(null) {
             Item(tr(R.string.hermes_disconnect), tr(R.string.brain_off_sub), icon = Ic.del) { app.setKey(b.id, null) }
@@ -382,18 +390,6 @@ fun ActionsPage(a: MainActivity) {
         }
         // Здесь только то, что телефон делает сам. Команды, которым нужна нейросеть, на её странице, рядом с ключом.
         Group(null) { ToolRows(a, Registry.listed.filter { it.id in Registry.local }) }
-        Group(tr(R.string.actions_lock_h)) {
-        Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope), icon = Ic.lock) {
-            a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name) { v ->
-                app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
-            })
-        }
-        }
-        Group(tr(R.string.actions_brain_h)) {
-            val keyV by app.keyVersion.collectAsState()
-            val has = remember(keyV) { app.hasKey(Brains.API) }
-            Item(tr(R.string.set_cloud), if (has) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off), warn = !has, icon = Ic.spark) { a.go("brain:${Brains.API}") }
-        }
         MNote(tr(R.string.actions_note),
             Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 20.dp))
     }
@@ -575,6 +571,23 @@ fun CallPage(a: MainActivity) {
                 }
             }
             MNote(tr(if (known) R.string.call_note_samsung else R.string.call_note_other))
+        }
+        Column {
+            Text(tr(R.string.call_behave_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
+            SetCard {
+                Item(tr(R.string.set_listen_on_call), tr(if (state.settings.listenOnCall) R.string.set_listen_on_call_on else R.string.set_listen_on_call_off),
+                    end = { Sw(state.settings.listenOnCall) }) { app.conversation.updateSettings { it.copy(listenOnCall = !it.listenOnCall) } }
+                Item(tr(R.string.set_return), returnShort(state.settings.returnToAssistant)) {
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.set_return), ReturnToAssistant.entries.map { it.name to returnLabel(it) }, state.settings.returnToAssistant.name) { v ->
+                        app.conversation.updateSettings { it.copy(returnToAssistant = ReturnToAssistant.valueOf(v)) }
+                    })
+                }
+                Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope)) {
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name) { v ->
+                        app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
+                    })
+                }
+            }
         }
         if (!known) Column {
             Text(tr(R.string.call_check_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
