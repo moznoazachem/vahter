@@ -131,7 +131,7 @@ fun ModePage(a: MainActivity, id: String) {
         }
         SetCard {
             if (main) Item(tr(R.string.set_cap_tools), tr(R.string.mode_tools_all), icon = Ic.shield)
-            else if (ro) Item(tr(R.string.set_cap_tools), if (m.tools) tr(R.string.mode_tools_on) else tr(R.string.set_notif_off), icon = Ic.shield)
+            else if (ro) Item(tr(R.string.set_cap_tools), if (m.tools) tr(R.string.mode_tools_on) else tr(R.string.mode_tools_off), icon = Ic.shield)
             else Item(tr(R.string.set_cap_tools), if (m.tools) tr(R.string.mode_tools_on) else tr(R.string.mode_tools_off),
                 icon = Ic.shield, end = { Sw(m.tools) }) { ed { it.copy(tools = !it.tools) } }
             Item(tr(R.string.mode_lang), tr(R.string.mode_lang_ru), icon = Ic.wave)

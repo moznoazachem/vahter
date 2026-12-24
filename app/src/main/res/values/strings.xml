@@ -57,7 +57,7 @@
     <string name="feed_left">осталось\u0020</string>
     <string name="feed_rang">прозвенел</string>
     <string name="feed_rings_in">прозвенит\u0020</string>
-    <string name="feed_new_mode">Новый режим</string>
+    <string name="feed_new_mode">Новый агент</string>
     <string name="cmp_no_voice">Голос ещё не скачан: Настройки → Голос</string>
     <string name="cmp_empty_record">Ничего не расслышал — пустая запись</string>
     <string name="cmp_not_recognized">Не распознал: %1$s</string>
@@ -74,7 +74,7 @@
     <string name="ntf_channel">Ответы</string>
     <string name="ntf_answer_while_closed">Ответ пришёл, пока лист был закрыт</string>
     <string name="ntf_answer_ready">Ответ готов</string>
-    <string name="mode_edit">Изменить режим</string>
+    <string name="mode_edit">Изменить агента</string>
     <string name="mode_assistant_hint">Вопрос или задача</string>
     <string name="mode_assistant">Ассистент</string>
     <string name="mode_assistant_empty">Будильник, звонок, любой вопрос</string>
@@ -96,7 +96,7 @@
     <string name="conv_frames_prefix">[%1$s кадра, по порядку]\u0020</string>
     <string name="conv_error_head">%1$s · ошибка</string>
     <string name="conv_too_long_h">Разговор слишком длинный</string>
-    <string name="conv_too_long_p">Модель больше не помещает всю историю режима. Начните заново: промпт и настройки останутся.</string>
+    <string name="conv_too_long_p">Нейросеть больше не помещает всю историю этого агента. Начни заново: промпт и настройки останутся.</string>
     <string name="ui_restart">Начать заново</string>
     <string name="conv_timer_set">Таймер запущен · %1$s</string>
     <string name="conv_on_phone">на телефоне</string>
@@ -121,7 +121,7 @@
     <string name="conv_cancelled_by_user">(Пользователь отменил кнопкой: %1$s)</string>
     <string name="conv_cancelled_long">Отменено: %1$s.</string>
     <string name="ui_back">Назад</string>
-    <string name="key_h">Мозг</string>
+    <string name="key_h">Нейросеть</string>
     <string name="key_title">Ключ %1$s</string>
     <string name="key_stored">Хранится в защищённом хранилище телефона (Keystore).</string>
     <string name="key_paste">Вставить</string>
@@ -129,11 +129,11 @@
     <string name="key_check">Проверить</string>
     <string name="set_no_brain_banner">Нейросеть не подключена. Работают только команды телефона.</string>
     <string name="set_call">Как позвать Вахтёра</string>
-    <string name="set_return_eg">Например, ты пользовался Переводчиком и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
+    <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
     <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик».</string>
     <string name="set_call_role_ok">Вахтёр выбран помощником</string>
     <string name="call_behave_h">Когда позвал</string>
-    <string name="set_hot">Горячие кнопки</string>
+    <string name="set_hot">Агенты</string>
     <string name="set_own_server">Свой сервер</string>
     <string name="call_ok">Зажал, и Вахтёр уже тут</string>
     <string name="call_busy">%1$s — пост занят</string>
@@ -154,10 +154,10 @@
     <string name="set_listen_on_call">Слушать сразу</string>
     <string name="set_listen_on_call_on">Запись начинается сама</string>
     <string name="set_return">При вызове открывать</string>
-    <string name="set_modes">Режимы</string>
-    <string name="set_modes_order">Порядок кнопок</string>
+    <string name="set_modes">Агенты</string>
+    <string name="set_modes_order">Порядок агентов</string>
     <string name="set_modes_drag">Перетащить «%1$s»</string>
-    <string name="set_modes_hold">Удерживай кнопку, чтобы поменять порядок</string>
+    <string name="set_modes_hold">Удерживай агента, чтобы поменять порядок</string>
     <string name="set_modes_sub">Название, промпт, что принимает</string>
     <string name="set_voice">Голос</string>
     <string name="set_voice_title">Распознавание речи</string>
@@ -199,10 +199,10 @@
     <string name="about_stable">стабильная версия</string>
     <string name="set_about">О программе</string>
     <string name="set_about_version">Версия %1$s</string>
-    <string name="set_return_30m">Там, где остановился, а через 30 минут снова Ассистента</string>
-    <string name="set_return_30m_short">Где остановился, через 30 минут Ассистента</string>
-    <string name="set_return_never">Всегда там, где остановился</string>
-    <string name="set_return_never_short">Всегда там, где остановился</string>
+    <string name="set_return_30m">Последнего агента, а через 30 минут снова Ассистента</string>
+    <string name="set_return_30m_short">Последнего агента, через 30 минут Ассистента</string>
+    <string name="set_return_never">Всегда последнего агента</string>
+    <string name="set_return_never_short">Всегда последнего агента</string>
     <string name="set_return_always">Всегда Ассистента</string>
     <string name="set_return_always_short">Всегда Ассистента</string>
     <string name="set_lock_off">Не открывать</string>
@@ -222,7 +222,7 @@
     <string name="set_brain_model">Модель</string>
     <string name="set_brain_caps">Умеет</string>
     <string name="set_cap_vision">Фото</string>
-    <string name="set_cap_tools">Действия телефона</string>
+    <string name="set_cap_tools">Команды телефона</string>
     <string name="set_cap_memory">Память</string>
     <string name="set_none">нет</string>
     <string name="actions_blocked">«%1$s» не работает: нет доступа %2$s. Его включают один раз в настройках телефона.</string>
@@ -262,9 +262,9 @@
     <string name="voice_download">Скачать</string>
     <string name="voice_retry">Попробовать ещё раз</string>
     <string name="voice_error">Ошибка загрузки: %1$s</string>
-    <string name="mode_builtin">Встроенный режим</string>
-    <string name="mode_custom_id">Свой режим</string>
-    <string name="mode_builtin_note">Встроенный режим: промпт можно изменить, сам режим — включить или выключить в «Настройках». Чтобы настроить всё по-своему — создайте свой режим «+».</string>
+    <string name="mode_builtin">Встроенный агент</string>
+    <string name="mode_custom_id">Свой агент</string>
+    <string name="mode_builtin_note">Встроенный агент: промпт можно изменить, а самого агента включить или выключить в настройках. Чтобы настроить всё по-своему, создай своего агента.</string>
     <string name="mode_rules">Свои правила</string>
     <string name="mode_rules_note">Добавляются к основным инструкциям: действия телефона работают как прежде.</string>
     <string name="mode_rules_hint">Например: отвечай коротко, на «ты»; я живу в Казани</string>
@@ -274,7 +274,7 @@
     <string name="mode_icon">Значок</string>
     <string name="mode_prompt">Что делать</string>
     <string name="mode_prompt_hint">Например: переводи всё на китайский и добавляй пиньинь</string>
-    <string name="mode_empty_note">Видно в настройках и в пустом листе под названием режима.</string>
+    <string name="mode_empty_note">Видно в настройках и в пустом окне под названием агента.</string>
     <string name="set_mode_no_purpose">Добавьте «Для чего» — будет видно здесь</string>
     <string name="mode_emoji_hint">Эмодзи с клавиатуры</string>
     <string name="mode_empty_label">Для чего — одной строкой</string>
@@ -283,18 +283,18 @@
     <string name="mode_accepts">Принимает</string>
     <string name="mode_accepts_text">Текст</string>
     <string name="mode_primary">Главное</string>
-    <string name="mode_primary_photo_note">Большая кнопка — камера. С боковой кнопки — сразу видоискатель. Спросить голосом — микрофон в поле.</string>
-    <string name="mode_primary_voice_note">Большая кнопка — микрофон. С боковой кнопки — сразу слушает.</string>
+    <string name="mode_primary_photo_note">Большая кнопка: камера. С боковой кнопки сразу открывается видоискатель. Спросить голосом можно микрофоном в поле.</string>
+    <string name="mode_primary_voice_note">Большая кнопка: микрофон. С боковой кнопки сразу слушает.</string>
     <string name="mode_tools_all">Все</string>
     <string name="mode_tools_on">Включены</string>
     <string name="mode_tools_off">Выключены · ответ быстрее</string>
     <string name="mode_lang">Язык речи</string>
     <string name="mode_lang_ru">Русский</string>
     <string name="mode_brain_needs_vision">\u0020· нужен со зрением</string>
-    <string name="mode_brain_note">История режима хранится на телефоне и целиком уходит мозгу с каждой репликой. Смена мозга начинает разговор заново.</string>
+    <string name="mode_brain_note">История агента хранится на телефоне и целиком уходит нейросети с каждой репликой. Смена нейросети начинает разговор заново.</string>
     <string name="mode_delete_confirm">Точно удалить? Нажмите ещё раз</string>
-    <string name="mode_delete">Удалить режим</string>
-    <string name="mode_dictate_hint">Зажмите и надиктуйте — допишется в конец. Можно поправить руками.</string>
+    <string name="mode_delete">Удалить агента</string>
+    <string name="mode_dictate_hint">Зажми и надиктуй, допишется в конец. Можно поправить руками.</string>
     <string name="ui_later">Позже</string>
     <string name="ui_next">Далее</string>
     <string name="wiz_voice_h">Распознавание речи</string>
@@ -649,7 +649,7 @@
     <!-- Начать заново -->
     <string name="restart_more">Ещё</string>
     <string name="restart_title">Стереть разговор «%1$s»?</string>
-    <string name="restart_text">Промпт и настройки режима останутся.</string>
+    <string name="restart_text">Промпт и настройки агента останутся.</string>
     <string name="restart_yes">Стереть</string>
     <!-- Приветствие (ui/Intro.kt; сцены — как docs/design/prototype/intro.css) -->
     <string name="intro_0_h">Твой личный помощник</string>
@@ -679,7 +679,7 @@
     <string name="intro_question">🎙 вопрос</string>
     <string name="intro_menu">МЕНЮ</string>
     <string name="intro_hold">Зажать</string>
-    <string name="intro_my_mode">мой режим</string>
+    <string name="intro_my_mode">мой агент</string>
     <string name="intro_s2_answer">Возьмите судака на гриле и морс — 1200 ₽. Не остро и без орехов — как вы любите.</string>
     <string name="wiz_voice_p">GigaAM от Сбера, %1$s МБ один раз. Дальше голос не уходит с телефона и работает без сети.</string>
     <string name="wiz_voice_model">GigaAM</string>
@@ -759,12 +759,12 @@
     <string name="sheet_first_close">Вахтёр на месте: зажмите боковую кнопку, когда понадобится.</string>
     <string name="conv_need_brain">Нужен мозг</string>
     <string name="conv_up_no_brain">Наверх не дозвониться</string>
-    <string name="conv_up_no_brain_p">Мозг не подключён — без него режим не ответит. Команды телефона работают и так.</string>
+    <string name="conv_up_no_brain_p">Нейросеть не подключена, без неё агент не ответит. Команды телефона работают и так.</string>
     <string-array name="wiz_keys">
         <item>💬|Ассистент|как чат, по кнопке|Просто спросите — как в чате. Будильник, звонок, вопрос.</item>
         <item>🌐|Переводчик|🎙 сразу голос|Переводи на английский, ответ — вслух. Начинай с голоса.</item>
         <item>🔍|Что это?|📷 сразу камера|Скажи, что в кадре и зачем это. Начинай с камеры.</item>
-        <item>🍽|Гастрогид|свой режим|Не ем острое, орехи нельзя, до 1500 ₽. Начинай с камеры.</item>
+        <item>🍽|Гастрогид|свой агент|Не ем острое, орехи нельзя, до 1500 ₽. Начинай с камеры.</item>
     </string-array>
     <string-array name="wiz_brain_who">
         <item>DeepSeek</item>
@@ -891,7 +891,7 @@
     <string name="hermes_check_http">Ответ сервера %1$d — попробуйте позже.</string>
     <string name="hermes_check_net">Сервер не отвечает: проверьте адрес или интернет.</string>
     <string name="hermes_check_tls">Сертификат сервера недействителен.</string>
-    <string name="mode_brain_pick">Мозг режима</string>
+    <string name="mode_brain_pick">Нейросеть агента</string>
     <string name="mode_brain_hermes_off">Hermes не подключён</string>
     <!-- Новый первый запуск (app/Onboarding.kt, app/OnboardingSetup.kt): «Настроим» и «Попробуй», на «ты» -->
     <string name="onb_setup_h">Настройки</string>
