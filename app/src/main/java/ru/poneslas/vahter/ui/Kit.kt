@@ -217,11 +217,9 @@ fun MChip(label: String, on: Boolean, icon: Int? = null, onClick: (() -> Unit)? 
 
 /** .banner: карточка с иконкой, текстом, полосой и кнопками справа. */
 @Composable
-fun Banner(text: String, error: Boolean = false, progress: Int? = null, actions: List<Pair<String, () -> Unit>> = emptyList()) {
+fun Banner(text: String, @Suppress("UNUSED_PARAMETER") error: Boolean = false, progress: Int? = null, actions: List<Pair<String, () -> Unit>> = emptyList()) {
     Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Ink.surf)
         .padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
-        Icon(painterResource(if (error) Ic.warn else Ic.info), null, Modifier.padding(top = 2.dp).size(20.dp), tint = if (error) Ink.danger else Ink.localD)
-        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(text, fontSize = 13.5.sp, lineHeight = 1.45.em, color = Ink.ink, modifier = Modifier.padding(bottom = if (actions.isEmpty() && progress == null) 6.dp else 0.dp))
             if (progress != null) Progress(progress, Modifier.padding(top = 6.dp, bottom = 8.dp))
