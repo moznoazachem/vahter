@@ -17,8 +17,11 @@ object PisarLink {
     /** Писарь; в отладочной сборке Вахтёра — ещё и отладочный Писарь (ставится рядом с боевым, -PdebugIdSuffix=.dev). */
     private val PACKAGES = if (BuildConfig.DEBUG) listOf("ru.gigapisar.dev", "ru.gigapisar") else listOf("ru.gigapisar")
 
+    /** Только отладочная сборка: файл-метка files/no_pisar — вести себя так, будто Писаря на телефоне нет (посмотреть экраны). */
+    private fun hidden(ctx: Context) = ru.poneslas.vahter.BuildConfig.DEBUG && java.io.File(ctx.filesDir, "no_pisar").exists()
+
     /** Адрес службы распознавания у доверенного Писаря или null. */
-    private fun authority(ctx: Context): String? = PACKAGES.firstNotNullOfOrNull { pkg ->
+    private fun authority(ctx: Context): String? = if (hidden(ctx)) null else PACKAGES.firstNotNullOfOrNull { pkg ->
         val p = ctx.packageManager.resolveContentProvider("$pkg.speech", 0)
         if (p != null && p.packageName == pkg && Trust.packageTrusted(ctx, pkg)) "$pkg.speech" else null
     }
