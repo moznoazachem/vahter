@@ -271,8 +271,15 @@ class Conversation(
             if (clean.isEmpty()) return
             _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
             push(mode.id, FeedItem.Me(nextId(), clean, via))
-            if (!(mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean)))
-                push(mode.id, FeedItem.Err(nextId(), tr(R.string.conv_locked)))
+            if (mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean)) return
+            // Вопрос нейросети, если человек это разрешил: один вопрос без прошлого разговора, без правил и без команд телефона.
+            // Свой сервер (Hermes) помнит личное, поэтому ему с заблокированного телефона не пишем.
+            val brain = Brains.byId(mode.brain)
+            if (s.settings.lockScope == LockScope.ASK && mode.id == Modes.MAIN && brain.kind == BrainDesc.Kind.API && App.instance.hasKey(brain.id)) {
+                val q = ChatMsg("user", clean)
+                appendHistory(mode.id, q)
+                startTurn(mode, clean, listOf(q), mode.copy(prompt = "", tools = false))
+            } else push(mode.id, FeedItem.Err(nextId(), tr(R.string.conv_locked)))
             return
         }
         // Вложение ещё не ушло — вопрос уходит вместе с ним одной репликой.
@@ -332,11 +339,11 @@ class Conversation(
         startTurn(mode, clean, history)
     }
 
-    private fun startTurn(mode: Mode, phrase: String, history: List<ChatMsg>) {
+    private fun startTurn(mode: Mode, phrase: String, history: List<ChatMsg>, asMode: Mode = mode) {
         val old = _state.value.saved.hermesRuns[mode.id]
         jobs[mode.id]?.cancel()
         if (old != null) { hermes()?.let { h -> scope.launch { h.stop(old.id) } }; edit { it.copy(hermesRuns = it.hermesRuns - mode.id) } }
-        run(mode, phrase, brainFor(mode).send(Turn(mode, history), toolHost(mode.id, phrase)))
+        run(mode, phrase, brainFor(mode).send(Turn(asMode, history), toolHost(mode.id, phrase)))
     }
 
     /** Приложение запустили, а ходы Hermes не дочитаны (закрывали посреди ответа): дочитать с места, где остановились. */

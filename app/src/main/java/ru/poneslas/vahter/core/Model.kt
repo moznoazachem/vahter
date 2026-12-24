@@ -195,7 +195,8 @@ object Brains {
 @Serializable enum class Policy { AUTO, ASK, OFF }
 
 /** Заблокированный экран: по умолчанию сначала разблокировка (Продукт 5.7). */
-@Serializable enum class LockScope { OFF, SAFE, ON }
+/** На заблокированном телефоне: ничего; безобидные команды; они же и вопросы нейросети без доступа к телефону. ON осталось от старых версий и работает как SAFE. */
+@Serializable enum class LockScope { OFF, SAFE, ON, ASK }
 
 @Serializable enum class ReturnToAssistant { MIN30, NEVER, ALWAYS }
 

@@ -167,7 +167,11 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val showsN by host.shows
         val locked = remember(showsN) { app.conversation.locked }
         val lockFrom = remember(showsN) { if (locked) state.feed.size else 0 }
-        val start = maxOf(state.saved.fresh[state.mode] ?: 0, lockFrom).coerceAtMost(state.feed.size)
+        // Через 30 минут окно начинает с чистого листа; старое открывается строкой «Прошлый разговор» (не на заблокированном телефоне).
+        val fresh = (state.saved.fresh[state.mode] ?: 0).coerceAtMost(state.feed.size)
+        var showOld by remember(showsN, state.mode) { mutableStateOf(false) }
+        val hasOld = !locked && fresh > 0 && !showOld
+        val start = if (locked) lockFrom.coerceAtMost(state.feed.size) else if (showOld) 0 else fresh
         val empty = state.feed.size <= start
         val phase by RecUi.phase.collectAsState()
         val st = when {
@@ -292,6 +296,8 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                     // Строка про нейросеть только в пустом окне: в разговоре об этом уже говорит карточка.
                     SheetStrip(!locked && empty && !connected && brain.kind == BrainDesc.Kind.API, state.mode != Modes.MAIN) { host.openApp(settings = false, brain = true) }
                     // Разговор растёт вверх вместе с карточкой; пусто — карточка занимает около трети экрана.
+                    if (hasOld) Text(tr(R.string.sheet_prev), fontSize = 13.sp, color = Ink.soft,
+                        modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(50)).clickable { showOld = true }.padding(horizontal = 14.dp, vertical = 8.dp))
                     if (!empty) Feed(state, onAct = { a, undo -> app.conversation.onActButton(a, undo) }, onCard = { c, a -> app.conversation.onCardButton(c, a) }, onCancelAttach = app.conversation::cancelAttach,
                         modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 56.dp, max = 420.dp), from = start)
                     LiveLine(live, pill = false)
