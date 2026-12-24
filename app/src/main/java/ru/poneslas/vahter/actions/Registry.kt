@@ -57,7 +57,7 @@ object Registry {
         Tool("dnd.set", tr(R.string.phone_screen_dnd), tr(R.string.reg_group_phone), Policy.AUTO, listOf("dnd_set"), special = "dnd", icon = Ic.dnd, sub = tr(R.string.reg_dnd_sub)),
         Tool("media.control", tr(R.string.reg_media), tr(R.string.reg_group_phone), Policy.AUTO, listOf("music_play"), icon = Ic.music, sub = tr(R.string.reg_media_sub)),
         Tool("location.get", tr(R.string.phone_screen_location), tr(R.string.reg_group_phone), Policy.ASK, listOf("location_get"),
-            perms = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), icon = Ic.pin, sub = tr(R.string.reg_location_sub)),
+            perms = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), icon = Ic.pin, hidden = true),   // своей строки нет: живёт в «Маршрут и местоположение» (nav.route)
         Tool("photos.search", tr(R.string.reg_photos), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_search"),
             perms = listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.ACCESS_MEDIA_LOCATION),
             icon = Ic.image, sub = tr(R.string.reg_photos_sub)),
@@ -76,6 +76,8 @@ object Registry {
 
     fun policy(s: Settings, id: String): Policy {
         val t = byId(id)
+        // Местоположение выключается вместе с маршрутом; пока включено, перед отправкой координат нейросети спрашиваем.
+        if (id == "location.get" && policy(s, "nav.route") == Policy.OFF) return Policy.OFF
         val p = s.policy[id] ?: t.def
         return if (t.alwaysAsk && p == Policy.AUTO) Policy.ASK else p
     }
