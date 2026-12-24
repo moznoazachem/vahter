@@ -1,5 +1,7 @@
 package ru.poneslas.vahter.app
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +57,7 @@ fun ModesList(
     onReorder: () -> Unit, onMove: (from: Int, to: Int) -> Unit, onToggle: (Mode) -> Unit, onOpen: (Mode) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val line = Ink.line
     var dragIdx by remember { mutableIntStateOf(-1) }
     var dragY by remember { mutableFloatStateOf(0f) }
     var rowH by remember { mutableFloatStateOf(1f) }
@@ -87,6 +90,8 @@ fun ModesList(
                         .graphicsLayer { translationY = if (dragging) dragY else slide }
                         .then(if (dragging) Modifier.shadow(10.dp, RoundedCornerShape(14.dp)) else Modifier)
                         .background(Ink.surf)
+                        // Линия над строкой во всю ширину карточки, как у остальных строк настроек.
+                        .drawBehind { if (!dragging) drawLine(line, Offset(18.dp.toPx(), 0f), Offset(size.width - 18.dp.toPx(), 0f), 1.dp.toPx()) }
                         .pointerInput(m.id) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { onReorder(); dragIdx = idx; dragY = 0f; haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
@@ -97,7 +102,9 @@ fun ModesList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) {
-                        Item(m.title, summary(m).ifBlank { null }, icon = Ic.mode(m.icon), emoji = Ic.emoji(m.icon), onClick = if (reorder) null else ({ onOpen(m) }))
+                        Item(m.title, summary(m).ifBlank { null }, icon = Ic.mode(m.icon), emoji = Ic.emoji(m.icon), divider = false,
+                            // Стрелка только у Ассистента (выключателя у него нет) и стоит у правого края, как везде; у строки с выключателем её нет.
+                            chevron = m.id == Modes.MAIN && !reorder, onClick = if (reorder) null else ({ onOpen(m) }))
                     }
                     when {
                         reorder -> Box(
@@ -109,10 +116,10 @@ fun ModesList(
                                 )
                             }, contentAlignment = Alignment.Center,
                         ) { Icon(painterResource(Ic.grip), tr(R.string.set_modes_drag, m.title), Modifier.size(22.dp), tint = Ink.soft) }
-                        m.id == Modes.MAIN -> Box(Modifier.width(91.dp))   // у Ассистента выключателя нет — место пустое, строки ровные
+                        m.id == Modes.MAIN -> {}
                         else -> {
-                            Box(Modifier.width(1.dp).height(40.dp).background(Ink.line))
-                            Box(Modifier.height(40.dp).clickable { onToggle(m) }.padding(start = 16.dp, end = 22.dp), contentAlignment = Alignment.Center) { Sw(m.enabled) }
+                            Box(Modifier.width(1.dp).height(24.dp).background(Ink.faint.copy(alpha = .55f)))
+                            Box(Modifier.height(44.dp).clickable { onToggle(m) }.padding(start = 14.dp, end = 20.dp), contentAlignment = Alignment.Center) { Sw(m.enabled) }
                         }
                     }
                 }
