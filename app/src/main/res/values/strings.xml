@@ -640,6 +640,11 @@
     <string name="sidekey_tile_sub">Из быстрых настроек</string>
     <string name="sidekey_tile_done">Добавлена</string>
     <string name="key_ph">Ключ API</string>
+    <string name="key_ph_folder">Идентификатор каталога</string>
+    <string name="key_need_folder">Нужен идентификатор каталога из Яндекс Облака</string>
+    <string name="key_where_yandex">Ключ API и идентификатор каталога берут в кабинете Yandex AI Studio. Они хранятся только на этом телефоне.</string>
+    <string name="key_ph_giga">Ключ авторизации</string>
+    <string name="key_where_giga">Ключ дают в кабинете Сбера для разработчиков: проект GigaChat API, «Настройки API», «Получить ключ». Он хранится только на этом телефоне.</string>
     <string name="key_where">Подойдёт ключ DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Claude. Нейросеть определится по ключу. Ключ хранится только на этом телефоне.</string>
     <string name="ui_connect">Подключить</string>
     <string name="key_connecting">Подключаю…</string>

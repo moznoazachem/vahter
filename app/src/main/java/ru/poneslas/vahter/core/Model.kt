@@ -91,6 +91,10 @@ data class BrainDesc(
     val fallbackModel: String = "",
     /** Поиск в интернете через API провайдера (DeepSeek: /v1/tools/search тем же ключом). */
     val search: Boolean = false,
+    /** Особый протокол: "giga" (GigaChat: пропуск на 30 минут, свой сертификат, функции по-своему), "yandex" (каталог в имени модели). Пусто: обычный. */
+    val dialect: String = "",
+    /** Яндекс: идентификатор каталога в облаке. */
+    val project: String = "",
 ) {
     enum class Kind { API, HERMES }
 }
@@ -109,6 +113,8 @@ data class Provider(
     val search: Boolean = false,
     /** Свой сервер: адрес вводит человек. */
     val custom: Boolean = false,
+    /** См. [BrainDesc.dialect]. Такой сервис по виду ключа не узнаём, его выбирают в списке. */
+    val dialect: String = "",
 )
 
 object Providers {
@@ -121,7 +127,12 @@ object Providers {
     /** Любой сервер с OpenAI-совместимым API по адресу, который ввёл человек. */
     val custom = Provider("custom", "Другой сервер (адрес)", "", listOf("gpt-4o-mini", "gpt-4.1-mini", "deepseek-chat", "gemini-2.5-flash", "llama-3.3-70b-versatile"), "", custom = true)
 
-    val all = listOf(deepseek, openrouter, openai, groq, gemini, anthropic, custom)
+    /** GigaChat (Сбер): см. brain/GigaChat.kt. Картинки у него идут отдельной загрузкой файла, здесь не сделано. */
+    val gigachat = Provider("gigachat", "GigaChat", "https://gigachat.devices.sberbank.ru/api/v1", listOf("GigaChat-2-Pro", "GigaChat-2"), "developers.sber.ru/studio", vision = false, dialect = "giga")
+    /** Яндекс (Yandex AI Studio): модель Алисы и YandexGPT. Кроме ключа нужен идентификатор каталога. Картинки не проверены, выключены. */
+    val yandex = Provider("yandex", "Яндекс (Alice AI, YandexGPT)", "https://ai.api.cloud.yandex.net/v1", listOf("aliceai-llm", "yandexgpt-5.1"), "aistudio.yandex.ru", vision = false, dialect = "yandex")
+
+    val all = listOf(deepseek, openrouter, openai, groq, gemini, anthropic, gigachat, yandex, custom)
     fun byId(id: String?) = all.firstOrNull { it.id == id }
 
     private val deepSeekKey = Regex("^sk-[0-9a-f]{32}$")
@@ -162,11 +173,11 @@ object Brains {
     /** Имя ячейки «мозг по ключу» в режимах и в хранилище ключей. Историческое: сервис в ней теперь любой ([Providers]). */
     const val API = "deepseek"
 
-    fun apiDesc(p: Provider, url: String, model: String) = BrainDesc(
+    fun apiDesc(p: Provider, url: String, model: String, project: String = "") = BrainDesc(
         id = API, kind = BrainDesc.Kind.API, title = if (p.custom) url.substringAfter("://").substringBefore("/").ifEmpty { p.title } else p.title,
         url = url.ifBlank { p.url }, model = model.ifBlank { p.models.first() },
         fallbackModel = p.models.firstOrNull { it != model.ifBlank { p.models.first() } }.orEmpty().takeIf { !p.custom }.orEmpty(),
-        vision = p.vision, tools = true, search = p.search,
+        vision = p.vision, tools = true, search = p.search, dialect = p.dialect, project = project,
     )
 
     /** Мозг по ключу: какой сервис подключён сейчас (по умолчанию DeepSeek). Меняется при подключении ключа ([use]). */
@@ -178,7 +189,7 @@ object Brains {
 
     fun use(s: Settings) {
         provider = Providers.byId(s.brainService) ?: Providers.deepseek
-        api = apiDesc(provider, s.brainUrl, s.brainModel)
+        api = apiDesc(provider, s.brainUrl, s.brainModel, s.brainFolder)
     }
 
     /** Hermes через его встроенный OpenAI-совместимый API: инструменты выполняются на сервере, действий телефона у него нет (Архитектура 9.0). */
@@ -218,6 +229,8 @@ data class Settings(
     val brainService: String = "",
     val brainUrl: String = "",
     val brainModel: String = "",
+    /** Яндекс: идентификатор каталога. */
+    val brainFolder: String = "",
     val immichUrl: String = "",
     /** Навигатор для маршрутов (id из Nav.apps); пусто — спросить при первом маршруте. */
     val navApp: String = "",

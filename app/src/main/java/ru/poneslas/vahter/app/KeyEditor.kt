@@ -72,6 +72,8 @@ class KeyCtl(val brain: BrainDesc) {
     var service by mutableStateOf("")
     /** Адрес своего сервера (сервис «Свой сервер»). */
     var url by mutableStateOf("")
+    /** Яндекс: идентификатор каталога. */
+    var folder by mutableStateOf("")
 
     /** [k] — проверяемый ключ: из поля или взятый у Писаря (тот в поле не показываем вовсе). [forced] — сервис известен заранее. */
     private fun connect(scope: CoroutineScope, k: String, onDone: (() -> Unit)?, forced: Provider? = null) {
@@ -79,17 +81,20 @@ class KeyCtl(val brain: BrainDesc) {
         val app = App.instance
         val p = forced ?: Providers.byId(service) ?: Providers.fromKey(k) ?: run { status = false to tr(R.string.key_whose); return }
         val base = if (p.custom) Providers.customUrl(url) ?: run { status = false to tr(R.string.key_bad_url); return } else p.url
+        val fold = folder.trim()
+        if (p.dialect == "yandex" && fold.isEmpty()) { status = false to tr(R.string.key_need_folder); return }
         checking = true; status = null
         scope.launch {
             // Спрашиваем у сервиса его модели, берём подходящую и пробуем ею ответить.
             val (desc, r) = withContext(Dispatchers.IO) {
-                val d = Brains.apiDesc(p, base, Providers.pick(p, ApiBrain.models(base, k)))
+                // У GigaChat и Яндекса список моделей спрашивается по-своему: берём нашу первую, запасная подставится сама.
+                val d = Brains.apiDesc(p, base, if (p.dialect.isEmpty()) Providers.pick(p, ApiBrain.models(base, k)) else p.models.first(), fold)
                 d to ApiBrain(d, { k }).check(k)
             }
             checking = false
             status = r.ok to r.text
             okTitle = tr(R.string.key_ok, desc.title)
-            if (r.ok) { app.setApiBrain(p, base, desc.model, k); key = ""; onDone?.invoke() }
+            if (r.ok) { app.setApiBrain(p, base, desc.model, k, fold); key = ""; onDone?.invoke() }
         }
     }
     /** «DeepSeek подключён» — с именем сервиса, который узнали по ключу. */
@@ -99,7 +104,7 @@ class KeyCtl(val brain: BrainDesc) {
     private var pisarHas: Provider? = null
     var inPisar by mutableStateOf(false)
     suspend fun lookInPisar() {
-        pisarHas = withContext(Dispatchers.IO) { Providers.all.filterNot { it.custom }.firstOrNull { PisarLink.hasBrainKey(App.instance, it.id) } }
+        pisarHas = withContext(Dispatchers.IO) { Providers.all.filterNot { it.custom || it.dialect.isNotEmpty() }.firstOrNull { PisarLink.hasBrainKey(App.instance, it.id) } }
         inPisar = pisarHas != null
     }
 

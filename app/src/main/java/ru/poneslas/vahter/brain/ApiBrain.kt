@@ -43,6 +43,15 @@ class ApiBrain(
     private val maxToolRounds: Int = 3,
 ) : Brain {
     private val json = Json { ignoreUnknownKeys = true }
+    private val giga = desc.dialect == "giga"
+    private val yandex = desc.dialect == "yandex"
+    private fun open(url: String) = if (giga) GigaChat.open(url) else URL(url).openConnection() as HttpURLConnection
+    /** Яндекс ждёт имя модели вместе с каталогом. */
+    private fun wireModel(m: String) = if (yandex) "gpt://${desc.project}/$m" else m
+    private fun auth(c: HttpURLConnection, key: String) {
+        c.setRequestProperty("Authorization", "Bearer " + if (giga) GigaChat.token(key) else key)
+        if (yandex) c.setRequestProperty("OpenAI-Project", desc.project)
+    }
     /** Модель сейчас: основная или запасная, если основную сервер не узнал (сохраняется до перезапуска). */
     @Volatile private var model = desc.model
     private class ModelGone : Exception()
@@ -120,13 +129,17 @@ class ApiBrain(
     private fun requestBody(turn: Turn, history: List<ChatMsg>, specs: List<ToolSpec>): String {
         val messages = buildJsonArray {
             add(buildJsonObject { put("role", "system"); put("content", systemPrompt(turn)) })
-            for (m in history) add(chatMsgJson(m))
+            for (m in history) add(if (giga) gigaMsgJson(m, history) else chatMsgJson(m))
         }
         return buildJsonObject {
-            put("model", model)
+            put("model", wireModel(model))
             put("stream", true)
             put("messages", messages)
-            if (specs.isNotEmpty()) put("tools", buildJsonArray {
+            // GigaChat описывает функции по-своему: список functions и function_call, без обёртки tools.
+            if (giga && specs.isNotEmpty()) {
+                put("functions", buildJsonArray { for (s in specs) add(buildJsonObject { put("name", s.name); put("description", s.description); put("parameters", json.parseToJsonElement(s.parametersJson)) }) })
+                put("function_call", "auto")
+            } else if (specs.isNotEmpty()) put("tools", buildJsonArray {
                 for (s in specs) add(buildJsonObject {
                     put("type", "function")
                     put("function", buildJsonObject {
@@ -143,12 +156,12 @@ class ApiBrain(
     class ApiError(message: String, val kind: ErrorKind) : Exception(message)
 
     private suspend fun stream(key: String, body: String, onDelta: suspend (String) -> Unit): Result {
-        val c = URL(desc.url.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection
+        val c = open(desc.url.trimEnd('/') + "/chat/completions")
         c.requestMethod = "POST"
         c.connectTimeout = 15_000
         c.readTimeout = 90_000
         c.doOutput = true
-        c.setRequestProperty("Authorization", "Bearer $key")
+        auth(c, key)
         c.setRequestProperty("Content-Type", "application/json")
         c.setRequestProperty("Accept", "text/event-stream")
         // «Остановить» — рвём соединение: блокирующее чтение иначе ждёт сервер до таймаута.
@@ -159,6 +172,7 @@ class ApiBrain(
             if (code != 200) {
                 val err = c.errorStream?.bufferedReader()?.readText().orEmpty()
                 if (modelGone(code, err)) throw ModelGone()
+                if (giga && code == 401) GigaChat.forget()
                 throw when {
                     code == 401 -> ApiError(tr(R.string.brain_key_rejected), ErrorKind.AUTH)
                     code == 402 -> ApiError(tr(R.string.brain_no_balance, desc.title), ErrorKind.BALANCE)
@@ -180,6 +194,12 @@ class ApiBrain(
                     val choice = (obj["choices"] as? JsonArray)?.firstOrNull()?.jsonObject ?: continue
                     val delta = choice["delta"]?.jsonObject ?: continue
                     delta["content"]?.jsonPrimitive?.contentOrNull?.let { if (it.isNotEmpty()) { text.append(it); onDelta(it) } }
+                    // GigaChat: вызов функции приходит целиком одним куском, аргументы объектом (иногда строкой).
+                    (delta["function_call"] as? JsonObject)?.let { fc ->
+                        val args = fc["arguments"]?.let { a -> if (a is JsonPrimitive) a.contentOrNull else a.toString() }.orEmpty()
+                        val id = delta["functions_state_id"]?.jsonPrimitive?.contentOrNull ?: ("local-" + java.util.UUID.randomUUID())
+                        calls[0] = Triple(id, fc["name"]?.jsonPrimitive?.contentOrNull.orEmpty(), StringBuilder(args))
+                    }
                     (delta["tool_calls"] as? JsonArray)?.forEach { tc ->
                         val o = tc.jsonObject
                         val idx = o["index"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
@@ -244,15 +264,16 @@ class ApiBrain(
     fun check(key: String): CheckResult = check(key, model).let { r -> if (r.second && desc.fallbackModel.isNotEmpty() && model != desc.fallbackModel) { model = desc.fallbackModel; check(key, model).first } else r.first }
 
     private fun check(key: String, m: String): Pair<CheckResult, Boolean> = runCatching {
-        val c = URL(desc.url.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection
+        val c = open(desc.url.trimEnd('/') + "/chat/completions")
         c.requestMethod = "POST"; c.connectTimeout = 10_000; c.readTimeout = 30_000; c.doOutput = true
-        c.setRequestProperty("Authorization", "Bearer $key"); c.setRequestProperty("Content-Type", "application/json")
+        try { auth(c, key) } catch (e: ApiError) { return@runCatching CheckResult(false, if (e.kind == ErrorKind.AUTH) tr(R.string.brain_check_key_rejected) else e.message.orEmpty()) to false }
+        c.setRequestProperty("Content-Type", "application/json")
         val t0 = System.currentTimeMillis()
         val code: Int; val err: String
         try {
             c.outputStream.use {
                 it.write(buildJsonObject {
-                    put("model", m); put("max_tokens", 1)
+                    put("model", wireModel(m)); put("max_tokens", 1)
                     put("messages", buildJsonArray { add(buildJsonObject { put("role", "user"); put("content", tr(R.string.brain_check_prompt)) }) })
                 }.toString().toByteArray())
             }
@@ -288,6 +309,30 @@ internal fun chatMsgJson(m: ChatMsg): JsonObject = buildJsonObject {
         })
     })
     if (m.toolCallId != null) put("tool_call_id", m.toolCallId)
+}
+
+/**
+ * То же сообщение в виде GigaChat: вызов функции лежит в function_call (аргументы объектом) вместе с functions_state_id,
+ * а результат возвращается ролью function с именем функции.
+ */
+internal fun gigaMsgJson(m: ChatMsg, history: List<ChatMsg>): JsonObject = buildJsonObject {
+    val call = m.toolCalls.firstOrNull()
+    when {
+        m.role == "tool" -> {
+            put("role", "function")
+            put("name", history.asSequence().flatMap { it.toolCalls }.firstOrNull { it.id == m.toolCallId }?.name.orEmpty())
+            put("content", m.content.orEmpty())
+        }
+        call != null -> {
+            put("role", "assistant"); put("content", m.content.orEmpty())
+            put("function_call", buildJsonObject {
+                put("name", call.name)
+                put("arguments", runCatching { Json.parseToJsonElement(call.arguments) }.getOrNull() ?: JsonObject(emptyMap()))
+            })
+            if (!call.id.startsWith("local-")) put("functions_state_id", call.id)
+        }
+        else -> { put("role", m.role); put("content", m.content.orEmpty()) }
+    }
 }
 
 private const val SEARCH_FN = "web_search"

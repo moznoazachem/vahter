@@ -64,13 +64,13 @@ class App : Application() {
     private val fakeHermes = FakeBrain { tr(R.string.hermes_no_link) }
     private val apiBrains = mutableMapOf<String, ApiBrain>()
 
-    fun apiBrain(d: BrainDesc) = apiBrains.getOrPut(d.url + "|" + d.model) { ApiBrain(d, { secrets.get("key:${d.id}") }) }
+    fun apiBrain(d: BrainDesc) = apiBrains.getOrPut(d.url + "|" + d.model + "|" + d.project) { ApiBrain(d, { secrets.get("key:${d.id}") }) }
 
     /** Подключить мозг по ключу: сервис, адрес (только у своего сервера), модель и сам ключ. Сначала описание, потом настройки — экран перечитает уже новое. */
-    fun setApiBrain(p: Provider, url: String, model: String, key: String) {
-        val s = conversation.state.value.settings.copy(brainService = p.id, brainUrl = if (p.custom) url else "", brainModel = model)
+    fun setApiBrain(p: Provider, url: String, model: String, key: String, folder: String = "") {
+        val s = conversation.state.value.settings.copy(brainService = p.id, brainUrl = if (p.custom) url else "", brainModel = model, brainFolder = folder)
         Brains.use(s)
-        conversation.updateSettings { it.copy(brainService = s.brainService, brainUrl = s.brainUrl, brainModel = s.brainModel) }
+        conversation.updateSettings { it.copy(brainService = s.brainService, brainUrl = s.brainUrl, brainModel = s.brainModel, brainFolder = s.brainFolder) }
         setKey(Brains.API, key)
     }
 

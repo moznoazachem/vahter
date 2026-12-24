@@ -322,13 +322,16 @@ internal fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Un
         // Ключ уже есть в Гига Писаре: взять его одним нажатием, не вводя второй раз.
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) { ctl.lookInPisar() }
-        if (ctl.inPisar && !ctl.checking) Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        val giga = ctl.service == Providers.gigachat.id
+        val yandex = ctl.service == Providers.yandex.id
+        if (ctl.inPisar && !ctl.checking && !giga && !yandex) Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(tr(R.string.onb_brain_pisar), fontSize = 14.sp, color = Ink.soft, modifier = Modifier.weight(1f))
             Text(tr(R.string.onb_take), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { ctl.takeFromPisar(scope) }.padding(horizontal = 10.dp, vertical = 8.dp))
         }
-        Field(ctl.key, tr(R.string.key_ph), bad = bad, paste = { clipboard.getText()?.text?.trim()?.let { ctl.key = it } }) { ctl.key = it.trim() }
-        Text(if (bad) ctl.status!!.second else tr(R.string.key_where), fontSize = 12.5.sp, color = if (bad) Ink.danger else Ink.soft, modifier = Modifier.padding(start = 2.dp, top = 6.dp))
+        Field(ctl.key, tr(if (giga) R.string.key_ph_giga else R.string.key_ph), bad = bad, paste = { clipboard.getText()?.text?.trim()?.let { ctl.key = it } }) { ctl.key = it.trim() }
+        if (yandex) Box(Modifier.padding(top = 8.dp)) { Field(ctl.folder, tr(R.string.key_ph_folder)) { ctl.folder = it.trim() } }
+        Text(if (bad) ctl.status!!.second else tr(if (giga) R.string.key_where_giga else if (yandex) R.string.key_where_yandex else R.string.key_where), fontSize = 12.5.sp, color = if (bad) Ink.danger else Ink.soft, modifier = Modifier.padding(start = 2.dp, top = 6.dp))
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             onCancel?.let { TextButton(tr(R.string.ui_cancel), onClick = it) }
             PrimaryButton(if (ctl.checking) tr(R.string.key_connecting) else tr(R.string.hermes_connect), enabled = ctl.canCheck, onClick = onConnect)
