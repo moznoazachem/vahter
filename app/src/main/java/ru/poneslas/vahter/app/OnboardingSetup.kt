@@ -155,7 +155,6 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
                 else app.conversation.updateSettings { it.copy(notifyAnswers = !it.notifyAnswers) }
             }
         }
-        Note(tr(R.string.onb_may_note))
         Spacer(Modifier.height(12.dp))
     }
 }
