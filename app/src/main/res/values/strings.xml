@@ -891,7 +891,7 @@
     <string name="mode_brain_hermes_off">Hermes не подключён</string>
     <!-- Новый первый запуск (app/Onboarding.kt, app/OnboardingSetup.kt): «Настроим» и «Попробуй», на «ты» -->
     <string name="onb_setup_h">Настроим</string>
-    <string name="onb_left_n">Осталось %1$d шага — около минуты</string>
+    <string name="onb_left_n">Осталось %1$d шага, около минуты</string>
     <string name="onb_left_1">Остался один шаг</string>
     <string name="onb_left_0">Всё готово</string>
     <string name="onb_need">Чтобы работал</string>
@@ -904,8 +904,8 @@
     <string name="onb_brain_sub">Нужен ключ любой нейросети</string>
     <string name="onb_brain_done">Нейросеть на связи</string>
     <string name="onb_key">Ключ</string>
-    <string name="onb_need_note">Без мозга работают будильник, таймер и команды телефона.</string>
-    <string name="onb_may">Что Вахтёру можно</string>
+    <string name="onb_need_note">Нейросеть подключим позже, в настройках. Без неё уже работают будильник, таймер, фонарик, режим звука и «не беспокоить».</string>
+    <string name="onb_may">Что работает сразу</string>
     <string name="onb_may_note">Доступы Android попросим, когда понадобятся. Всё меняется в настройках.</string>
     <string name="onb_try_h">Попробуй</string>
     <string name="onb_try_p">Зажми микрофон, скажи и отпусти. Так же — по боковой кнопке из любого приложения.</string>

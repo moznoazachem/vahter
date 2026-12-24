@@ -63,7 +63,8 @@ import ru.poneslas.vahter.ui.Sw
 
 /** Всё, без чего Вахтёр не работает как задумано: голос скачан, боковая кнопка открывает его, мозг подключён. */
 data class SetupState(val voice: Boolean, val button: Boolean, val brain: Boolean) {
-    val left get() = listOf(voice, button, brain).count { !it }
+    /** Нейросеть в первый запуск не входит: её подключают позже, там же, где её команды. */
+    val left get() = listOf(voice, button).count { !it }
 }
 
 @Composable
@@ -128,24 +129,12 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
                     if (!role) activity.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) else SideKey.open(activity)
                 } else null,
             )
-            StepRow(
-                done = st.brain, busy = key.checking, title = tr(R.string.onb_brain),
-                sub = when { st.brain -> tr(R.string.onb_brain_done); key.inPisar && !keyOpen -> tr(R.string.onb_brain_pisar); else -> tr(R.string.onb_brain_sub) },
-                action = when {
-                    st.brain -> null
-                    key.checking -> null
-                    // Ключ уже есть в Писаре: взять одним нажатием; не подошёл — раскрыть поле с причиной.
-                    key.inPisar && !keyOpen -> tr(R.string.onb_take) to { keyOpen = true; key.takeFromPisar(scope) }
-                    !keyOpen -> tr(R.string.onb_key) to { keyOpen = true }
-                    else -> tr(R.string.ui_connect) to { key.connect(scope) }
-                },
-            )
-            if (keyOpen && !st.brain) Box(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) { KeyEditor(Brains.api, onboarding = true, ctl = key) }
         }
         Note(tr(R.string.onb_need_note))
 
         Group(tr(R.string.onb_may)) {
-            Registry.listed.forEach { t ->
+            // Только то, что работает сразу, без нейросети; остальное появится в настройках вместе с ключом.
+            Registry.listed.filter { it.id in Registry.local }.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 // У календаря строки — глаголы («Смотреть»): вне раздела «Календарь» добавить, о чём речь.
                 val title = if (t.group == tr(R.string.reg_group_calendar)) "${t.group}: ${t.title.lowercase()}" else t.title
