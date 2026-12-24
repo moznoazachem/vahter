@@ -224,7 +224,7 @@
     <string name="set_cap_tools">Команды телефона</string>
     <string name="set_cap_memory">Память</string>
     <string name="set_none">нет</string>
-    <string name="actions_blocked">Для «%1$s» нужен доступ %2$s. Его включают один раз в настройках телефона.</string>
+    <string name="actions_blocked">Чтобы включать «%1$s» по команде, телефон требует отдельное разрешение. Нажми «Разрешить» и включи Вахтёра в списке, который откроется.</string>
     <string name="actions_fix">Разрешить</string>
     <string name="actions_policy_auto">Разрешено</string>
     <string name="actions_policy_ask">Спрашивать</string>
@@ -313,7 +313,7 @@
     <string name="reg_dnd_sub">Вкл/выкл, на 2 часа, до 8 утра</string>
     <string name="reg_volume_sub">Вкл/выкл, вибрация</string>
     <string name="reg_app_sub">Открыть по названию</string>
-    <string name="actions_row_denied">Разреши в настройках</string>
+    <string name="actions_row_denied">Нужно разрешение телефона</string>
     <string name="actions_row_later">Спросит доступ при первой команде</string>
     <string name="reg_alarm_set">Будильник</string>
     <string name="reg_timer_set">Таймер</string>
