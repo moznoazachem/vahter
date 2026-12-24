@@ -63,6 +63,7 @@ fun Choice(d: MainActivity.ChoiceDialog, close: () -> Unit) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Ink.dlg).clickable(interactionSource = null, indication = null) {}
             .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 14.dp)) {
             Text(d.title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(bottom = 8.dp))
+            d.note?.let { Text(it, fontSize = 13.5.sp, lineHeight = 18.sp, color = Ink.soft, modifier = Modifier.padding(bottom = 8.dp)) }
             d.options.forEach { (v, label) ->
                 Row(Modifier.fillMaxWidth().clickable { d.onPick(v); close() }.padding(horizontal = 4.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     val on = v == d.current

@@ -129,6 +129,8 @@
     <string name="key_check">Проверить</string>
     <string name="set_no_brain_banner">Нейросеть не подключена. Работают только команды телефона.</string>
     <string name="set_call">Как позвать Вахтёра</string>
+    <string name="set_return_eg">Например, ты пользовался Переводчиком и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
+    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик».</string>
     <string name="set_call_role_ok">Вахтёр выбран помощником</string>
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Горячие кнопки</string>

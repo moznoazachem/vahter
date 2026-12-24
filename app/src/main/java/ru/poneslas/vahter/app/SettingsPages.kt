@@ -578,12 +578,12 @@ fun CallPage(a: MainActivity) {
                 Item(tr(R.string.set_listen_on_call), tr(if (state.settings.listenOnCall) R.string.set_listen_on_call_on else R.string.set_listen_on_call_off),
                     end = { Sw(state.settings.listenOnCall) }) { app.conversation.updateSettings { it.copy(listenOnCall = !it.listenOnCall) } }
                 Item(tr(R.string.set_return), returnShort(state.settings.returnToAssistant)) {
-                    a.choose(MainActivity.ChoiceDialog(tr(R.string.set_return), ReturnToAssistant.entries.map { it.name to returnLabel(it) }, state.settings.returnToAssistant.name) { v ->
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.set_return), ReturnToAssistant.entries.map { it.name to returnLabel(it) }, state.settings.returnToAssistant.name, note = tr(R.string.set_return_eg)) { v ->
                         app.conversation.updateSettings { it.copy(returnToAssistant = ReturnToAssistant.valueOf(v)) }
                     })
                 }
                 Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope)) {
-                    a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name) { v ->
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name, note = tr(R.string.set_lock_eg)) { v ->
                         app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
                     })
                 }

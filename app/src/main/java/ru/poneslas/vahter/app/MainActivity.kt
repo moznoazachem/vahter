@@ -51,7 +51,8 @@ open class MainActivity : ComponentActivity() {
     protected val stack = mutableStateListOf("chat")
     private var dialog by mutableStateOf<ChoiceDialog?>(null)
 
-    data class ChoiceDialog(val title: String, val options: List<Pair<String, String>>, val current: String, val onPick: (String) -> Unit)
+    /** [note]: пример под заголовком, чтобы выбор был понятен без догадок. */
+    data class ChoiceDialog(val title: String, val options: List<Pair<String, String>>, val current: String, val note: String? = null, val onPick: (String) -> Unit)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
