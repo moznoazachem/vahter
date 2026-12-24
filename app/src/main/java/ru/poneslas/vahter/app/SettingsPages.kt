@@ -288,7 +288,7 @@ fun BrainPage(a: MainActivity, id: String) {
 
 /** Ключ в карточке «Подключение» (ui.js, .kedit): поле, «Вставить», где взять, ошибка — строкой; «Отмена» и «Подключить». */
 @Composable
-private fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Unit) {
+internal fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     val bad = ctl.status?.first == false
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)) {
@@ -311,7 +311,7 @@ private fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Uni
 
 /** Строки действий: что делает, доступ, «Разрешено / Спрашивать / Не разрешено»; у маршрута и музыки ещё и приложение. */
 @Composable
-private fun ToolRows(a: MainActivity, tools: List<ru.poneslas.vahter.actions.Tool>) {
+internal fun ToolRows(a: MainActivity, tools: List<ru.poneslas.vahter.actions.Tool>) {
     val app = App.instance
     val state by app.conversation.state.collectAsState()
     val r = a.resumed.intValue

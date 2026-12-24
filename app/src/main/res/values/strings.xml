@@ -899,6 +899,8 @@
     <string name="onb_voice_dl">Скачиваю · %1$d %%</string>
     <string name="onb_voice_done">Готово · распознаёт без сети</string>
     <string name="onb_btn">Боковая кнопка</string>
+    <string name="onb_cloud_sub">Им нужен ключ нейросети. Подключить можно и позже, в настройках.</string>
+    <string name="onb_cloud_list">С ключом заработают напоминания, календарь, музыка, маршрут, поиск фото, звонки и сообщения.</string>
     <string name="onb_btn_role_sub">Выбери Вахтёра помощником</string>
     <string name="onb_btn_key_sub">%1$s. Выбери для кнопки цифрового помощника</string>
     <string name="onb_btn_done">Готово · Вахтёр на боковой кнопке</string>

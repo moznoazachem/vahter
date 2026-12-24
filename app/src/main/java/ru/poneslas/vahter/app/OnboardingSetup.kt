@@ -192,3 +192,25 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
         }
     }
 }
+
+/**
+ * Третий экран первого запуска: команды, которым нужна нейросеть. Тот же ввод ключа, что в настройках ([KeyInline]);
+ * подключили, и на месте поля появляются сами команды с доступами. Шаг необязательный: «Готово» доступно всегда.
+ */
+@Composable
+fun ColumnScope.CloudStep(activity: MainActivity, st: SetupState, key: KeyCtl, scope: CoroutineScope) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Text(tr(R.string.set_cloud), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
+        Text(tr(R.string.onb_cloud_sub), fontSize = 14.sp, color = Ink.soft, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 14.dp))
+        if (!st.brain) {
+            Group(null) { KeyInline(key, onCancel = null) { key.connect(scope) } }
+            Note(tr(R.string.onb_cloud_list))
+        } else {
+            Group(null) { StepRow(done = true, title = Brains.api.title, sub = tr(R.string.onb_brain_done), action = null) }
+            Registry.groups.forEach { g ->
+                val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
+                if (tools.isNotEmpty()) Group(g) { ToolRows(activity, tools) }
+            }
+        }
+    }
+}
