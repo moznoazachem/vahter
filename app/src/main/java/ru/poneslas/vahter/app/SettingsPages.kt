@@ -146,7 +146,7 @@ fun SettingsPage(a: MainActivity, onDone: (() -> Unit)? = null) {
         Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else null, warn = blockedN > 0) { a.go("actions") }
         val has = remember(keyV) { app.hasKey(Brains.API) }
         Item(tr(R.string.set_cloud), if (has) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off)) { a.go("brain:${Brains.API}") }
-        Item(tr(R.string.set_hot), state.modes.filter { it.enabled }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }) { a.go("modes") }
+        Item(tr(R.string.set_hot), state.modes.filter { it.enabled && it.id != ru.poneslas.vahter.core.Modes.MAIN }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }) { a.go("modes") }
         }
         Group(null) {
         // Уведомления: нет разрешения — спросить; Android больше не спрашивает — наше окно → настройки; выключены в системе
@@ -193,7 +193,10 @@ fun ModesPage(a: MainActivity) {
     }
     ScrollPage {
         Group(null) {
-        ModesList(state.modes, reorder, ::modeSummary, onReorder = { reorder = true }, onMove = app.conversation::moveMode,
+        // Ассистент здесь не показываем: он основной, а не один из агентов. Его настройки открываются из меню главного экрана.
+        val list = state.modes.filter { it.id != ru.poneslas.vahter.core.Modes.MAIN }
+        ModesList(list, reorder, ::modeSummary, onReorder = { reorder = true },
+            onMove = { f, to -> app.conversation.moveMode(state.modes.indexOf(list[f]), state.modes.indexOf(list[to])) },
             onToggle = { m -> app.conversation.editMode(m.id) { it.copy(enabled = !it.enabled) } }, onOpen = { m -> a.go("mode:${m.id}") })
         if (!reorder) Item(tr(R.string.feed_new_mode), tr(R.string.set_modes_sub)) { a.go("mode:" + app.conversation.addMode()) }
         }
