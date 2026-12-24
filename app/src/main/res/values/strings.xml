@@ -313,6 +313,7 @@
     <string name="reg_dnd_sub">Вкл/выкл, на 2 часа, до 8 утра</string>
     <string name="reg_volume_sub">Вкл/выкл, вибрация</string>
     <string name="reg_app_sub">Открыть по названию или описанию</string>
+    <string name="reg_location_sub">Узнать, где ты: адрес и точка на карте</string>
     <string name="reg_call_sub">Набрать номер контакта</string>
     <string name="reg_message_sub">Подготовить текст в SMS, WhatsApp, Telegram</string>
     <string name="actions_row_denied">Нужно разрешение телефона</string>
@@ -521,7 +522,7 @@
     <string name="act_cal_del_done">Событие удалено · %1$s</string>
     <string name="act_cal_del_ambiguous">Похожих событий было %1$s; удалено ближайшее</string>
     <string name="act_cal_del_failed">Календарь не удалил событие</string>
-    <string name="act_torch_failed">Фонарик недоступен — камера занята или вспышки нет</string>
+    <string name="act_torch_failed">Фонарик недоступен: камера занята или вспышки нет</string>
     <string name="act_dnd_no_access">Нет доступа к «Не беспокоить»</string>
     <string name="act_dnd_no_access_sub">включи «Вахтёр» в списке, это один раз</string>
     <string name="act_dnd_open_access">Разрешить</string>
@@ -532,7 +533,7 @@
     <string name="act_dnd_failed">Режим не переключился</string>
     <string name="act_location_title">Узнать местоположение</string>
     <string name="act_location_ask_sub">Координаты уйдут нейросети</string>
-    <string name="act_location_failed">Местоположение недоступно — включите геолокацию</string>
+    <string name="act_location_failed">Местоположение недоступно. Включи геолокацию</string>
     <string name="act_location_done">Местоположение · %1$s</string>
     <string name="act_location_accuracy">точность ~%1$s м</string>
     <string name="act_location_map">Карта</string>
@@ -554,7 +555,7 @@
     <string name="act_message_title">Подготовить сообщение · %1$s%2$s</string>
     <string name="act_message_done">Сообщение подготовлено · %1$s</string>
     <string name="act_message_done_sub">осталось отправить</string>
-    <string name="act_message_failed">%1$s не открылся — возможно, он не установлен</string>
+    <string name="act_message_failed">%1$s не открылся. Возможно, он не установлен</string>
     <string name="brain_no_key_long">Нейросеть не подключена. Добавь ключ: Настройки → Команды через нейросеть.</string>
     <string name="brain_no_key">Нейросеть не подключена, нет ключа.</string>
     <string name="brain_error_head">Ошибка нейросети</string>
