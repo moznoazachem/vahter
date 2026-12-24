@@ -111,6 +111,13 @@ fun SettingsPage(a: MainActivity, onDone: (() -> Unit)? = null) {
     val roleHeld = a.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT)
     val mic = a.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val notif = a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    // Уведомления включены сразу (24.12): Android без спроса их не даёт, поэтому при первом открытии один раз показываем его окно.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!notif && !state.settings.notifAsked) {
+            app.conversation.updateSettings { it.copy(notifAsked = true, notifyAnswers = true) }
+            a.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
+        }
+    }
     val installed by app.voice.installed.collectAsState()
     val dl by ModelDownload.state.collectAsState()
     val keyV by app.keyVersion.collectAsState()

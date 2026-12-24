@@ -65,7 +65,7 @@
     <string name="mode_more">Дополнительно</string>
     <string name="mode_more_show">Показать</string>
     <string name="mode_more_hide">Скрыть</string>
-    <string name="cmp_no_voice">Голос ещё не скачан: Настройки → Голос</string>
+    <string name="cmp_no_voice">Распознавание речи ещё не скачано. Скачай его в настройках Вахтёра</string>
     <string name="cmp_empty_record">Ничего не расслышал, запись пустая</string>
     <string name="cmp_not_recognized">Не распознал: %1$s</string>
     <string name="cmp_mic_failed">Микрофон не завёлся, звук не идёт</string>
@@ -142,7 +142,12 @@
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Агенты</string>
     <string name="set_hot_note">Это горячие кнопки: они всегда на виду внизу экрана Вахтёра.</string>
-    <string name="set_open">Открыть Вахтёра</string>
+    <string name="set_open">Протестировать Вахтёра</string>
+    <string name="sheet_title">Вахтёр</string>
+    <string name="sheet_offline">Нет связи</string>
+    <string name="sheet_talk">Держи и говори</string>
+    <string name="sheet_to_kbd">Клавиатура</string>
+    <string name="sheet_to_voice">Голос</string>
     <string name="set_own_server">Свой сервер</string>
     <string name="call_ok">Зажал, и Вахтёр уже тут</string>
     <string name="call_busy">%1$s</string>
@@ -222,10 +227,10 @@
     <string name="set_cloud_sub">нужен ключ любой нейросети</string>
     <string name="set_cloud_off">Нужен ключ</string>
     <string name="set_cloud_locked">После подключения здесь появятся команды: напоминания, календарь, музыка, маршрут, поиск фото, звонки и сообщения.</string>
-    <string name="set_brain_service">Сервис</string>
+    <string name="set_brain_service">ИИ-модель</string>
     <string name="set_brain_service_auto">Определить по ключу</string>
     <string name="set_brain_url_ph">Адрес сервера, https://…</string>
-    <string name="key_whose">Не понял, от какого сервиса этот ключ. Выбери сервис в строке выше.</string>
+    <string name="key_whose">Не понял, от какой ИИ-модели этот ключ. Выбери её в строке выше.</string>
     <string name="key_bad_url">Нужен адрес сервера, который начинается с https://</string>
     <string name="set_brain_url">Адрес</string>
     <string name="set_brain_model">Модель</string>
@@ -748,7 +753,7 @@
     <string name="wiz_brain_call">☎ Звоню наверх…</string>
     <string name="wiz_brain_a">Суббота — Кремль и Баумана, воскресенье — Свияжск на теплоходе.</string>
     <string name="key_ph">Ключ API</string>
-    <string name="key_where">Вставь ключ любого сервиса: DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Claude. Сервис определится сам. Ключ хранится в защищённом хранилище телефона.</string>
+    <string name="key_where">Вставь ключ любой ИИ-модели: DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Claude. Она определится по ключу. Ключ хранится в защищённом хранилище телефона.</string>
     <string name="ui_connect">Подключить</string>
     <string name="key_connecting">Подключаю…</string>
     <string name="key_ok">%1$s подключён</string>
@@ -758,7 +763,7 @@
     <string name="sheet_chip_timer">⏱ Таймер на 5 минут</string>
     <string name="sheet_chip_torch">🔦 Включи фонарик</string>
     <string name="sheet_chip_brain">Что посмотреть в Казани?</string>
-    <string name="sheet_strip_no_brain">Нейросеть не подключена, пока только команды телефона</string>
+    <string name="sheet_strip_no_brain">Без нейросети работают только команды телефона</string>
     <string name="sheet_strip_dl">Распознавание качается, %1$d %%. Пока клавиатура</string>
     <string name="sheet_strip_no_voice">Голос не скачан, пока клавиатура</string>
     <string name="sheet_strip_dl_failed">Голос не скачался, пока клавиатура</string>
@@ -932,8 +937,8 @@
     <string name="voice_model_name_v3">GigaAM v3</string>
     <string name="voice_from_pisar">Из Гига Писаря · уже на телефоне</string>
     <string name="voice_from_pisar_long">Общая с Гига Писарем · на телефоне одна · голос не уходит наружу</string>
-    <string name="key_from_pisar">Взять ключ из Гига Писаря</string>
+    <string name="key_from_pisar">Скопировать ключ из Гига Писаря</string>
     <string name="key_pisar_gone">В Гига Писаре ключа уже нет, введи свой</string>
     <string name="onb_brain_pisar">Ключ есть в Гига Писаре</string>
-    <string name="onb_take">Взять</string>
+    <string name="onb_take">Скопировать</string>
 </resources>

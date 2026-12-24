@@ -188,7 +188,8 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val scope = rememberCoroutineScope()
         // Свернули из приложения (тот же экран, SheetActivity.collapse): лист садится с полного экрана на свою прошлую высоту.
         // Высоты листа ещё нет (экран создан заново) — садиться не с чего: просто лист, иначе он остался бы невидимым (0.8.3).
-        val shrink = remember { (Sheet.shrinkOnShow && host.sheetPx > 0).also { if (!it) Sheet.shrinkOnShow = false } }
+        // Окно больше не разворачивается на весь экран (24.12), садиться ему неоткуда.
+        val shrink = remember { Sheet.shrinkOnShow = false; false }
         val grow = remember { Animatable(if (shrink) 1f else 0f) }
         var natural by remember { mutableStateOf(if (shrink) host.sheetPx else 0) }
         val easing = CubicBezierEasing(.3f, .8f, .3f, 1f)
@@ -205,7 +206,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val ask by host.expandAsk
         LaunchedEffect(ask) {
             if (!ask) return@LaunchedEffect
-            if (natural > 0 && !camera) grow.animateTo(1f, tween(380, easing = easing))
             host.showApp()
         }
 
@@ -227,22 +227,22 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
             val cue by Sheet.sideCue.collectAsState()
             if (cue) SideCue(Modifier.align(Alignment.TopEnd))
             val g = grow.value
-            val corner = 30.dp
+            val corner = 34.dp
             // .sheet: на всю ширину, скруглены верхние углы, бумага до низа экрана; отступ под жесты и клавиатуру — внутри листа.
+            // Белая карточка над нижним краем, с отступами со всех сторон (макет «Вариант О»).
             Column(
-                Modifier.fillMaxWidth()
+                Modifier.padding(start = 10.dp, end = 10.dp, bottom = bottomPad + 10.dp).fillMaxWidth()
                     .then(when {
                         camera -> Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(top = 80.dp).fillMaxHeight()
                         g > 0f && natural > 0 -> Modifier.height(with(d) { (natural + (fullPx - natural) * g).toInt().toDp() })
                         else -> Modifier
                     })
                     .onGloballyPositioned { if (grow.value == 0f && !grow.isRunning) { natural = it.size.height; host.sheetPx = natural } }
-                    .graphicsLayer { alpha = if (shrink && natural == 0) 0f else 1f; translationY = (1f - enter.value) * size.height + pull.value }
-                    .shadow(24.dp, RoundedCornerShape(topStart = corner, topEnd = corner), ambientColor = Color(0x660E1A36), spotColor = Color(0x660E1A36))
-                    .clip(RoundedCornerShape(topStart = corner, topEnd = corner)).background(Ink.paper)
-                    .then(if (camera) Modifier else Modifier.drawBehind { glow(st, 1f - g, glowT, glowLv.floatValue) })
+                    .graphicsLayer { alpha = if (shrink && natural == 0) 0f else 1f; translationY = (1f - enter.value) * (size.height + 60.dp.toPx()) + pull.value }
+                    .shadow(24.dp, RoundedCornerShape(corner), ambientColor = Color(0x660E1A36), spotColor = Color(0x660E1A36))
+                    .clip(RoundedCornerShape(corner)).background(Color.White)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .padding(bottom = bottomPad),
+                    .padding(bottom = 8.dp),
             ) {
                 // Шапка приложения проявляется сверху, пока лист растёт: к подмене он уже выглядит как экран приложения.
                 if (g > 0f) Box(Modifier.fillMaxWidth().height(with(d) { (92.dp.toPx() * g).toDp() }).graphicsLayer { alpha = g }) {
@@ -287,63 +287,31 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                         onDragCancel = ::settle,
                     )
                 }
-                Row(dragArea.fillMaxWidth().height(52.dp * (1f - g)).graphicsLayer { alpha = 1f - g }
-                    .padding(start = 16.dp, end = 10.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // слева: маленький знак и строка связи — только если что-то не так; в пустом листе — ничего
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        if (!empty) {
-                            VMark(if (st == SheetSt.REC) SheetSt.IDLE else st, 18.dp, still = st == SheetSt.REC)   // живой — один, над полем
-                            if (!connected) {
-                                Spacer(Modifier.width(7.dp))
-                                Text(tr(R.string.sheet_no_key).trim().removePrefix("·").trim(), fontSize = 12.sp, color = Ink.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.pointerInput(state.mode) { detectTapGestures(onLongPress = { app.conversation.askRestart() }) })
-                            }
-                        }
-                    }
-                    Box(Modifier.height(24.dp).width(56.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Ink.grab))
-                    }
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                        if (camera) {
-                            CBtn(Ic.expand, stringResource(R.string.cam_fullscreen)) { camFull = true }
-                            CBtn(Ic.x, stringResource(R.string.cam_close)) { Sheet.camera.value = false }
-                        } else {
-                            // Шестерёнки нет: настройки открывает значок приложения.
-                            CBtn(Ic.x, tr(R.string.ui_close), onClose)
-                        }
+                // Шапка: название по центру, крестик справа. За неё окно тянут вниз, чтобы закрыть. Долгое нажатие на название: начать заново.
+                Box(dragArea.fillMaxWidth().height(52.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp)) {
+                    Text(tr(R.string.sheet_title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink,
+                        modifier = Modifier.align(Alignment.Center).pointerInput(Unit) { detectTapGestures(onLongPress = { app.conversation.askRestart() }) })
+                    Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (camera) CBtn(Ic.expand, stringResource(R.string.cam_fullscreen)) { camFull = true }
+                        CBtn(Ic.x, tr(R.string.ui_close)) { if (camera) Sheet.camera.value = false else onClose() }
                     }
                 }
                 if (camera) {
                     cameraPanel(Modifier.weight(1f).padding(top = 6.dp), false)
                     ModeTabs(state, app.conversation::selectMode, onAddMode)
                 } else {
-                    PromptStrip(state.current, onEditMode)
+                    AgentChips(state, app.conversation::selectMode)
                     SheetStrip(state.mode == Modes.MAIN && !connected && brain.kind == BrainDesc.Kind.API) { host.openApp(settings = false, brain = true) }
-                    if (g > 0f) Spacer(Modifier.weight(1f))
-                    // Места мало (открыта клавиатура, промпт в две строки, «Звоню наверх», запись) — ужимается лента или сцена,
-                    // а не строка ввода: раньше поле сплющивалось в полоску, а запись уезжала под клавиатуру.
-                    val yields = if (g == 0f) Modifier.weight(1f, fill = false) else Modifier
-                    // Пустой лист — не меньше ~54% экрана (ui.js, .s2.isempty): сцене достаётся всё, кроме ряда, строки ввода и вкладок.
-                    if (empty) Box(yields.fillMaxWidth().heightIn(min = with(d) { (fullPx * .54f).toDp() } - 236.dp), contentAlignment = Alignment.Center) {
-                        Scene(st, state, st == SheetSt.IDLE, connected, start,
-                            onSay = { app.conversation.send(it, tr(R.string.sheet_via_tap)) }, onPrev = { expandNow() })
-                    } else {
-                        Feed(state, onAct = { a, undo -> app.conversation.onActButton(a, undo) }, onCard = { c, a -> app.conversation.onCardButton(c, a) }, onCancelAttach = app.conversation::cancelAttach,
-                            modifier = yields.fillMaxWidth().heightIn(min = 56.dp, max = 420.dp), from = start)
-                        UpLine(state)
-                    }
-                    if (!(empty && st != SheetSt.IDLE)) LiveLine(live)   // запись — живой знак своей строкой, на ленту не наезжает
-                    Composer(
-                        state = state,
-                        voice = app.voice,
-                        // В листе «Вам чего?» — заголовком сцены; в поле — подсказка режима.
-                        placeholder = if (!connected) tr(R.string.cmp_hint_no_brain) else null,
+                    // Разговор растёт вверх вместе с карточкой; пусто — карточка занимает около трети экрана.
+                    if (!empty) Feed(state, onAct = { a, undo -> app.conversation.onActButton(a, undo) }, onCard = { c, a -> app.conversation.onCardButton(c, a) }, onCancelAttach = app.conversation::cancelAttach,
+                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 56.dp, max = 420.dp), from = start)
+                    LiveLine(live, pill = false)
+                    TalkRow(
+                        state = state, voice = app.voice, st = st, autoListen = Sheet.autoListen,
+                        placeholder = if (!connected) tr(R.string.cmp_hint_no_brain) else state.current.placeholder,
                         onDraft = app.conversation::setDraft,
                         onSend = { text, via -> app.conversation.send(text, via) },
-                        onSelectMode = app.conversation::selectMode,
-                        onAddMode = onAddMode,
-                        onLive = { live = it },
-                        autoListen = Sheet.autoListen,
+                        onMessage = { text -> scope.launch { live = text; delay(2800); live = null } },
                         onNeedMic = { onNeedPerm(Manifest.permission.RECORD_AUDIO) },
                         onCamera = ::openCamera,
                         onGallery = { PickerActivity.launch(host) },
@@ -453,46 +421,6 @@ fun VMark(st: SheetSt, size: Dp, still: Boolean = false, fake: Boolean = false, 
 }
 
 /**
- * Пустой лист — сцена (ui.js, sheetEmpty): знак по центру и одна фраза. В записи говорит знак: «Слушаю» / «Отпустите — и отправлю»,
- * потом «Распознаю на телефоне». Чипы-подсказки — у Ассистента всегда, пока лист пуст и запись не идёт (решение 22.10: пустой лист с одной
- * фразой выглядел недоделанным); с первой репликой уходят вместе со сценой. После 30 минут без дела — «Прошлый разговор ›».
- */
-@Composable
-private fun Scene(st: SheetSt, state: Conversation.State, chips: Boolean, brain: Boolean, from: Int, onSay: (String) -> Unit, onPrev: () -> Unit) {
-    val main = state.mode == Modes.MAIN
-    val (cap, sub) = when (st) {
-        SheetSt.REC -> tr(R.string.sheet_listen) to tr(R.string.sheet_listen_sub)
-        SheetSt.RECOG -> tr(R.string.sheet_recog) to tr(R.string.sheet_recog_sub)
-        else -> (if (main) tr(R.string.sheet_hello) else state.current.title) to (if (main) "" else state.current.hint)
-    }
-    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        VMark(st, 72.dp)
-        Spacer(Modifier.height(18.dp))
-        Text(cap, fontSize = 23.sp, fontWeight = FontWeight.Medium, color = Ink.ink, textAlign = TextAlign.Center)
-        if (sub.isNotEmpty()) Text(sub, fontSize = 13.5.sp, color = Ink.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-        if (chips && main) FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            // три чипа: два в ряд, третий — по центру второго. Без мозга — только то, что телефон делает сам; с мозгом таймер уступает вопросу
-            (if (brain) listOf(R.string.sheet_chip_alarm, R.string.sheet_chip_torch, R.string.sheet_chip_brain)
-             else listOf(R.string.sheet_chip_alarm, R.string.sheet_chip_timer, R.string.sheet_chip_torch)).map { tr(it) }.forEach { c ->
-                Text(c, fontSize = 13.5.sp, color = Ink.ink, modifier = Modifier.clip(RoundedCornerShape(50)).background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(50))
-                    .clickable { onSay(c.replace(Regex("^\\S+ (?=\\p{Lu})"), "")) }.padding(horizontal = 12.dp, vertical = 7.dp))
-            }
-        }
-        if (from > 0 && st == SheetSt.IDLE) {
-            val n = state.feed.take(from).count { it is FeedItem.Me || it is FeedItem.Ai }
-            Row(Modifier.padding(top = 18.dp).clip(RoundedCornerShape(50)).background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(50)).clickable(onClick = onPrev)
-                .padding(start = 10.dp, end = 12.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(Ic.hist), null, Modifier.size(17.dp), tint = Ink.soft)
-                Spacer(Modifier.width(8.dp))
-                Text(tr(R.string.sheet_prev, n), fontSize = 13.sp, color = Ink.soft)
-                Spacer(Modifier.width(4.dp))
-                Icon(painterResource(Ic.chev), null, Modifier.size(17.dp), tint = Ink.soft)
-            }
-        }
-    }
-}
-
-/**
  * Строка над лентой: голоса ещё нет (качается, не скачан, не скачалось) или мозг не подключён (без шутки; «Подключить» — экран мозга,
  * «Назад» — снова лист). Пока голоса нет, строка не пропадает: лист могли открыть раньше, чем докачалось, или загрузка оборвалась.
  * «Скачать» / «Повторить» запускают загрузку прямо отсюда — дальше та же строка показывает проценты.
@@ -507,15 +435,13 @@ private fun SheetStrip(noBrain: Boolean, onConnect: () -> Unit) {
     val noVoice = !installed
     if (!noVoice && !noBrain) return
     val (icon, text, act) = when {
-        pct != null -> Triple("⬇", tr(R.string.sheet_strip_dl, pct), null)
-        noVoice && failed -> Triple("⬇", tr(R.string.sheet_strip_dl_failed), tr(R.string.sheet_strip_retry) to { ModelDownload.start(ctx) })
-        noVoice -> Triple("⬇", tr(R.string.sheet_strip_no_voice), tr(R.string.voice_download) to { ModelDownload.start(ctx) })
-        else -> Triple("🧠", tr(R.string.sheet_strip_no_brain), tr(R.string.ui_connect) to onConnect)
+        pct != null -> Triple("", tr(R.string.sheet_strip_dl, pct), null)
+        noVoice && failed -> Triple("", tr(R.string.sheet_strip_dl_failed), tr(R.string.sheet_strip_retry) to { ModelDownload.start(ctx) })
+        noVoice -> Triple("", tr(R.string.sheet_strip_no_voice), tr(R.string.voice_download) to { ModelDownload.start(ctx) })
+        else -> Triple("", tr(R.string.sheet_strip_no_brain), tr(R.string.ui_connect) to onConnect)
     }
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 2.dp).clip(RoundedCornerShape(12.dp)).background(Ink.chipBg)
-        .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(icon, fontSize = 13.sp)
-        Spacer(Modifier.width(8.dp))
+    // Без плашки и значков: серая строка и синее действие.
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, fontSize = 13.sp, color = Ink.soft, modifier = Modifier.weight(1f).padding(vertical = 6.dp))
         if (act != null) TextButton(act.first, onClick = act.second)
     }
