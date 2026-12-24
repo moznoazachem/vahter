@@ -151,7 +151,7 @@
     <string name="set_side_key">Боковая кнопка</string>
     <string name="set_listen_on_call">Слушать сразу</string>
     <string name="set_listen_on_call_on">Запись начинается сама</string>
-    <string name="set_return">Запоминать режим</string>
+    <string name="set_return">При вызове открывать</string>
     <string name="set_modes">Режимы</string>
     <string name="set_modes_order">Порядок кнопок</string>
     <string name="set_modes_drag">Перетащить «%1$s»</string>
@@ -197,12 +197,12 @@
     <string name="about_stable">стабильная версия</string>
     <string name="set_about">О программе</string>
     <string name="set_about_version">Версия %1$s</string>
-    <string name="set_return_30m">На 30 минут, потом снова Ассистент</string>
-    <string name="set_return_30m_short">На 30 минут</string>
-    <string name="set_return_never">Всегда: кнопка открывает последний режим</string>
-    <string name="set_return_never_short">Всегда</string>
-    <string name="set_return_always">Нет: кнопка всегда открывает Ассистента</string>
-    <string name="set_return_always_short">Нет</string>
+    <string name="set_return_30m">Последнюю кнопку, а через 30 минут снова Ассистента</string>
+    <string name="set_return_30m_short">Последнюю кнопку, через 30 минут Ассистента</string>
+    <string name="set_return_never">Всегда последнюю кнопку</string>
+    <string name="set_return_never_short">Всегда последнюю кнопку</string>
+    <string name="set_return_always">Всегда Ассистента</string>
+    <string name="set_return_always_short">Всегда Ассистента</string>
     <string name="set_lock_off">Не открывать</string>
     <string name="set_lock_safe">Только будильник, таймер, фонарик</string>
     <string name="set_lock_on">Открывать</string>
