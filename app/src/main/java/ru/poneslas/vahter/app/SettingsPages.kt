@@ -192,6 +192,8 @@ fun ModesPage(a: MainActivity) {
         if (reorder) TextButton(tr(R.string.ui_done)) { reorder = false }
     }
     ScrollPage {
+        // Одной строкой, что это такое: без неё слово «агенты» ничего не говорит.
+        if (!reorder) MNote(tr(R.string.set_hot_note), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp))
         Group(null) {
         // Ассистент здесь не показываем: он основной, а не один из агентов. Его настройки открываются из меню главного экрана.
         val list = state.modes.filter { it.id != ru.poneslas.vahter.core.Modes.MAIN }
