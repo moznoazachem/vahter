@@ -56,7 +56,7 @@ object Rules {
 
     /**
      * Короткие однозначные команды, которые телефон выполняет сам: «Не беспокоить» (в том числе «до 9 утра» и «на два часа»),
-     * режим звука, громкость, управление музыкой, будильник по дням. Фраза должна совпасть целиком — всё, что длиннее или
+     * режим звука, будильник по дням. Фраза должна совпасть целиком — всё, что длиннее или
      * сказано иначе, уходит мозгу.
      */
     private fun tool(phrase: String, now: Long): Match.Tool? {
@@ -91,21 +91,6 @@ object Rules {
         m("$please(?:включи|поставь)(?: на)? (?:вибрацию|виброрежим|вибро)|на вибрацию|вибрация")?.let { return Match.Tool("ringer_set", """{"mode":"vibrate"}""", "volume.set") }
         m("$please(?:включи |поставь (?:на )?)?(?:без звука|беззвучный(?: режим)?)|выключи звук")?.let { return Match.Tool("ringer_set", """{"mode":"silent"}""", "volume.set") }
         m("$please(?:включи звук|со звуком|верни звук|режим со звуком)")?.let { return Match.Tool("ringer_set", """{"mode":"sound"}""", "volume.set") }
-
-        // — Громкость
-        m("$please(?:сделай )?(?:по)?громче")?.let { return Match.Tool("volume_set", """{"stream":"media","step":1}""", "volume.set") }
-        m("$please(?:сделай )?(?:по)?тише")?.let { return Match.Tool("volume_set", """{"stream":"media","step":-1}""", "volume.set") }
-        m("$please(?:поставь |сделай )?громкость на (\\S+)(?: процент\\S*)?")?.let { r ->
-            val p = when (val t = r.groupValues[1]) { "половину" -> 50; "максимум", "полную" -> 100; "минимум" -> 10; else -> number(t.trimEnd('%')) } ?: return null
-            if (p !in 0..100) return null
-            return Match.Tool("volume_set", """{"stream":"media","percent":$p}""", "volume.set")
-        }
-
-        // — Музыка, которая уже играет
-        m("$please(?:пауза|поставь на паузу|останови музыку|стоп музыка)")?.let { return Match.Tool("media_control", """{"action":"pause"}""", "media.control") }
-        m("$please(?:продолжи|продолжай|играй дальше|сними с паузы)")?.let { return Match.Tool("media_control", """{"action":"play"}""", "media.control") }
-        m("$please(?:дальше|следующ(?:ий|ая|ую)(?: трек| песня| песню)?|включи следующ(?:ий|ую)(?: трек| песню)?)")?.let { return Match.Tool("media_control", """{"action":"next"}""", "media.control") }
-        m("$please(?:предыдущ(?:ий|ая|ую)(?: трек| песня| песню)?|включи предыдущ(?:ий|ую)(?: трек| песню)?)")?.let { return Match.Tool("media_control", """{"action":"previous"}""", "media.control") }
 
         // — Будильник по дням
         m("$please(?:поставь |заведи )?будильник на (\\S+)(?: (утра|вечера))? (по будням|каждый день|по выходным|ежедневно)")?.let { r ->
