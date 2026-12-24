@@ -119,7 +119,7 @@ object Providers {
     val gemini = Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", listOf("gemini-2.5-flash", "gemini-2.0-flash"), "aistudio.google.com/apikey")
     val anthropic = Provider("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1", listOf("claude-haiku-4-5"), "console.anthropic.com")
     /** Любой сервер с OpenAI-совместимым API по адресу, который ввёл человек. */
-    val custom = Provider("custom", "Свой сервер", "", listOf("gpt-4o-mini", "gpt-4.1-mini", "deepseek-chat", "gemini-2.5-flash", "llama-3.3-70b-versatile"), "", custom = true)
+    val custom = Provider("custom", "Другой сервер (адрес)", "", listOf("gpt-4o-mini", "gpt-4.1-mini", "deepseek-chat", "gemini-2.5-flash", "llama-3.3-70b-versatile"), "", custom = true)
 
     val all = listOf(deepseek, openrouter, openai, groq, gemini, anthropic, custom)
     fun byId(id: String?) = all.firstOrNull { it.id == id }

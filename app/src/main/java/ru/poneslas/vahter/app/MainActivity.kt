@@ -150,7 +150,7 @@ open class MainActivity : ComponentActivity() {
         // Шестерёнка в системном «Цифровом помощнике» открывает приложение через псевдоним SettingsEntry — сразу настройки.
         if (i.component?.className?.endsWith(".SettingsEntry") == true) { stack.clear(); stack.add(root); stack.add("settings") }
         if (i.getBooleanExtra(EXTRA_SETTINGS, false) && stack.last() != "settings") stack.add("settings")
-        i.getStringExtra(EXTRA_PAGE)?.let { p -> stack.clear(); stack.add(root); if (p != root) { if (p != "settings" && p != "chat" && !p.startsWith("onb:")) stack.add("settings"); stack.add(p) } }
+        i.getStringExtra(EXTRA_PAGE)?.let { p -> stack.clear(); stack.add(root); if (p != root) { if (p != "settings" && !p.startsWith("onb:")) stack.add("settings"); stack.add(p) } }
         // Полоска промпта в листе → страница режима; «Назад» с неё возвращает лист, а не настройки.
         i.getStringExtra(EXTRA_EDIT_MODE)?.let { id -> stack.clear(); stack.add(root); stack.add("mode:$id"); sheetReturn = "mode:$id" }
         // Строка «Мозг не подключён · Подключить» или карточка «Наверх не дозвониться» в листе → экран мозга; «Назад» — снова лист.
@@ -173,7 +173,8 @@ open class MainActivity : ComponentActivity() {
     fun openVahter() {
         App.instance.conversation.updateSettings { it.copy(onboarded = true) }
         // Настройки не закрываем: закрыл окно, вернулся сюда же.
-        if (Sheet.service == null) go("chat") else Sheet.show(Bundle().apply { putString("src", "app") })
+        // Вахтёр не выбран помощником: окна у системы не попросить, ведём туда, где его выбирают.
+        if (Sheet.service == null) go("call") else Sheet.show(Bundle().apply { putString("src", "app") })
     }
 
     fun go(page: String) { stack.add(page) }
@@ -223,7 +224,6 @@ open class MainActivity : ComponentActivity() {
                     val kept = remember { mutableSetOf<String>() }
                     SideEffect { (kept - stack.toSet()).forEach { holder.removeState(it); kept.remove(it) }; kept += stack }
                     holder.SaveableStateProvider(page) { when {
-                        page == "chat" -> Chat(this@MainActivity)
                         // Корневая страница приложения: без «Назад», внизу «Открыть Вахтёра». Открыта поверх другой: обычная, со стрелкой.
                         page == "settings" -> SettingsPage(this@MainActivity, onDone = if (stack.size == 1) ({ openVahter() }) else null)
                         page.startsWith("brain:") -> BrainPage(this@MainActivity, page.removePrefix("brain:"))

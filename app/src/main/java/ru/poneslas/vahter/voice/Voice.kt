@@ -121,6 +121,12 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
         recorder.cancel()
     }
 
+    /** Вахтёра давно нет на экране: модель из памяти убираем (около 172 МБ), при следующем показе она загрузится снова. */
+    fun release() {
+        if (recording.value || ru.poneslas.vahter.ui.RecUi.phase.value != ru.poneslas.vahter.ui.RecUi.Phase.IDLE) return
+        scope.launch(Dispatchers.IO) { runCatching { recognizer.close() } }
+    }
+
     /** Первое распознавание грузит модель: делаем его заранее, на секунде тишины. */
     fun warmUp() {
         if (!model.isInstalled()) return

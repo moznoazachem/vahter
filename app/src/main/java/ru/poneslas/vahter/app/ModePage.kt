@@ -230,20 +230,3 @@ private fun Input(value: String, placeholder: String, size: TextUnit, minHeight:
     }
 }
 
-@Composable
-private fun Dictate(onText: (String) -> Unit) {
-    // Та же кнопка Писаря, что в листе: зажать и говорить, вверх — без рук; текст дописывается в конец.
-    var msg by remember { mutableStateOf<String?>(null) }
-    val ctx = LocalContext.current
-    Column(Modifier.padding(start = 16.dp, end = 4.dp)) {
-        VoiceRow(
-            lock = false,   // в поле промпта замочек не нужен: удержал — сказал — отпустил
-            voice = App.instance.voice,
-            field = { Text(msg ?: tr(R.string.mode_dictate_hint), fontSize = 13.sp, color = Ink.soft) },
-            trailing = null,
-            onText = { msg = null; onText(it) },
-            onMessage = { msg = it },
-            onNeedMic = { (ctx as? Activity)?.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) },
-        )
-    }
-}

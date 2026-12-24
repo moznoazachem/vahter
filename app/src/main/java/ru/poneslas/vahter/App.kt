@@ -1,5 +1,6 @@
 package ru.poneslas.vahter
 
+import kotlinx.coroutines.flow.collectLatest
 import ru.poneslas.vahter.core.Provider
 import kotlinx.coroutines.flow.first
 import android.app.Application
@@ -144,7 +145,12 @@ class App : Application() {
         SheetEvents.onHide = { voice.cancel() }
         // Модель голоса грузим, только когда приложение или лист на экране: процесс теперь стартует и без экрана
         // (будильник напоминания, перезагрузка телефона, запрос модели от Писаря) — там 172 МБ в памяти не нужны.
-        scope.launch { kotlinx.coroutines.flow.merge(appVisible, Sheet.visible).first { it }; voice.warmUp() }
+        // Показали: греем модель. Три минуты не на экране: выгружаем, чтобы не держать память весь день.
+        scope.launch {
+            kotlinx.coroutines.flow.combine(appVisible, Sheet.visible) { a, b -> a || b }.collectLatest { shown ->
+                if (shown) voice.warmUp() else { kotlinx.coroutines.delay(180_000); voice.release() }
+            }
+        }
         // Сроки «Не беспокоить» и напоминаний — не на главном потоке.
         scope.launch(Dispatchers.IO) { ru.poneslas.vahter.actions.DndTimer.check(this@App); ru.poneslas.vahter.actions.Reminders.restore(this@App) }
     }

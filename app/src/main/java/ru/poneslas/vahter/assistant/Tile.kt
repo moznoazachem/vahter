@@ -60,7 +60,7 @@ class TileOpen : Activity() {
         fun open() {
             if (Sheet.service == null && SystemClock.uptimeMillis() < until) { window.decorView.postDelayed(::open, 100); return }
             if (Sheet.service != null) Sheet.show(Bundle().apply { putString("src", src) })
-            else startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_PAGE, "chat"))
+            else startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_PAGE, "call"))   // Вахтёр не помощник: окна нет, ведём на «Как позвать Вахтёра»
             finish()
         }
         open()

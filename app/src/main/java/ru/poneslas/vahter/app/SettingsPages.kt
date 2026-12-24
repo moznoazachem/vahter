@@ -493,9 +493,6 @@ fun HermesPage(a: MainActivity) {
                 CapItem(Ic.cam, tr(R.string.cap_photo), tr(R.string.cap_photo_hermes), true)
                 CapItem(Ic.shield, tr(R.string.set_cap_tools), tr(R.string.hermes_will_phone), false)
             }
-            PageSection(tr(R.string.set_modes)) {
-                Item(state.modes.filter { it.brain == Brains.hermes.id }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }, tr(R.string.brain_modes_sub), icon = Ic.list)
-            }
             PageSection(null) { Item(tr(R.string.hermes_disconnect), tr(R.string.hermes_disconnect_sub), icon = Ic.del) { app.setHermes(null); ctl.status = null } }
         } else Column {
             Text(tr(R.string.hermes_will_h), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
@@ -543,18 +540,6 @@ internal fun Field(value: String, hint: String, bad: Boolean = false, paste: (()
 
 internal fun policyWord(p: Policy) = when (p) { Policy.AUTO -> tr(R.string.actions_policy_auto); Policy.ASK -> tr(R.string.actions_policy_ask); Policy.OFF -> tr(R.string.actions_policy_off) }
 
-/** Строка «Как позвать Вахтёра»: заголовок, подпись, предупреждение (ui.js, callStatus). */
-private fun callStatus(a: MainActivity, role: Boolean, probe: Boolean?): Triple<String, String, Boolean> {
-    val side = SideKey.read(a)
-    return when {
-        !role -> Triple(tr(R.string.set_assistant_role), tr(R.string.call_role_busy), true)
-        side == SideKey.State.ASSISTANT -> Triple(tr(R.string.set_side_key), tr(R.string.call_ok), false)
-        side != SideKey.State.UNKNOWN -> Triple(tr(R.string.set_side_key), tr(R.string.call_busy, SideKey.now(a)), true)
-        probe == true -> Triple(tr(R.string.call_key), tr(R.string.call_ok), false)
-        probe == false -> Triple(tr(R.string.call_gesture), tr(R.string.call_gesture_sub), false)
-        else -> Triple(tr(R.string.call_key), tr(R.string.call_check), false)
-    }
-}
 
 /** «Как позвать Вахтёра» (ui.js, callPage): всё про встраивание в систему — подробно, сюда заходят редко. */
 @Composable

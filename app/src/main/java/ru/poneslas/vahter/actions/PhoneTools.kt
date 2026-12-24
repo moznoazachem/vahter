@@ -121,9 +121,12 @@ class PhoneTools(
             act("🔒", tr(R.string.act_no_access, titles), tr(R.string.act_needed_for, t.title), tr(R.string.act_allow), "perm:" + missingRuntime.joinToString(","), state = "fail")
             return err("no_permission", tr(R.string.act_no_access_long, titles))
         }
+        // У этих команд своего вопроса нет: если человек выбрал «Спрашивать», спрашиваем здесь.
+        if (name in ASK_HERE && !ask(policy, t.title, "")) return declined
         return runCatching { run(name, a, policy) }.getOrElse { e -> err("failed", tr(R.string.act_failed, e.message ?: e.javaClass.simpleName)) }
     }
 
+    private val ASK_HERE = setOf("calendar_query", "torch_set", "reminder_list", "app_open", "settings_open", "alarm_next", "timer_stop", "dnd_set")
     private val LOCK_SAFE = setOf("alarm_set", "timer_set", "timer_stop", "torch_set")
     private suspend fun ask(policy: Policy, title: String, detail: String) = policy != Policy.ASK || confirm(title, detail)
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.trim()?.ifEmpty { null }
@@ -259,8 +262,7 @@ class PhoneTools(
                     Phone.parseIso(u)?.takeIf { !it.second }?.first ?: return err("bad_time", tr(R.string.act_dnd_until_format))
                 } ?: a.int("minutes")?.let { now + it.coerceIn(1, 7 * 1440) * 60_000L }
                 if (at != null && (at <= now + 30_000 || at > now + 7 * 86_400_000L)) return err("bad_time", tr(R.string.act_dnd_until_range))
-                if (at != null && !ask(policy, tr(R.string.act_dnd_on), tr(R.string.act_dnd_until, Phone.dayHm(at)))) declined
-                else Phone.dnd(context, on).fold(
+                Phone.dnd(context, on).fold(
                 { before ->
                     at?.let { DndTimer.schedule(context, it); exactHint() }
                     val sameDay = at != null && Phone.dayHm(at).substringBeforeLast(',') == Phone.dayHm(now).substringBeforeLast(',')

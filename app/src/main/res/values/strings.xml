@@ -66,18 +66,14 @@
     <string name="cmp_not_recognized">Не распознал: %1$s</string>
     <string name="cmp_mic_failed">Микрофон не завёлся, звук не идёт</string>
     <string name="cmp_camera">Камера</string>
-    <string name="cmp_camera_sub">снять и отправить</string>
     <string name="cmp_gallery">Галерея</string>
-    <string name="cmp_gallery_sub">системный выбор фото</string>
     <string name="cmp_attach">Прикрепить</string>
-    <string name="cmp_mic_handsfree">Спросить голосом без рук</string>
     <string name="cmp_via_keyboard">клавиатура</string>
     <string name="cmp_need_mic">Нужен доступ к микрофону</string>
     <string name="cmp_try_here">Попробуй здесь…</string>
     <string name="ntf_channel">Ответы</string>
     <string name="ntf_answer_while_closed">Ответ пришёл, пока окно Вахтёра было закрыто</string>
     <string name="ntf_answer_ready">Ответ готов</string>
-    <string name="mode_edit">Настроить</string>
     <string name="mode_assistant_hint">Вопрос или задача</string>
     <string name="mode_assistant">Ассистент</string>
     <string name="mode_assistant_empty">Будильник, звонок, любой вопрос</string>
@@ -130,7 +126,6 @@
     <string name="key_paste">Вставить</string>
     <string name="key_checking">Проверяю…</string>
     <string name="key_check">Проверить</string>
-    <string name="set_no_brain_banner">Нейросеть не подключена. Работают только команды телефона.</string>
     <string name="set_call">Как позвать Вахтёра</string>
     <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
     <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик». Разговор, агенты и нейросеть при этом закрыты.</string>
@@ -150,12 +145,6 @@
     <string name="sheet_to_voice">Голос</string>
     <string name="set_own_server">Свой сервер</string>
     <string name="call_ok">Зажал, и Вахтёр уже тут</string>
-    <string name="call_busy">%1$s</string>
-    <string name="call_role_busy">Сейчас другой помощник</string>
-    <string name="call_key">Кнопка помощника</string>
-    <string name="call_check">Проверим? Зажми кнопку</string>
-    <string name="call_gesture">Жест или «Домой»</string>
-    <string name="call_gesture_sub">Жест из угла или долгое «Домой»</string>
     <string name="set_call_way">Вызов</string>
     <string name="call_section">Помощник телефона</string>
     <string name="call_note_samsung">Кнопку Samsung настраивают в «Дополнительных функциях»: для зажатия выбери «Цифровой помощник».</string>
@@ -168,7 +157,6 @@
     <string name="set_listen_on_call">Слушать сразу</string>
     <string name="set_listen_on_call_on">Запись начинается сама</string>
     <string name="set_return">При вызове открывать</string>
-    <string name="set_modes">Агенты</string>
     <string name="set_modes_order">Порядок агентов</string>
     <string name="set_modes_drag">Перетащить «%1$s»</string>
     <string name="set_modes_hold">Удерживай агента, чтобы поменять порядок</string>
@@ -288,7 +276,6 @@
     <string name="mode_brain_needs_vision">\u0020· не понимает фото</string>
     <string name="mode_delete_confirm">Точно удалить? Нажми ещё раз</string>
     <string name="mode_delete">Удалить агента</string>
-    <string name="mode_dictate_hint">Зажми и надиктуй, допишется в конец. Можно поправить руками.</string>
     <string name="ui_open">Открыть</string>
     <string name="phone_untitled">(без названия)</string>
     <string name="phone_stream_media">музыки и видео</string>
@@ -626,10 +613,7 @@
     <string name="set_listen_on_call_off">Запись по нажатию</string>
     <string name="set_mic_denied">Запрещён</string>
     <string name="brain_up_no_net">Нет связи с %1$s. Проверь интернет.</string>
-    <string name="live_up">Жду ответ от %1$s…</string>
     <string name="cmp_hint_no_brain">Команда телефону</string>
-    <string name="sheet_hello">Спроси или скажи команду</string>
-    <string name="intro_post">Вахтёр · на месте</string>
     <string name="mic_why_h">Нужен доступ к микрофону</string>
     <string name="mic_why_p">Запись не уходит с телефона. Без микрофона остаётся клавиатура.</string>
     <string name="mic_why_go">Продолжить</string>
@@ -659,8 +643,6 @@
     <string name="sheet_strip_no_voice">Распознавание речи не скачано, пока клавиатура</string>
     <string name="sheet_strip_dl_failed">Распознавание речи не скачалось, пока клавиатура</string>
     <string name="sheet_strip_retry">Повторить</string>
-    <string name="sheet_cue_side">Так открывается по боковой кнопке</string>
-    <string name="sheet_cue_home">Так же работает долгое нажатие «Домой»</string>
     <string name="sheet_first_close">Вахтёр на месте: зажми боковую кнопку, когда понадобится.</string>
     <string name="conv_need_brain">Нужна нейросеть</string>
     <string name="conv_up_no_brain">Нейросеть не подключена</string>
@@ -702,7 +684,6 @@
     <string name="conv_file_for_hermes">Файл «%1$s» лежит на сервере: %2$s — открой его своими инструментами.</string>
     <string name="hermes_file_too_big">файл больше 20 МБ</string>
     <string name="cmp_file">Файл</string>
-    <string name="cmp_file_sub">PDF, таблица, текст. Только для Hermes</string>
     <string name="conn_section">Подключение</string>
     <string name="conn_status">Статус</string>
     <string name="conn_checking">Проверяю…</string>
@@ -717,7 +698,6 @@
     <string name="key_unsaved_no">Не сохранять</string>
     <string name="cap_photo">Фото</string>
     <string name="cap_photo_hermes">Если модель на сервере видит картинки</string>
-    <string name="brain_modes_sub">Нейросеть выбирается на странице агента</string>
     <string name="brain_off_sub">Ключ стирается с телефона</string>
     <string name="hermes_connect">Подключить</string>
     <string name="hermes_invite_h">Приглашение</string>

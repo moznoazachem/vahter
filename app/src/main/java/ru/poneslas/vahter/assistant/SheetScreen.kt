@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.poneslas.vahter.App
 import androidx.compose.runtime.mutableFloatStateOf
-import ru.poneslas.vahter.ui.Composer
 import ru.poneslas.vahter.ui.Feed
 import ru.poneslas.vahter.ui.Ink
 import ru.poneslas.vahter.ui.LiveLine
@@ -65,11 +64,8 @@ import ru.poneslas.vahter.media.CameraPanel
 import ru.poneslas.vahter.core.Brains
 import ru.poneslas.vahter.ui.RecUi
 import ru.poneslas.vahter.core.FeedItem
-import ru.poneslas.vahter.ui.ModeTabs
-import ru.poneslas.vahter.ui.PromptStrip
 import ru.poneslas.vahter.core.Modes
 import ru.poneslas.vahter.core.BrainDesc
-import ru.poneslas.vahter.ui.UpLine
 import ru.poneslas.vahter.media.PickerActivity
 import ru.poneslas.vahter.core.Conversation
 import ru.poneslas.vahter.pisar.model.ModelDownload
@@ -190,10 +186,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val grow = remember { Animatable(if (shrink) 1f else 0f) }
         var natural by remember { mutableStateOf(if (shrink) host.sheetPx else 0) }
         val easing = CubicBezierEasing(.3f, .8f, .3f, 1f)
-        fun expandNow() {
-            if (grow.isRunning || grow.value > 0f) return
-            scope.launch { grow.animateTo(1f, tween(380, easing = easing)); onExpand() }
-        }
         // Лист за пальцем: вниз — уезжает весь (pull, px), вверх — растёт (grow); отпустили — доводим или возвращаем.
         val pull = remember { Animatable(0f) }
         LaunchedEffect(natural > 0) {
