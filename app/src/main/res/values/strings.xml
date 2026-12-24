@@ -217,7 +217,8 @@
     <string name="set_cap_tools">Действия телефона</string>
     <string name="set_cap_memory">Память</string>
     <string name="set_none">нет</string>
-    <string name="actions_subtitle">работают на телефоне без интернета</string>
+    <string name="actions_subtitle">работают без интернета</string>
+    <string name="set_actions_sub">Работают без интернета</string>
     <string name="actions_blocked">«%1$s» не работает: нет доступа %2$s. Его включают один раз в настройках телефона.</string>
     <string name="actions_fix">Исправить</string>
     <string name="actions_policy_auto">Разрешено</string>

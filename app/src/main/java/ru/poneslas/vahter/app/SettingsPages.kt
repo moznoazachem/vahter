@@ -177,7 +177,7 @@ fun SettingsPage(a: MainActivity) {
         Group(tr(R.string.set_actions_section)) {
         val pol = Registry.listed.map { Registry.policy(state.settings, it.id) }
         val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
-        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else tr(R.string.set_actions_counts, pol.count { it == Policy.AUTO }, pol.count { it == Policy.ASK }, pol.count { it == Policy.OFF }),
+        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else tr(R.string.set_actions_sub),
             warn = blockedN > 0, icon = Ic.shield) { a.go("actions") }
         }
         Group(null) {
