@@ -60,7 +60,7 @@ object Registry {
             icon = Ic.image, sub = tr(R.string.reg_photos_sub)),
         Tool("photos.cloud", tr(R.string.reg_photos_cloud), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_cloud_search"), icon = Ic.image, hidden = true),
         Tool("app.open", tr(R.string.reg_app_open), tr(R.string.reg_group_apps), Policy.AUTO, listOf("app_open", "settings_open"), icon = Ic.apps, sub = tr(R.string.reg_app_sub)),
-        Tool("nav.route", tr(R.string.reg_route), tr(R.string.reg_group_apps), Policy.AUTO, listOf("route_open"), icon = Ic.pin, sub = tr(R.string.reg_route_sub)),
+        Tool("nav.route", tr(R.string.reg_route), tr(R.string.reg_group_apps), Policy.AUTO, listOf("route_open", "city_get"), icon = Ic.pin, sub = tr(R.string.reg_route_sub)),
         Tool("call.dial", tr(R.string.reg_call), tr(R.string.reg_group_apps), Policy.ASK, listOf("call_dial"), perms = listOf(Manifest.permission.READ_CONTACTS), icon = Ic.phone),
         Tool("message.draft", tr(R.string.reg_message), tr(R.string.reg_group_apps), Policy.ASK, listOf("message_draft"),
             perms = listOf(Manifest.permission.READ_CONTACTS), alwaysAsk = true, icon = Ic.msg),

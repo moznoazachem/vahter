@@ -30,13 +30,22 @@ object Nav {
     fun installed(ctx: Context) = apps.filter { a -> runCatching { ctx.packageManager.getPackageInfo(a.pkg, 0) }.isSuccess }
 
     /** Координаты адреса или места (геокодер телефона; без сети может не ответить). */
-    suspend fun geocode(ctx: Context, text: String): Pair<Double, Double>? = withTimeoutOrNull(6_000) {
+    suspend fun geocode(ctx: Context, text: String): Pair<Double, Double>? {
+        // Сначала ищем рядом с человеком (примерно 150 км вокруг): «аэропорт» в Кейптауне — кейптаунский. Не нашлось — по всему миру.
+        val near = Phone.city(ctx)
+        return near?.let { find(ctx, text, it.second, it.third) } ?: find(ctx, text, null, null)
+    }
+
+    private suspend fun find(ctx: Context, text: String, lat: Double?, lon: Double?): Pair<Double, Double>? = withTimeoutOrNull(6_000) {
         suspendCancellableCoroutine { c ->
             runCatching {
-                Geocoder(ctx, Locale("ru")).getFromLocationName(text, 1, object : Geocoder.GeocodeListener {
+                val g = Geocoder(ctx, Locale("ru"))
+                val l = object : Geocoder.GeocodeListener {
                     override fun onGeocode(list: MutableList<android.location.Address>) { c.resume(list.firstOrNull()?.let { it.latitude to it.longitude }) }
                     override fun onError(errorMessage: String?) { c.resume(null) }
-                })
+                }
+                if (lat != null && lon != null) g.getFromLocationName(text, 1, (lat - 1.4).coerceAtLeast(-90.0), (lon - 2.0).coerceAtLeast(-180.0), (lat + 1.4).coerceAtMost(90.0), (lon + 2.0).coerceAtMost(180.0), l)
+                else g.getFromLocationName(text, 1, l)
             }.onFailure { c.resume(null) }
         }
     }

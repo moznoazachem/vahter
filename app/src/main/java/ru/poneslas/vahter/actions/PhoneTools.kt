@@ -59,8 +59,9 @@ class PhoneTools(
             """"text":{"type":"string","description":"О чём напомнить, коротко"},"at":{"type":"string","description":"Когда: ГГГГ-ММ-ДДTЧЧ:ММ"},"minutes":{"type":"integer","description":"Или через сколько минут"}""", "\"text\""),
         spec("reminder_list", tr(R.string.act_rem_list_desc), ""),
         spec("reminder_cancel", tr(R.string.act_rem_cancel_desc), """"text":{"type":"string","description":"Слова из напоминания"}""", "\"text\""),
+        spec("city_get", tr(R.string.act_city_desc), ""),
         spec("route_open", tr(R.string.act_route_desc),
-            """"to":{"type":"string","description":"Куда: адрес или место, с городом, если он известен"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"},"look":{"type":"boolean","description":"true — человек спрашивает, сколько ехать или далеко ли, а ехать не собирается: навигатор покажет маршрут и время в пути, ведение не начнётся"}""", "\"to\""),
+            """"to":{"type":"string","description":"Куда: адрес или место. Город добавляй только тот, что назвал человек или вернул city_get; не придумывай город и название места сам"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"},"look":{"type":"boolean","description":"true — человек спрашивает, сколько ехать или далеко ли, а ехать не собирается: навигатор покажет маршрут и время в пути, ведение не начнётся"}""", "\"to\""),
         spec("alarm_dismiss", tr(R.string.act_alarm_off_desc),
             """"time":{"type":"string","description":"ЧЧ:ММ — только если человек сам назвал время будильника"},"label":{"type":"string"}"""),
         spec("alarm_next", tr(R.string.act_alarm_next_desc), ""),
@@ -379,6 +380,11 @@ class PhoneTools(
             Reminders.remove(context, r.id)
             act("🔔", tr(R.string.act_rem_cancelled), Phone.dayHm(r.at) + " · " + r.text)
             res(true) { if (found.size > 1) put("note", tr(R.string.act_rem_ambiguous, found.size)) }
+        }
+        "city_get" -> {
+            // Без строки в ленте: это справка для мозга, а не действие. Уходит только город и страна, без адреса.
+            val c = Phone.city(context)
+            if (c == null) res(false) { put("error", "unknown"); put("message", tr(R.string.act_city_unknown)) } else res(true) { put("city", c.first) }
         }
         "route_open" -> {
             val to = a.str("to") ?: return err("no_to", tr(R.string.act_route_need_to))
