@@ -128,7 +128,7 @@
     <string name="key_check">Проверить</string>
     <string name="set_call">Как позвать Вахтёра</string>
     <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
-    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик». С вопросами можно ещё спросить то, что есть в интернете: «как сыграл Спартак». Прошлый разговор, агенты и всё, что лежит в телефоне, закрыты всегда.</string>
+    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик» или спросил «как сыграл Спартак». На любую просьбу про сам телефон Вахтёр предложит разблокировать его и после этого выполнит.</string>
     <string name="set_call_role_ok">Вахтёр выбран помощником</string>
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Агенты</string>
@@ -139,6 +139,10 @@
     <string name="sheet_strip_agent">Агентам нужна нейросеть</string>
     <string name="conv_key_rejected">Ключ не принят</string>
     <string name="sheet_prev">Прошлый разговор</string>
+    <string name="conv_unlock_need">Нужна разблокировка</string>
+    <string name="conv_unlock">Разблокировать</string>
+    <string name="act_unlock_desc">Вызови, если просьба касается телефона или личных данных человека (сообщения, контакты, файлы, приложения, настройки, прошлый разговор), а подходящей функции нет. Приложение предложит разблокировку.</string>
+    <string name="brain_system_locked">Телефон сейчас заблокирован, и неизвестно, кто говорит. На вопросы о мире отвечай как обычно. На любую просьбу про телефон или личные данные человека не отвечай словами и не объясняй: вызови подходящую функцию телефона, а если её нет, phone_unlock. Приложение само предложит разблокировку.\u0020</string>
     <string name="sheet_title">Вахтёр</string>
     <string name="sheet_offline">Нет связи</string>
     <string name="sheet_talk">Держи и говори</string>
@@ -204,9 +208,7 @@
     <string name="set_return_always">Всегда Ассистента</string>
     <string name="set_return_always_short">Всегда Ассистента</string>
     <string name="set_lock_off">Сначала разблокировать</string>
-    <string name="set_lock_safe">Только будильник, таймер и фонарик</string>
-    <string name="set_lock_ask">Те же команды и вопросы нейросети</string>
-    <string name="conv_locked">Телефон заблокирован. Сейчас работают только будильник, таймер и фонарик.</string>
+    <string name="set_lock_safe">Будильник, таймер, фонарик и вопросы</string>
     <string name="set_cloud">Команды через нейросеть</string>
     <string name="set_cloud_sub">нужен ключ любой нейросети</string>
     <string name="set_cloud_off">Нужен ключ</string>

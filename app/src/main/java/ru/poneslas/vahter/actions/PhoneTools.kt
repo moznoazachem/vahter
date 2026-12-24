@@ -40,12 +40,16 @@ class PhoneTools(
     private val report: (FeedItem) -> Unit,
     /** Когда должны прозвенеть таймеры, которые ставили мы (по строкам разговора). */
     private val timers: () -> List<Long>,
+    /** Команда упёрлась в блокировку: разговор покажет «Разблокировать» и остановит ход. В скобках название команды. */
+    private val onLocked: (String) -> Unit = {},
 ) : ToolHost {
 
     private fun spec(name: String, desc: String, props: String, required: String = "") = ToolSpec(name, desc,
         """{"type":"object","properties":{$props}${if (required.isNotEmpty()) ""","required":[$required]""" else ""}}""")
 
     override fun specs(mode: Mode): List<ToolSpec> = if (!mode.tools) emptyList() else base + listOfNotNull(
+        // Только на заблокированном телефоне: запасной выход для просьб о телефоне, под которые нет команды.
+        spec(UNLOCK_FN, tr(R.string.act_unlock_desc), "", "").takeIf { context.getSystemService(KeyguardManager::class.java).isKeyguardLocked },
         // Облако показываем мозгу, только когда оно подключено: иначе он будет звать то, чего нет.
         spec("photos_cloud_search", tr(R.string.act_cloud_desc),
             """"query":{"type":"string","description":"Что на снимке, по-английски: sunset on the beach, dog in the snow. Не нужен, если ищем только по человеку, дате или месту"},"person":{"type":"string","description":"Имя человека, как он подписан в архиве"},"from":{"type":"string","description":"Первый день ГГГГ-ММ-ДД"},"to":{"type":"string","description":"Последний день ГГГГ-ММ-ДД, включительно"},"city":{"type":"string","description":"Город по-английски, только если человек назвал город"},"country":{"type":"string","description":"Страна по-английски"},"kind":{"type":"string","enum":["photo","video","any"]}""")
@@ -103,6 +107,7 @@ class PhoneTools(
 
     override suspend fun call(name: String, argumentsJson: String): String {
         val a = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrNull() ?: return err("bad_arguments", tr(R.string.act_bad_args))
+        if (name == UNLOCK_FN) { onLocked(""); return err("locked", tr(R.string.act_locked_long)) }
         val t = Registry.byFn(name) ?: return err("unknown_tool", tr(R.string.act_no_such_tool))
         val s = settings()
         val policy = Registry.policy(s, t.id)
@@ -113,6 +118,7 @@ class PhoneTools(
         // На заблокированном экране только безобидное (24.12): поставить будильник, таймер, фонарик. Выключить чужой будильник нельзя.
         val lockOk = !locked || (s.lockScope != LockScope.OFF && t.safe && name in LOCK_SAFE)
         if (!lockOk) {
+            onLocked(t.title)
             return err("locked", tr(R.string.act_locked_long))
         }
         val missingRuntime = Registry.runtimeMissing(context, t)
@@ -127,6 +133,7 @@ class PhoneTools(
     }
 
     private val ASK_HERE = setOf("calendar_query", "torch_set", "reminder_list", "app_open", "settings_open", "alarm_next", "timer_stop", "dnd_set")
+    private val UNLOCK_FN = "phone_unlock"
     private val LOCK_SAFE = setOf("alarm_set", "timer_set", "timer_stop", "torch_set")
     private suspend fun ask(policy: Policy, title: String, detail: String) = policy != Policy.ASK || confirm(title, detail)
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.trim()?.ifEmpty { null }

@@ -262,7 +262,9 @@ class Conversation(
     }
 
     /** Отправить реплику: сначала локальные правила, потом мозг режима. */
-    fun send(text: String, via: String) {
+    fun send(text: String, via: String) = send(text, via, echo = true)
+
+    private fun send(text: String, via: String, echo: Boolean) {
         val clean = text.trim()
         val s = _state.value
         val mode = s.current
@@ -272,14 +274,15 @@ class Conversation(
             _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
             push(mode.id, FeedItem.Me(nextId(), clean, via))
             if (mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean)) return
-            // Вопрос нейросети, если человек это разрешил: один вопрос без прошлого разговора, без правил и без команд телефона.
-            // Свой сервер (Hermes) помнит личное, поэтому ему с заблокированного телефона не пишем.
+            // Остальное: один вопрос нейросети без прошлого разговора и без правил. Команды телефона ей видны, но исполнитель
+            // пускает только безобидные, на любой другой показывает «Разблокировать» (PhoneTools.call, askUnlock).
+            // Свой сервер (Hermes) помнит личное, поэтому с заблокированного телефона ему не пишем.
             val brain = Brains.byId(mode.brain)
-            if (s.settings.lockScope == LockScope.ASK && mode.id == Modes.MAIN && brain.kind == BrainDesc.Kind.API && App.instance.hasKey(brain.id)) {
+            if (mode.id == Modes.MAIN && brain.kind == BrainDesc.Kind.API && App.instance.hasKey(brain.id)) {
                 val q = ChatMsg("user", clean)
                 appendHistory(mode.id, q)
-                startTurn(mode, clean, listOf(q), mode.copy(prompt = "", tools = false))
-            } else push(mode.id, FeedItem.Err(nextId(), tr(R.string.conv_locked)))
+                startTurn(mode, clean, listOf(q), mode.copy(prompt = ""), locked = true)
+            } else askUnlock(mode.id, clean, "")
             return
         }
         // Вложение ещё не ушло — вопрос уходит вместе с ним одной репликой.
@@ -290,7 +293,7 @@ class Conversation(
         if (clean.isEmpty()) return
         _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
         spoke(mode.id)
-        push(mode.id, FeedItem.Me(nextId(), clean, via))
+        if (echo) push(mode.id, FeedItem.Me(nextId(), clean, via))
         // «Начни заново» голосом или текстом — подтверждение, мозгу не уходит.
         if (Rules.isRestart(clean)) { askRestart(mode.id); return }
         if (mode.tools) {
@@ -339,11 +342,11 @@ class Conversation(
         startTurn(mode, clean, history)
     }
 
-    private fun startTurn(mode: Mode, phrase: String, history: List<ChatMsg>, asMode: Mode = mode) {
+    private fun startTurn(mode: Mode, phrase: String, history: List<ChatMsg>, asMode: Mode = mode, locked: Boolean = false) {
         val old = _state.value.saved.hermesRuns[mode.id]
         jobs[mode.id]?.cancel()
         if (old != null) { hermes()?.let { h -> scope.launch { h.stop(old.id) } }; edit { it.copy(hermesRuns = it.hermesRuns - mode.id) } }
-        run(mode, phrase, brainFor(mode).send(Turn(asMode, history), toolHost(mode.id, phrase)))
+        run(mode, phrase, brainFor(mode).send(Turn(asMode, history, locked), toolHost(mode.id, phrase)))
     }
 
     /** Приложение запустили, а ходы Hermes не дочитаны (закрывали посреди ответа): дочитать с места, где остановились. */
@@ -362,7 +365,26 @@ class Conversation(
             confirm = { title, detail -> confirm(modeId, title, detail) },
             report = { a -> push(modeId, when (a) { is FeedItem.Act -> a.copy(id = nextId()); is FeedItem.Files -> a.copy(id = nextId()); else -> a }) },
             timers = { _state.value.saved.feeds.values.flatten().filterIsInstance<FeedItem.Act>().filter { it.countdown && it.state == "done" }.mapNotNull { it.at } },
+            onLocked = { what -> askUnlock(modeId, phrase, what) },
         )
+    }
+
+    /** Просьба упёрлась в блокировку: вместо ответа одна карточка «Разблокировать». После разблокировки просьба выполнится сама ([afterUnlock]). */
+    private var unlockThen: Triple<String, String, Long>? = null
+    private fun askUnlock(modeId: String, phrase: String, what: String) {
+        unlockThen?.let { (m, _, id) -> remove(m, id) }
+        val id = nextId()
+        unlockThen = Triple(modeId, phrase, id)
+        push(modeId, FeedItem.Act(id, "🔒", tr(R.string.conv_unlock_need), what, tr(R.string.conv_unlock), "unlock", "fail"))
+        jobs[modeId]?.cancel()
+    }
+    /** Телефон разблокировали кнопкой с карточки: убираем её и выполняем отложенную просьбу уже с полным доступом. */
+    fun afterUnlock() {
+        val (modeId, phrase, id) = unlockThen ?: return
+        if (locked) return
+        unlockThen = null
+        remove(modeId, id)
+        if (_state.value.mode == modeId) send(phrase, "text", echo = false)
     }
 
     /** Ход мозга: события потока → лента режима. Один на режим; у Hermes ход переживает закрытие приложения ([resumePending]). */
@@ -558,6 +580,10 @@ class Conversation(
         val a = (if (undo) item.undoAction else item.action) ?: return
         val P = Phone
         val parts = a.split(":")
+        if (parts[0] == "unlock") {
+            if (locked) Launch.activity(context, Intent(context, ru.poneslas.vahter.assistant.UnlockActivity::class.java)) else afterUnlock()
+            return
+        }
         if (locked && parts[0] !in setOf("toggle", "timerstop", "torch")) return
         val ok: Boolean = when (parts[0]) {
             "timers" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_TIMERS)).isSuccess

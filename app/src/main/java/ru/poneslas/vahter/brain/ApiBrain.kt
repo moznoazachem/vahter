@@ -111,7 +111,7 @@ class ApiBrain(
             tr(R.string.brain_system_3) +
             tr(R.string.brain_system_4) +
             tr(R.string.brain_system_5) +
-            tr(R.string.brain_system_now, now)
+            tr(R.string.brain_system_now, now) + (if (turn.locked) tr(R.string.brain_system_locked) else "")
         return if (turn.mode.prompt.isBlank()) base
         else if (turn.mode.id == Modes.MAIN) tr(R.string.brain_system_rules, base, turn.mode.prompt)
         else tr(R.string.brain_system_mode, base, turn.mode.title, turn.mode.prompt)

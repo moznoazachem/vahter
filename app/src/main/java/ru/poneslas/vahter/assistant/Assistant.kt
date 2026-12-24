@@ -134,6 +134,7 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
             conv.freshen()
             if (back) conv.selectMode(Modes.MAIN)
         }
+        if (src == "unlock") conv.afterUnlock()
         // Вызов кнопкой (не из уведомления и не из приложения): голосовой режим сразу слушает без рук.
         val cur = conv.state.value.current
         if (call) {
