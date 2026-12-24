@@ -55,6 +55,7 @@ import ru.poneslas.vahter.core.Brains
 import ru.poneslas.vahter.pisar.model.ModelDownload
 import ru.poneslas.vahter.tr
 import ru.poneslas.vahter.ui.Group
+import ru.poneslas.vahter.ui.Ic
 import ru.poneslas.vahter.ui.Ink
 import ru.poneslas.vahter.ui.Item
 import ru.poneslas.vahter.ui.LocalInCard
@@ -122,8 +123,13 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             StepRow(
                 done = st.button, title = tr(R.string.onb_btn),
                 sub = when { st.button -> tr(R.string.onb_btn_done); !role -> tr(R.string.sidekey_other_assistant); else -> SideKey.now(activity) },
+                // Перед уходом в чужие настройки сказать, что там нажать: экран системный, подсказок на нём нет.
                 action = if (!st.button) tr(R.string.ui_setup) to {
-                    if (!role) activity.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) else SideKey.open(activity)
+                    activity.showSheet(MainActivity.PermSheet(
+                        tr(if (!role) R.string.onb_btn_role_h else R.string.onb_btn_key_h),
+                        tr(if (!role) R.string.onb_btn_role_p else R.string.onb_btn_key_p),
+                        tr(R.string.onb_btn_go), icon = Ic.gear,
+                    ) { if (!role) activity.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) else SideKey.open(activity) })
                 } else null,
             )
         }
@@ -174,9 +180,9 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Слева маленькая точка состояния, как у строки «Статус»: зелёная, когда шаг сделан, серая, когда ещё нет. На чекбокс не похожа.
-        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-            if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Ink.accent, strokeWidth = 2.dp)
-            else Box(Modifier.size(10.dp).clip(CircleShape).background(if (done) Ink.ok else Ink.faint))
+        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(16.dp), color = Ink.accent, strokeWidth = 2.dp)
+            else Box(Modifier.size(7.dp).clip(CircleShape).background(if (done) Ink.ok else Ink.faint))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

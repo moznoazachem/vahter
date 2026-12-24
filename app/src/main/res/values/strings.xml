@@ -899,6 +899,11 @@
     <string name="onb_voice_dl">Скачиваю · %1$d %%</string>
     <string name="onb_voice_done">Готово · распознаёт без сети</string>
     <string name="onb_btn">Боковая кнопка</string>
+    <string name="onb_btn_role_h">Выбери Вахтёра помощником</string>
+    <string name="onb_btn_role_p">Откроются настройки телефона. Нажми «Цифровой помощник», выбери Вахтёра и вернись назад.</string>
+    <string name="onb_btn_key_h">Переключи боковую кнопку</string>
+    <string name="onb_btn_key_p">Откроются настройки боковой кнопки. Для долгого нажатия выбери «Цифровой помощник» и вернись назад.</string>
+    <string name="onb_btn_go">Открыть настройки</string>
     <string name="onb_btn_done">Готово · Вахтёр на боковой кнопке</string>
     <string name="onb_brain">Мозг</string>
     <string name="onb_brain_sub">Нужен ключ любой нейросети</string>
