@@ -1,5 +1,7 @@
 package ru.poneslas.vahter.core
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import ru.poneslas.vahter.R
 import ru.poneslas.vahter.tr
 import android.content.Context
@@ -97,7 +99,7 @@ class Conversation(
     init {
         // пустые «Новые режимы», оставшиеся с прошлого раза (приложение закрыли прямо на странице режима)
         _state.value.modes.filter { blank(it) }.forEach { deleteMode(it.id) }
-        _state.drop(1).debounce(400).onEach { s -> withContext(Dispatchers.IO) { runCatching { store.save(s.saved) }.onFailure { Log.e("Conversation", "не сохранилось", it) } } }.launchIn(scope)
+        _state.drop(1).map { it.saved }.distinctUntilChanged { a, b -> a === b }.debounce(400).onEach { s -> withContext(Dispatchers.IO) { runCatching { store.save(s) }.onFailure { Log.e("Conversation", "не сохранилось: " + it.javaClass.simpleName) } } }.launchIn(scope)
     }
 
     /** Без дела дольше — новый разговор режима и (по настройке) возврат к Ассистенту. */
@@ -214,6 +216,8 @@ class Conversation(
         return if (System.currentTimeMillis() - s.at > IDLE) null else s.id
     }
     fun setHermesSession(modeId: String, id: String) = edit { it.copy(hermesSessions = it.hermesSessions + (modeId to HermesSession(id, System.currentTimeMillis()))) }
+    /** Сменили нейросеть: прежняя переписка для новой не годится (другие метки вызовов, картинки), начинаем с чистой истории. Лента остаётся. */
+    fun forgetApiHistories() = edit { s -> s.copy(histories = s.histories - s.modes.filter { it.brain != Brains.hermes.id }.map { it.id }.toSet()) }
     fun clearHermesSessions() = edit { it.copy(hermesSessions = emptyMap()) }
 
     /** Вложение ждёт отправки: 2 с на «✕» и на вопрос; начат вопрос — ждёт его (Продукт 5.17). */
@@ -273,14 +277,15 @@ class Conversation(
             if (clean.isEmpty()) return
             _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
             push(mode.id, FeedItem.Me(nextId(), clean, via))
-            if (mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean)) return
+            edit { it.copy(lastUse = System.currentTimeMillis(), modeUse = it.modeUse + (mode.id to System.currentTimeMillis())) }
+            if (mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean, keep = false)) return
             // Остальное: один вопрос нейросети без прошлого разговора и без правил. Команды телефона ей видны, но исполнитель
             // пускает только безобидные, на любой другой показывает «Разблокировать» (PhoneTools.call, askUnlock).
             // Свой сервер (Hermes) помнит личное, поэтому с заблокированного телефона ему не пишем.
             val brain = Brains.byId(mode.brain)
             if (mode.id == Modes.MAIN && brain.kind == BrainDesc.Kind.API && App.instance.hasKey(brain.id)) {
+                // В сохранённую историю такой ход не попадает: чужой вопрос с заблокированного телефона не должен дойти до нейросети позже.
                 val q = ChatMsg("user", clean)
-                appendHistory(mode.id, q)
                 startTurn(mode, clean, listOf(q), mode.copy(prompt = ""), locked = true)
             } else askUnlock(mode.id, clean, "")
             return
@@ -346,7 +351,7 @@ class Conversation(
         val old = _state.value.saved.hermesRuns[mode.id]
         jobs[mode.id]?.cancel()
         if (old != null) { hermes()?.let { h -> scope.launch { h.stop(old.id) } }; edit { it.copy(hermesRuns = it.hermesRuns - mode.id) } }
-        run(mode, phrase, brainFor(mode).send(Turn(asMode, history, locked), toolHost(mode.id, phrase)))
+        run(mode, phrase, brainFor(mode).send(Turn(asMode, history, locked), toolHost(mode.id, phrase)), keep = !locked)
     }
 
     /** Приложение запустили, а ходы Hermes не дочитаны (закрывали посреди ответа): дочитать с места, где остановились. */
@@ -371,6 +376,8 @@ class Conversation(
 
     /** Просьба упёрлась в блокировку: вместо ответа одна карточка «Разблокировать». После разблокировки просьба выполнится сама ([afterUnlock]). */
     private var unlockThen: Triple<String, String, Long>? = null
+    /** Когда нажали «Разблокировать». Просьба выполняется, только если разблокировали в течение минуты после нажатия: иначе её мог оставить чужой. */
+    private var unlockTapped = 0L
     private fun askUnlock(modeId: String, phrase: String, what: String) {
         unlockThen?.let { (m, _, id) -> remove(m, id) }
         val id = nextId()
@@ -379,16 +386,22 @@ class Conversation(
         jobs[modeId]?.cancel()
     }
     /** Телефон разблокировали кнопкой с карточки: убираем её и выполняем отложенную просьбу уже с полным доступом. */
-    fun afterUnlock() {
-        val (modeId, phrase, id) = unlockThen ?: return
-        if (locked) return
+    fun afterUnlock(): Boolean {
+        val (modeId, phrase, id) = unlockThen ?: return false
+        if (locked) return false
         unlockThen = null
         remove(modeId, id)
-        if (_state.value.mode == modeId) send(phrase, "text", echo = false)
+        val fresh = System.currentTimeMillis() - unlockTapped < 60_000
+        unlockTapped = 0
+        if (!fresh || _state.value.mode != modeId) return false
+        send(phrase, "text", echo = false)
+        return true
     }
+    /** Окно открыли на заблокированном телефоне: ход, начатый до блокировки, останавливаем, чтобы его ответ не появился поверх блокировки. */
+    fun stopForLock() { jobs[Modes.MAIN]?.cancel() }
 
     /** Ход мозга: события потока → лента режима. Один на режим; у Hermes ход переживает закрытие приложения ([resumePending]). */
-    private fun run(mode: Mode, phrase: String, events: Flow<BrainEvent>) {
+    private fun run(mode: Mode, phrase: String, events: Flow<BrainEvent>, keep: Boolean = true) {
         val modeId = mode.id
         jobs[modeId] = scope.launch {
             _state.update { it.copy(busyModes = it.busyModes + modeId) }
@@ -415,7 +428,7 @@ class Conversation(
                             else replace(modeId, id) { (it as FeedItem.Steps).copy(titles = it.titles + e.title) }
                             answerId = null // следующий текст — новым сообщением после шагов
                         }
-                        is BrainEvent.History -> appendHistory(modeId, e.msg)
+                        is BrainEvent.History -> if (keep) appendHistory(modeId, e.msg)
                         // Hermes просит подтвердить команду на сервере: карточка с его вариантами; ответ уходит на сервер, ход ждёт.
                         is BrainEvent.Ask -> {
                             askId?.let { remove(modeId, it) }
@@ -487,7 +500,7 @@ class Conversation(
         return true
     }
 
-    private fun localRule(mode: Mode, text: String, fromCompound: Boolean = false): Boolean {
+    private fun localRule(mode: Mode, text: String, fromCompound: Boolean = false, keep: Boolean = true): Boolean {
         val m = Rules.match(text) ?: return false
         val s = _state.value.settings
         val policyId = when (m) { is Rules.Match.Timer -> "timer.set"; is Rules.Match.Alarm -> "alarm.set"; is Rules.Match.Torch -> "torch.set"; is Rules.Match.Tool -> m.toolId }
@@ -498,7 +511,7 @@ class Conversation(
             scope.launch {
                 val res = toolHost(mode.id, text).call(m.fn, m.args)
                 // Мозг узнаёт о локальном действии из истории — «а верни как было» сработает.
-                appendHistory(mode.id, ChatMsg("user", text)); appendHistory(mode.id, ChatMsg("assistant", tr(R.string.conv_local_done, res.take(300))))
+                if (keep) { appendHistory(mode.id, ChatMsg("user", text)); appendHistory(mode.id, ChatMsg("assistant", tr(R.string.conv_local_done, res.take(300)))) }
             }
             return true
         }
@@ -581,10 +594,11 @@ class Conversation(
         val P = Phone
         val parts = a.split(":")
         if (parts[0] == "unlock") {
+            unlockTapped = System.currentTimeMillis()
             if (locked) Launch.activity(context, Intent(context, ru.poneslas.vahter.assistant.UnlockActivity::class.java)) else afterUnlock()
             return
         }
-        if (locked && parts[0] !in setOf("toggle", "timerstop", "torch")) return
+        if (locked && (parts[0] !in setOf("toggle", "timerstop", "torch") || (parts[0] == "toggle" && item.icon != "🔦"))) return
         val ok: Boolean = when (parts[0]) {
             "timers" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_TIMERS)).isSuccess
             // карточка-переключатель (фонарик, «Не беспокоить»): живое состояние — в самой карточке

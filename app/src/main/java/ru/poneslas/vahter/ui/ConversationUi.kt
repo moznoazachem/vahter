@@ -107,28 +107,7 @@ fun Feed(
         if (state.feed.isNotEmpty()) list.animateScrollToItem(state.feed.size - 1, 1_000_000)
     }
     val pad = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 12.dp)
-    if (state.feed.isEmpty()) {
-        Column(modifier.padding(pad), verticalArrangement = Arrangement.Bottom) {
-            if (inSheet || state.mode != Modes.MAIN) {
-                Text(state.current.hint, color = Ink.soft, fontSize = 14.5.sp, lineHeight = 1.45.em, modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp))
-            } else {
-                val ctx = LocalContext.current
-                val way = tr(if (SideKey.gestureNav(ctx)) R.string.feed_way_gesture else R.string.feed_way_home)
-                Text(tr(R.string.feed_empty, way), color = Ink.soft, fontSize = 14.5.sp, lineHeight = 1.45.em,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 24.dp))
-                if (onChip != null) FlowRow(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // Без нейросети предлагаем только то, что телефон сделает сам.
-                    val keyV by App.instance.keyVersion.collectAsState()
-                    val brainOn = remember(keyV, state.current.brain) { Brains.byId(state.current.brain).let { if (it.kind == BrainDesc.Kind.API) App.instance.hasKey(it.id) else App.instance.hermesLink() != null } }
-                    listOf(tr(R.string.feed_chip_timer), tr(R.string.feed_chip_alarm), tr(if (brainOn) R.string.feed_chip_brain else R.string.feed_chip_local)).forEach { c ->
-                        Text(c, fontSize = 13.sp, color = Ink.ink, modifier = Modifier.clip(RoundedCornerShape(50)).background(Ink.surf)
-                            .border(1.dp, Ink.line, RoundedCornerShape(50)).clickable { onChip(c) }.padding(horizontal = 12.dp, vertical = 6.dp))
-                    }
-                }
-            }
-        }
-        return
-    }
+    if (state.feed.isEmpty()) return
     CompositionLocalProvider(LocalTextStyle provides BaseText.copy(fontSize = 14.5.sp)) {
         LazyColumn(modifier, state = list, contentPadding = pad, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom)) {
             val shown = if (inSheet) state.feed.drop(from) else state.feed

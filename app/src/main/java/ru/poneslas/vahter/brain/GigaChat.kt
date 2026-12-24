@@ -38,7 +38,7 @@ object GigaChat {
         SSLContext.getInstance("TLS").apply { init(null, tmf.trustManagers, null) }.socketFactory
     }
 
-    fun open(url: String): HttpURLConnection = (URL(url).openConnection() as HttpsURLConnection).also { it.sslSocketFactory = factory }
+    fun open(url: String): HttpURLConnection = (URL(url).openConnection() as HttpsURLConnection).also { it.sslSocketFactory = factory; it.instanceFollowRedirects = false }
 
     private class Tok(val key: String, val token: String, val until: Long)
     @Volatile private var tok: Tok? = null
@@ -63,6 +63,7 @@ object GigaChat {
                 c.setRequestProperty("Accept", "application/json")
                 c.outputStream.use { it.write("scope=${scopes[s]}".toByteArray()) }
                 val code = c.responseCode
+                if (code == 429) throw ApiBrain.ApiError(tr(R.string.brain_rate_limited, "GigaChat"), ErrorKind.RATE)
                 if (code >= 500) throw ApiBrain.ApiError(tr(R.string.brain_server_error, "GigaChat", code), ErrorKind.OTHER)
                 if (code != 200) continue   // не тот вид доступа или не тот ключ: пробуем следующий
                 val o = Json.parseToJsonElement(c.inputStream.bufferedReader().readText()).jsonObject

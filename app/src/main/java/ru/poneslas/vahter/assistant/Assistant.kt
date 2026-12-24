@@ -119,7 +119,7 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
             return
         }
         // Заблокирован, но окно разрешено: только Ассистент с безобидными командами, без агентов.
-        if (locked) conv.selectMode(ru.poneslas.vahter.core.Modes.MAIN)
+        if (locked) { conv.selectMode(ru.poneslas.vahter.core.Modes.MAIN); conv.stopForLock() }
         // Вызов помощника: боковая кнопка, жест, экран блокировки, плитка в шторке. Уведомление, приложение, камера, выбор фото — не вызов.
         val call = src == null || src == "unlock" || src == "keyguard" || src == "tile" || src == "assist"
         // Режим запоминается; после 30 минут без дела кнопка снова открывает Ассистента (Продукт 5.17).
@@ -134,7 +134,9 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
             conv.freshen()
             if (back) conv.selectMode(Modes.MAIN)
         }
-        if (src == "unlock") conv.afterUnlock()
+        // Разблокировали кнопкой с карточки: окно перечитывает блокировку, отложенная просьба выполняется.
+        val resumed = src == "unlock" && conv.afterUnlock()
+        if (src == "unlock") Sheet.activity?.let { it.shows.intValue++ }
         // Вызов кнопкой (не из уведомления и не из приложения): голосовой режим сразу слушает без рук.
         val cur = conv.state.value.current
         if (call) {
@@ -144,7 +146,7 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
             if (cur.primary == Primary.PHOTO && cur.accepts.photo &&
                 context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) Sheet.camera.value = true
             // Голос не скачан — не слушаем и не пишем об этом: строка над лентой уже говорит «Голос не скачан · Скачать».
-            else if (cur.primary == Primary.VOICE && settings.listenOnCall && app.voice.installed.value) Sheet.autoListen.value++
+            else if (!resumed && cur.primary == Primary.VOICE && settings.listenOnCall && app.voice.installed.value) Sheet.autoListen.value++
         }
         if (Sheet.cameraAfterShow) {
             Sheet.cameraAfterShow = false

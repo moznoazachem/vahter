@@ -49,14 +49,16 @@ class VahterTile : TileService() {
 class TileOpen : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val mode = intent?.getStringExtra(EXTRA_MODE)
+        // Режим берём, только если такой есть: активность открыта другим приложениям.
+        val mode = intent?.getStringExtra(EXTRA_MODE)?.takeIf { id -> App.instance.conversation.state.value.modes.any { it.id == id } }
+        val note = mode != null || intent?.getBooleanExtra(EXTRA_NOTE, false) == true
         val src = when {
-            mode != null -> "notification"
+            note -> "notification"
             intent?.action == Intent.ACTION_ASSIST -> "assist"
             else -> "tile"
         }
         mode?.let { App.instance.conversation.openAnswer(it) }
-        val until = SystemClock.uptimeMillis() + if (mode != null) WAIT_MS else 0
+        val until = SystemClock.uptimeMillis() + if (note) WAIT_MS else 0
         fun open() {
             if (Sheet.service == null && SystemClock.uptimeMillis() < until) { window.decorView.postDelayed(::open, 100); return }
             if (Sheet.service != null) Sheet.show(Bundle().apply { putString("src", src) })
@@ -68,6 +70,8 @@ class TileOpen : Activity() {
 
     companion object {
         const val EXTRA_MODE = "mode"
+        /** Нажатие на уведомление без режима (напоминание): ждём сервис помощника и не включаем запись. */
+        const val EXTRA_NOTE = "note"
         private const val WAIT_MS = 1500L
     }
 }

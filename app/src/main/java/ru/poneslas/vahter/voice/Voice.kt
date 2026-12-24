@@ -51,7 +51,7 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     init {
         scope.launch {
             ModelDownload.state.collect {
-                if (it is ModelDownload.State.Done) { syncState(); warmUp() }
+                if (it is ModelDownload.State.Done) { syncState(); warmUp(); if (hidden()) releaseLater() }
             }
         }
         refresh()
@@ -122,10 +122,18 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     }
 
     /** Вахтёра давно нет на экране: модель из памяти убираем (около 172 МБ), при следующем показе она загрузится снова. */
-    fun release() {
-        if (recording.value || ru.poneslas.vahter.ui.RecUi.phase.value != ru.poneslas.vahter.ui.RecUi.Phase.IDLE) return
-        scope.launch(Dispatchers.IO) { runCatching { recognizer.close() } }
+    private var releaseJob: kotlinx.coroutines.Job? = null
+    /** Вахтёр на экране: выгрузку отменяем. */
+    fun keep() { releaseJob?.cancel(); releaseJob = null }
+    /** Вахтёра нет на экране: через три минуты убираем модель из памяти. Зовётся и после распознавания для другого приложения. */
+    fun releaseLater() {
+        releaseJob?.cancel()
+        releaseJob = scope.launch {
+            kotlinx.coroutines.delay(180_000)
+            if (!recording.value) withContext(Dispatchers.IO) { runCatching { recognizer.close() } }
+        }
     }
+    private fun hidden() = !ru.poneslas.vahter.App.instance.appVisible.value && !ru.poneslas.vahter.assistant.Sheet.visible.value
 
     /** Первое распознавание грузит модель: делаем его заранее, на секунде тишины. */
     fun warmUp() {
@@ -135,5 +143,5 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     }
 
     /** Распознать готовую запись — для системного распознавателя ([RecognizerService]) и отладки. */
-    fun transcribe(pcm: ShortArray): String = Dashes.removed(recognize(pcm))   // v4 пишет длинные тире — как в Писаре, в запятые
+    fun transcribe(pcm: ShortArray): String = Dashes.removed(recognize(pcm)).also { if (hidden()) releaseLater() }   // v4 пишет длинные тире — как в Писаре, в запятые
 }

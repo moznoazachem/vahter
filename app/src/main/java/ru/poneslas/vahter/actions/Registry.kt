@@ -77,7 +77,8 @@ object Registry {
     fun policy(s: Settings, id: String): Policy {
         val t = byId(id)
         // Местоположение выключается вместе с маршрутом; пока включено, перед отправкой координат нейросети спрашиваем.
-        if (id == "location.get" && policy(s, "nav.route") == Policy.OFF) return Policy.OFF
+        // Своей настройки у него больше нет, поэтому старое сохранённое значение не читаем.
+        if (id == "location.get") return if (policy(s, "nav.route") == Policy.OFF) Policy.OFF else Policy.ASK
         val p = s.policy[id] ?: t.def
         return if (t.alwaysAsk && p == Policy.AUTO) Policy.ASK else p
     }

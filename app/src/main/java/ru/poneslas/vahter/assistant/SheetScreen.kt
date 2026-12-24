@@ -189,7 +189,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val shrink = remember { Sheet.shrinkOnShow = false; false }
         val grow = remember { Animatable(if (shrink) 1f else 0f) }
         var natural by remember { mutableStateOf(if (shrink) host.sheetPx else 0) }
-        val easing = CubicBezierEasing(.3f, .8f, .3f, 1f)
+        val easing = remember { CubicBezierEasing(.3f, .8f, .3f, 1f) }
         // Лист за пальцем: вниз — уезжает весь (pull, px), вверх — растёт (grow); отпустили — доводим или возвращаем.
         val pull = remember { Animatable(0f) }
         LaunchedEffect(natural > 0) {
@@ -236,14 +236,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                     .padding(bottom = 8.dp),
             ) {
-                // Шапка приложения проявляется сверху, пока лист растёт: к подмене он уже выглядит как экран приложения.
-                if (g > 0f) Box(Modifier.fillMaxWidth().height(with(d) { (92.dp.toPx() * g).toDp() }).graphicsLayer { alpha = g }) {
-                    TopBar(state.current.title, if (connected) tr(R.string.set_link_status, brain.title, tr(R.string.set_link_on)) else tr(R.string.set_link_none),
-                        onBack = {}, backIcon = Ic.down, dot = if (connected) Ink.local else Ink.faint) {
-                        IconBtn(Ic.gear, tr(R.string.ui_settings)) {}
-                        IconBtn(Ic.more, tr(R.string.restart_more)) {}
-                    }
-                }
                 // Ряд листа за пальцем (баг №5): вниз — лист уезжает весь, вверх — растёт к полному экрану.
                 // Отпустили: дальше трети пути или резкий взмах — закрыть / развернуть, иначе — на место.
                 val drag = remember { floatArrayOf(0f) }
@@ -258,8 +250,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             when {
                                 pull.value > 0f && (pull.value > natural / 3f || v > fling) -> onClose()
                                 pull.value > 0f -> pull.animateTo(0f, tween(220, easing = easing))
-                                grow.value > 0f && (grow.value > .33f || v < -fling) -> { grow.animateTo(1f, tween(260, easing = easing)); onExpand() }
-                                grow.value > 0f -> grow.animateTo(0f, tween(220, easing = easing))
                             }
                         }
                     }
@@ -272,7 +262,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             val d0 = drag[0]
                             scope.launch {
                                 // Вверх окно не растёт (24.12): разговор живёт только в окне, на весь экран его не разворачивают.
-                                grow.snapTo(0f); pull.snapTo(d0.coerceAtLeast(0f))
+                                pull.snapTo(d0.coerceAtLeast(0f))
                             }
                         },
                         onDragEnd = ::settle,

@@ -40,14 +40,6 @@
     <string name="sheet_via_voice">голос</string>
     <string name="ui_settings">Настройки</string>
     <string name="ui_close">Закрыть</string>
-    <string name="feed_empty">В любом приложении зажми боковую кнопку или %1$s. Или напиши здесь.</string>
-    <string name="feed_way_gesture">проведи от нижнего угла к центру</string>
-    <string name="feed_way_home">зажми «Домой»</string>
-    <string name="feed_chip_timer">Таймер на пять минут</string>
-    <string name="feed_chip_alarm">Разбуди в 7:30</string>
-    <string name="feed_chip_local">Не беспокоить до 9 утра</string>
-    <string name="set_link_none">Нейросеть не подключена</string>
-    <string name="feed_chip_brain">Как настроить бэкап сервера?</string>
     <string name="feed_cancel_upload">Отменить отправку</string>
     <string name="feed_add_question">Можно дописать вопрос, он уйдёт вместе с фото</string>
     <string name="feed_left">осталось\u0020</string>
@@ -121,11 +113,8 @@
     <string name="conv_cancelled_long">Отменено: %1$s.</string>
     <string name="ui_back">Назад</string>
     <string name="key_h">Нейросеть</string>
-    <string name="key_title">Ключ %1$s</string>
-    <string name="key_stored">Хранится в защищённом хранилище телефона (Keystore).</string>
     <string name="key_paste">Вставить</string>
-    <string name="key_checking">Проверяю…</string>
-    <string name="key_check">Проверить</string>
+    <string name="key_checking">Подключаю…</string>
     <string name="set_call">Как позвать Вахтёра</string>
     <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
     <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик» или спросил «как сыграл Спартак». На любую просьбу про сам телефон Вахтёр предложит разблокировать его и после этого выполнит.</string>
@@ -178,7 +167,7 @@
     <string name="set_notif_on">Сообщу, когда придёт ответ</string>
     <string name="set_notif_off">Не сообщаю об ответах</string>
     <string name="set_actions">Команды без интернета</string>
-    <string name="set_actions_no_access">Нет доступа: %1$s</string>
+    <string name="set_actions_no_access">Команд без разрешения: %1$s</string>
     <string name="set_notif_ask">Выключены. Сообщу об ответе, если разрешишь</string>
     <string name="set_notif_denied">Запрещены, разрешить в настройках</string>
     <string name="set_notif_system">Выключены в настройках телефона</string>
@@ -219,7 +208,7 @@
     <string name="key_whose">Не понял, от какой нейросети этот ключ. Выбери её в строке «ИИ-модель».</string>
     <string name="key_bad_url">Нужен адрес сервера, который начинается с https://</string>
     <string name="set_brain_url">Адрес</string>
-    <string name="set_brain_model">Модель</string>
+    <string name="set_brain_model">Версия</string>
     <string name="set_cap_vision">Фото</string>
     <string name="set_cap_tools">Команды телефона</string>
     <string name="set_cap_memory">Память</string>
@@ -259,8 +248,8 @@
     <string name="voice_download">Скачать</string>
     <string name="voice_retry">Попробовать ещё раз</string>
     <string name="voice_error">Ошибка загрузки: %1$s</string>
-    <string name="mode_builtin_note">Встроенный агент: промпт можно изменить. Чтобы настроить всё по-своему, создай своего агента.</string>
-    <string name="mode_rules">Свои правила</string>
+    <string name="mode_builtin_note">Встроенный агент: менять можно только «Что делать». Чтобы настроить всё по-своему, создай своего агента.</string>
+    <string name="mode_rules">Правила</string>
     <string name="mode_rules_note">Добавляются к основным инструкциям. Команды телефона работают как прежде.</string>
     <string name="mode_rules_hint">Например: отвечай коротко, на «ты»; я живу в Казани</string>
     <string name="mode_prompt_reset">Вернуть как было</string>
@@ -315,7 +304,7 @@
     <string name="reg_app_sub">Открыть по названию или описанию</string>
     <string name="reg_call_sub">Набрать номер контакта</string>
     <string name="reg_message_sub">Подготовить текст в SMS, WhatsApp, Telegram</string>
-    <string name="actions_row_denied">Нужно разрешение телефона</string>
+    <string name="actions_row_denied">Нет разрешения</string>
     <string name="actions_row_later">Спросит доступ при первой команде</string>
     <string name="reg_alarm_set">Будильник</string>
     <string name="reg_timer_set">Таймер</string>
@@ -525,7 +514,7 @@
     <string name="act_dnd_no_access">Нет доступа к «Не беспокоить»</string>
     <string name="act_dnd_no_access_sub">включи «Вахтёр» в списке, это один раз</string>
     <string name="act_dnd_open_access">Разрешить</string>
-    <string name="act_dnd_no_access_long">Нужен доступ к «Не беспокоить»: в разговоре появилась кнопка «Открыть доступ» — попроси включить «Вахтёр» в списке.</string>
+    <string name="act_dnd_no_access_long">Нужен доступ к «Не беспокоить»: в разговоре появилась кнопка «Разрешить», попроси нажать её и включить «Вахтёр» в списке.</string>
     <string name="act_dnd_on">Не беспокоить · включено</string>
     <string name="act_dnd_off">Не беспокоить · выключено</string>
     <string name="act_cancel">Отменить</string>
@@ -598,8 +587,6 @@
     <string name="brain_check_no_balance">Ключ верный, но на счёте нет денег.</string>
     <string name="brain_check_http_error">Ответ %1$s. Попробуй позже.</string>
     <string name="cam_test_frame">МЕНЮ · тестовый кадр</string>
-    <string name="set_link_status">%1$s · %2$s</string>
-    <string name="set_link_on">на связи</string>
     <plurals name="feed_steps">
         <item quantity="one">%d шаг</item>
         <item quantity="few">%d шага</item>
@@ -608,14 +595,9 @@
     </plurals>
     <string name="conv_offline_missed">Нет сети, без неё понял не всё: «%1$s». Повтори это отдельно или когда появится сеть.</string>
     <!-- Начать заново -->
-    <string name="restart_more">Ещё</string>
     <string name="restart_title">Стереть разговор «%1$s»?</string>
     <string name="restart_text">Настройки останутся.</string>
     <string name="restart_yes">Стереть</string>
-    <!-- Приветствие (ui/Intro.kt; сцены — как docs/design/prototype/intro.css) -->
-    <string-array name="intro_steps">
-        <item>Разблокировать</item><item>Найти приложение</item><item>Открыть</item><item>Новый чат</item>
-    </string-array>
 
     <!-- 0.6.0: Вахтёр, приветствие v3, проба голоса, отказы в микрофоне -->
     <string name="set_listen_on_call_off">Запись по нажатию</string>
@@ -649,8 +631,6 @@
     <string name="ui_connect">Подключить</string>
     <string name="key_connecting">Подключаю…</string>
     <string name="key_ok">%1$s подключён</string>
-    <string name="key_vision">понимает фото</string>
-    <string name="key_other">Подойдёт ключ любой нейросети</string>
     <string name="sheet_strip_no_brain">Без нейросети работают только команды телефона</string>
     <string name="sheet_strip_dl">Распознавание речи качается: %1$d %%. Пока клавиатура</string>
     <string name="sheet_strip_no_voice">Распознавание речи не скачано, пока клавиатура</string>
@@ -660,17 +640,6 @@
     <string name="conv_need_brain">Нужна нейросеть</string>
     <string name="conv_up_no_brain">Нейросеть не подключена</string>
     <string name="conv_up_no_brain_p">Без неё работают только команды телефона.</string>
-    <string-array name="wiz_keys">
-        <item>💬|Ассистент|как чат, по кнопке|Просто спросите — как в чате. Будильник, звонок, вопрос.</item>
-        <item>🌐|Переводчик|🎙 сразу голос|Переводи на английский, ответ — вслух. Начинай с голоса.</item>
-        <item>🔍|Что это?|📷 сразу камера|Скажи, что в кадре и зачем это. Начинай с камеры.</item>
-        <item>🍽|Гастрогид|свой агент|Не ем острое, орехи нельзя, до 1500 ₽. Начинай с камеры.</item>
-    </string-array>
-    <string-array name="wiz_brain_who">
-        <item>DeepSeek</item>
-        <item>OpenAI</item>
-        <item>Hermes</item>
-    </string-array>
     <string name="feed_new_conv">Новый разговор</string>
     <plurals name="act_cal_events">
         <item quantity="one">%d событие</item>
@@ -710,7 +679,7 @@
     <string name="key_unsaved_p">«Подключить»: проверим и сохраним. «Не сохранять»: ключ не останется на телефоне.</string>
     <string name="key_unsaved_no">Не сохранять</string>
     <string name="cap_photo">Фото</string>
-    <string name="cap_photo_hermes">Если модель на сервере видит картинки</string>
+    <string name="cap_photo_hermes">Если нейросеть на сервере понимает фото</string>
     <string name="brain_off_sub">Ключ стирается с телефона</string>
     <string name="hermes_connect">Подключить</string>
     <string name="hermes_invite_h">Приглашение</string>
@@ -774,7 +743,6 @@
     <string name="voice_model_name_v3">GigaAM v3</string>
     <string name="voice_from_pisar">Из Гига Писаря · уже на телефоне</string>
     <string name="voice_from_pisar_long">Общая с Гига Писарем · на телефоне одна · голос не уходит наружу</string>
-    <string name="key_from_pisar">Скопировать ключ из Гига Писаря</string>
     <string name="key_pisar_gone">В Гига Писаре ключа уже нет, введи свой</string>
     <string name="onb_brain_pisar">Ключ есть в Гига Писаре</string>
     <string name="onb_take">Скопировать</string>

@@ -1,5 +1,6 @@
 package ru.poneslas.vahter
 
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collectLatest
 import ru.poneslas.vahter.core.Provider
 import kotlinx.coroutines.flow.first
@@ -68,6 +69,7 @@ class App : Application() {
 
     /** Подключить мозг по ключу: сервис, адрес (только у своего сервера), модель и сам ключ. Сначала описание, потом настройки — экран перечитает уже новое. */
     fun setApiBrain(p: Provider, url: String, model: String, key: String, folder: String = "") {
+        if (p.id != conversation.state.value.settings.brainService) conversation.forgetApiHistories()
         val s = conversation.state.value.settings.copy(brainService = p.id, brainUrl = if (p.custom) url else "", brainModel = model, brainFolder = folder)
         Brains.use(s)
         conversation.updateSettings { it.copy(brainService = s.brainService, brainUrl = s.brainUrl, brainModel = s.brainModel, brainFolder = s.brainFolder) }
@@ -147,8 +149,8 @@ class App : Application() {
         // (будильник напоминания, перезагрузка телефона, запрос модели от Писаря) — там 172 МБ в памяти не нужны.
         // Показали: греем модель. Три минуты не на экране: выгружаем, чтобы не держать память весь день.
         scope.launch {
-            kotlinx.coroutines.flow.combine(appVisible, Sheet.visible) { a, b -> a || b }.collectLatest { shown ->
-                if (shown) voice.warmUp() else { kotlinx.coroutines.delay(180_000); voice.release() }
+            kotlinx.coroutines.flow.combine(appVisible, Sheet.visible) { a, b -> a || b }.distinctUntilChanged().drop(1).collect { shown ->
+                if (shown) { voice.keep(); voice.warmUp() } else voice.releaseLater()
             }
         }
         // Сроки «Не беспокоить» и напоминаний — не на главном потоке.

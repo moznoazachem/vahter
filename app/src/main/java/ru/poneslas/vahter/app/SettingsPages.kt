@@ -351,7 +351,7 @@ internal fun ToolRows(a: MainActivity, tools: List<ru.poneslas.vahter.actions.To
                 // подпись — одной строкой: что входит в действие; нет доступа — что сделать
                 val what = when {
                     p == Policy.OFF || miss.isEmpty() -> t.sub
-                    t.special != null -> tr(R.string.actions_row_denied)
+                    t.special != null -> t.sub
                     else -> tr(R.string.actions_row_later)
                 }
                 val sub = what
@@ -386,7 +386,9 @@ internal fun ToolRows(a: MainActivity, tools: List<ru.poneslas.vahter.actions.To
                 // «Фото и видео» — со своей страницей (телефон и облако): строка ведёт на неё, выключатель — за чертой.
                 if (t.id == "photos.search") ItemWithSwitch(t.title, if (state.settings.immichUrl.isNotBlank()) tr(R.string.photos_row_both) else sub, t.icon, on = p != Policy.OFF,
                     onToggle = { app.conversation.updateSettings { it.copy(policy = it.policy + (t.id to if (p == Policy.OFF) Policy.AUTO else Policy.OFF)) } }) { a.go("photos") }
-                else Item(t.title, sub, trailing = policyWord(p), trailingColor = when (p) { Policy.AUTO -> Ink.soft; Policy.ASK -> Ink.local; Policy.OFF -> Ink.danger },
+                // Телефон ещё не дал разрешение: справа об этом и пишем, а не «Разрешено».
+                else Item(t.title, sub, trailing = if (p != Policy.OFF && t.special != null && miss.isNotEmpty()) tr(R.string.actions_row_denied) else policyWord(p),
+                    trailingColor = when (p) { Policy.AUTO -> Ink.soft; Policy.ASK -> Ink.local; Policy.OFF -> Ink.danger },
                     icon = t.icon, minHeight = 52.dp) {
                     val opts = (if (t.alwaysAsk) emptyList() else listOf("AUTO" to tr(R.string.actions_policy_auto))) + listOf("ASK" to tr(R.string.actions_policy_ask), "OFF" to tr(R.string.actions_policy_off))
                     a.choose(MainActivity.ChoiceDialog(t.title, opts, p.name) { v ->

@@ -133,7 +133,7 @@ class PhoneTools(
         return runCatching { run(name, a, policy) }.getOrElse { e -> err("failed", tr(R.string.act_failed, e.message ?: e.javaClass.simpleName)) }
     }
 
-    private val ASK_HERE = setOf("calendar_query", "torch_set", "reminder_list", "app_open", "settings_open", "alarm_next", "timer_stop", "dnd_set")
+    private val ASK_HERE = setOf("calendar_query", "torch_set", "reminder_list", "app_open", "app_list", "settings_open", "alarm_next", "timer_stop", "dnd_set")
     /** Названия приложений с экрана приложений, одной строкой. Только названия: ни пакетов, ни содержимого. */
     private fun appNames() = Phone.apps(context).map { it.label }.distinct().sorted().take(300).joinToString("; ")
     private val UNLOCK_FN = "phone_unlock"

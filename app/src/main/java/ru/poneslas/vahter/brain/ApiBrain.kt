@@ -45,7 +45,8 @@ class ApiBrain(
     private val json = Json { ignoreUnknownKeys = true }
     private val giga = desc.dialect == "giga"
     private val yandex = desc.dialect == "yandex"
-    private fun open(url: String) = if (giga) GigaChat.open(url) else URL(url).openConnection() as HttpURLConnection
+    /** Перенаправления не принимаем: ключ не должен уйти по чужому адресу. */
+    private fun open(url: String) = if (giga) GigaChat.open(url) else (URL(url).openConnection() as HttpURLConnection).also { it.instanceFollowRedirects = false }
     /** Яндекс ждёт имя модели вместе с каталогом. */
     private fun wireModel(m: String) = if (yandex) "gpt://${desc.project}/$m" else m
     private fun auth(c: HttpURLConnection, key: String) {
@@ -129,7 +130,8 @@ class ApiBrain(
     private fun requestBody(turn: Turn, history: List<ChatMsg>, specs: List<ToolSpec>): String {
         val messages = buildJsonArray {
             add(buildJsonObject { put("role", "system"); put("content", systemPrompt(turn)) })
-            for (m in history) add(if (giga) gigaMsgJson(m, history) else chatMsgJson(m))
+            val sound = healed(history)
+            for (m in sound) add(if (giga) gigaMsgJson(m, sound) else chatMsgJson(m))
         }
         return buildJsonObject {
             put("model", wireModel(model))
@@ -224,7 +226,7 @@ class ApiBrain(
      * не больше 5 результатов. Не вышло — честная ошибка, модель ответит без поиска.
      */
     private suspend fun search(key: String, query: String, question: String): String = runCatching {
-        val c = URL(desc.url.trimEnd('/') + "/v1/tools/search").openConnection() as HttpURLConnection
+        val c = open(desc.url.trimEnd('/') + "/v1/tools/search")
         c.requestMethod = "POST"; c.connectTimeout = 10_000; c.readTimeout = 30_000; c.doOutput = true
         c.setRequestProperty("Authorization", "Bearer $key"); c.setRequestProperty("Content-Type", "application/json")
         val h = currentCoroutineContext()[Job]?.invokeOnCompletion { c.disconnect() }
@@ -312,6 +314,17 @@ internal fun chatMsgJson(m: ChatMsg): JsonObject = buildJsonObject {
 }
 
 /**
+ * История без оборванных вызовов: ход могли прервать между вызовом функции и её результатом, а сервис на такую пару
+ * отвечает ошибкой, пока историю не очистят. Вызов без результата и результат без вызова в запрос не идут.
+ */
+internal fun healed(history: List<ChatMsg>): List<ChatMsg> {
+    val answered = history.mapNotNull { it.toolCallId }.toSet()
+    val whole = history.filter { m -> m.toolCalls.isEmpty() || m.toolCalls.all { it.id in answered } }
+    val called = whole.flatMap { it.toolCalls }.map { it.id }.toSet()
+    return whole.filter { it.toolCallId == null || it.toolCallId in called }
+}
+
+/**
  * То же сообщение в виде GigaChat: вызов функции лежит в function_call (аргументы объектом) вместе с functions_state_id,
  * а результат возвращается ролью function с именем функции.
  */
@@ -320,7 +333,7 @@ internal fun gigaMsgJson(m: ChatMsg, history: List<ChatMsg>): JsonObject = build
     when {
         m.role == "tool" -> {
             put("role", "function")
-            put("name", history.asSequence().flatMap { it.toolCalls }.firstOrNull { it.id == m.toolCallId }?.name.orEmpty())
+            put("name", history.flatMap { it.toolCalls }.lastOrNull { it.id == m.toolCallId }?.name.orEmpty())
             put("content", m.content.orEmpty())
         }
         call != null -> {

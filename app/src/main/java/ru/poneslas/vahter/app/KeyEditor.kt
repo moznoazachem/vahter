@@ -123,58 +123,6 @@ class KeyCtl(val brain: BrainDesc) {
 @Composable
 fun rememberKeyCtl(brain: BrainDesc) = remember(brain.id) { KeyCtl(brain) }
 
-/**
- * Ключ мозга (ui.js, keyBody): поле со значком «Вставить», итог проверки — одной строкой («Подключаю…» → «✓ DeepSeek подключён ·
- * отвечает за 0,4 с» или что не так). Проверки (формат, связь, ключ, модель) идут внутри. На странице мозга — своя кнопка «Проверить»;
- * в мастере ([onboarding]) — пояснение «Где взять ключ?», «Другие модели — в настройках», кнопка — внизу мастера.
- */
-@Composable
-fun KeyEditor(brain: BrainDesc, onboarding: Boolean = false, ctl: KeyCtl = rememberKeyCtl(brain), onDone: (() -> Unit)? = null) {
-    val app = App.instance
-    val scope = rememberCoroutineScope()
-    val clipboard = LocalClipboardManager.current
-    val keyV by app.keyVersion.collectAsState()
-    val has = remember(keyV) { app.hasKey(brain.id) }
-    val bad = ctl.status?.first == false
-
-    Column(Modifier.fillMaxWidth()) {
-        if (!onboarding) {
-            H2(tr(R.string.key_title, brain.title))
-            Text(tr(R.string.key_stored), color = Ink.soft, modifier = Modifier.padding(bottom = 12.dp))
-        }
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.5.dp, if (bad) Ink.danger else Ink.line, RoundedCornerShape(12.dp))
-            .padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
-                if (ctl.key.isEmpty()) Text(if (has) "sk-••••••••••••••••" else tr(R.string.key_ph), color = if (has) Ink.ink else Ink.faint)
-                BasicTextField(ctl.key, { ctl.key = it.trim() }, singleLine = true, textStyle = BaseText, cursorBrush = SolidColor(Ink.ink), modifier = Modifier.fillMaxWidth())
-            }
-            IconBtn(Ic.paste, tr(R.string.key_paste), tint = Ink.soft) { clipboard.getText()?.text?.trim()?.let { ctl.key = it } }
-        }
-        LaunchedEffect(keyV) { ctl.lookInPisar() }
-        if (ctl.inPisar && !has && !ctl.checking) Text(tr(R.string.key_from_pisar), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
-            modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50)).background(Ink.localT).clickable { ctl.takeFromPisar(scope, onDone) }.padding(horizontal = 14.dp, vertical = 8.dp))
-        if (onboarding) Text(tr(R.string.key_where), fontSize = 12.5.sp, color = Ink.soft, modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 10.dp))
-        else Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.End) {
-            PrimaryButton(if (ctl.checking) tr(R.string.key_checking) else tr(R.string.key_check), enabled = ctl.canCheck) { ctl.connect(scope, onDone) }
-        }
-        KeyResult(ctl, reserve = false)   // в «Настроим» поле внутри карточки: место под итог не держим
-        if (onboarding) Row(Modifier.padding(start = 2.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(Ic.info), null, Modifier.size(16.dp), tint = Ink.soft)
-            Spacer(Modifier.width(8.dp))
-            Text(tr(R.string.key_other), fontSize = 13.sp, color = Ink.soft)
-        }
-    }
-}
-
-/**
- * Итог проверки ключа (ui.js, .kres): идёт, подключено, не вышло. Подключено — две строки по смыслу: «DeepSeek подключён»,
- * под ним мелко «отвечает за 0,4 с · понимает фото» — на узком экране переносить нечего. В мастере место занято заранее ([reserve]):
- * «Подключаю…» / итог / ошибка сменяют друг друга без сдвига экрана.
- */
-@Composable
-private fun KeyResult(ctl: KeyCtl, reserve: Boolean) =
-    StatusLine(ctl.checking, ctl.status, ctl.okTitle, if (Brains.api.vision) tr(R.string.key_vision) else null, reserve)
-
 /** Строка итога подключения — общая для ключа API и для Hermes: [status] = подключено → (true, «отвечает за 0,4 с»), иначе (false, что не так). */
 @Composable
 fun StatusLine(checking: Boolean, status: Pair<Boolean, String>?, okTitle: String, okExtra: String? = null, reserve: Boolean = false) {
