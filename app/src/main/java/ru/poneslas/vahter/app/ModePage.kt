@@ -82,13 +82,17 @@ fun ModePage(a: MainActivity, id: String) {
     val ro = m.builtin
     val ed: ((Mode) -> Mode) -> Unit = { f -> conv.editMode(m.id, f) }
     var more by remember(m.id) { mutableStateOf(false) }
-    TopBar(m.title.ifBlank { tr(R.string.mode_new_title) }, onBack = a::back)
+    // Название обязательно: начал заполнять агента без названия, и «Назад» не выпускает, а поле подсвечивается.
+    var needTitle by remember(m.id) { mutableStateOf(false) }
+    val stuck = !ro && m.title.isBlank() && !conv.isBlankMode(m.id)
+    androidx.activity.compose.BackHandler(stuck) { needTitle = true }
+    TopBar(m.title.ifBlank { tr(R.string.mode_new_title) }, onBack = { if (stuck) needTitle = true else a.back() })
     FormPage {
-        if (!ro) Field(tr(R.string.mode_title), m.title, tr(R.string.mode_title_hint)) { v -> ed { it.copy(title = v) } }
+        if (!ro) Field(tr(R.string.mode_title), m.title, tr(R.string.mode_title_hint), error = if (needTitle && m.title.isBlank()) tr(R.string.mode_title_need) else null) { v -> ed { it.copy(title = v) } }
         Column {
             Lh(tr(if (main) R.string.mode_rules else R.string.mode_prompt))
             Area(m.prompt, tr(if (main) R.string.mode_rules_hint else R.string.mode_prompt_hint)) { v -> ed { it.copy(prompt = v, promptEdited = true) } }
-            Dictate { text -> ed { it.copy(prompt = (it.prompt.trim() + " " + text).trim(), promptEdited = true) } }
+            // Своей кнопки диктовки здесь нет: у поля появляется плавающий микрофон Гига Писаря, а без Писаря текст печатают.
             val def = Modes.builtin.firstOrNull { it.id == m.id }?.prompt
             if (ro && !main && def != null && m.prompt != def) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 TextButton(tr(R.string.mode_prompt_reset)) { ed { it.copy(prompt = def, promptEdited = false) } }
@@ -203,9 +207,10 @@ private fun Lh(t: String) = Text(t, fontSize = 13.sp, fontWeight = FontWeight.Se
 
 /** .fl: подпись 12.5/600 синим, поле .fin — рамка 1.5, скругление 12; в фокусе рамка тёмная. */
 @Composable
-private fun Field(label: String, value: String, placeholder: String, onChange: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Ink.brain)
+private fun Field(label: String, value: String, placeholder: String, error: String? = null, onChange: (String) -> Unit) {
+    Column {
+        // Подпись поля как заголовок раздела: серая, синим в настройках только то, что нажимается.
+        Text(error ?: label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (error != null) Ink.danger else Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp))
         Input(value, placeholder, 14.sp, minHeight = 0.dp, onChange = onChange)
     }
 }

@@ -59,6 +59,7 @@
     <string name="feed_rings_in">прозвенит\u0020</string>
     <string name="feed_new_mode">Добавить агента</string>
     <string name="mode_new_title">Новый агент</string>
+    <string name="mode_title_need">Название: без него агента не сохранить</string>
     <string name="mode_photo_sub">Агент принимает снимки с камеры</string>
     <string name="mode_tools_sub">Будильник, таймер, звонки. Без них ответ быстрее</string>
     <string name="mode_more">Дополнительно</string>
