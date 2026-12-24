@@ -256,10 +256,10 @@ fun PageSection(title: String?, note: String? = null, content: @Composable Colum
 
 /** Строка «Статус» (ui.js, statusRow): точка и одна фраза — проверяется сама при входе на страницу, без плашек. [ok] null — проверяю. */
 @Composable
-fun StatusItem(ok: Boolean?, text: String) {
+fun StatusItem(ok: Boolean?, text: String, off: Boolean = false) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 22.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(when (ok) { true -> Ink.ok; false -> Ink.danger; null -> Ink.local }))
+            Box(Modifier.size(10.dp).clip(CircleShape).background(when { off -> Ink.soft.copy(alpha = .45f); ok == true -> Ink.ok; ok == false -> Ink.danger; else -> Ink.local }))   // серая: просто ещё не подключено, красная: ошибка
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

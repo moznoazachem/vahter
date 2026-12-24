@@ -274,7 +274,7 @@ fun BrainPage(a: MainActivity, id: String) {
         PageSection(tr(R.string.conn_section)) {
             when {
                 ctl.checking || autoRun -> StatusItem(null, tr(R.string.conn_checking))
-                !has -> StatusItem(false, tr(R.string.conn_off))
+                !has -> StatusItem(false, tr(R.string.conn_off), off = true)
                 auto?.first == false -> StatusItem(false, tr(R.string.conn_bad, auto!!.second))
                 else -> StatusItem(true, tr(R.string.conn_ok, auto?.second.orEmpty()))
             }
