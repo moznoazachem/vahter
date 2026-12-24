@@ -278,10 +278,9 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             drag[0] += dy
                             tracker.addPosition(ch.uptimeMillis, Offset(0f, drag[0]))
                             val d0 = drag[0]
-                            val room = (full - natural).coerceAtLeast(1).toFloat()
                             scope.launch {
-                                if (d0 >= 0f || camera || natural == 0) { grow.snapTo(0f); pull.snapTo(d0.coerceAtLeast(0f)) }
-                                else { pull.snapTo(0f); grow.snapTo((-d0 / room).coerceIn(0f, 1f)) }
+                                // Вверх окно не растёт (24.12): разговор живёт только в окне, на весь экран его не разворачивают.
+                                grow.snapTo(0f); pull.snapTo(d0.coerceAtLeast(0f))
                             }
                         },
                         onDragEnd = ::settle,
@@ -301,7 +300,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             }
                         }
                     }
-                    Box(Modifier.height(24.dp).width(56.dp).clickable(onClickLabel = tr(R.string.sheet_expand)) { expandNow() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.height(24.dp).width(56.dp), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Ink.grab))
                     }
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
@@ -310,7 +309,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             CBtn(Ic.x, stringResource(R.string.cam_close)) { Sheet.camera.value = false }
                         } else {
                             // Шестерёнки нет: настройки открывает значок приложения.
-                            CBtn(Ic.expand, tr(R.string.sheet_expand_app)) { expandNow() }
                             CBtn(Ic.x, tr(R.string.ui_close), onClose)
                         }
                     }
