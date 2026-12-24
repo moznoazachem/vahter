@@ -118,6 +118,8 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
             hide()
             return
         }
+        // Заблокирован, но окно разрешено: только Ассистент с безобидными командами, без агентов.
+        if (locked) conv.selectMode(ru.poneslas.vahter.core.Modes.MAIN)
         // Вызов помощника: боковая кнопка, жест, экран блокировки, плитка в шторке. Уведомление, приложение, камера, выбор фото — не вызов.
         val call = src == null || src == "unlock" || src == "keyguard" || src == "tile" || src == "assist"
         // Режим запоминается; после 30 минут без дела кнопка снова открывает Ассистента (Продукт 5.17).

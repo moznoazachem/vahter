@@ -49,7 +49,7 @@ object Notifier {
         // раньше первые две строки были пустыми и уведомление показывало одно название режима.
         val plain = mdBlocks(text).joinToString("\n") { (kind, t) -> if (kind == 'l') "• " + mdInline(t).text else mdInline(t).text }
             .ifBlank { tr(R.string.ntf_answer_ready) }
-        val hide = locked && App.instance.conversation.state.value.settings.lockScope != LockScope.ON
+        val hide = locked   // на заблокированном экране текст ответа не показываем никогда
         // Сразу экран, не приёмник: с Android 12 экран из приёмника уведомления не запускается («трамплин»), и если процесс
         // к нажатию уже выгружен (лист не поднять из сервиса помощника), ничего не открывалось.
         val open = PendingIntent.getActivity(

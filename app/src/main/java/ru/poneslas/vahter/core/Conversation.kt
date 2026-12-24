@@ -80,6 +80,8 @@ class Conversation(
     }
 
     private val _state = MutableStateFlow(State(saved = store.load()))
+    /** Телефон сейчас заблокирован. */
+    val locked: Boolean get() = context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
     val state: StateFlow<State> = _state.asStateFlow()
 
     /** id элементов ленты: зовут и с главного потока, и из действий мозга (IO) — повтор id роняет ленту («Key was already used»). */
@@ -220,6 +222,7 @@ class Conversation(
 
     /** Снимки или фото из галереи → пузырь в ленте; уходят мозгу одной репликой (альбом). */
     fun attach(paths: List<String>, via: String) {
+        if (locked) return
         if (paths.isEmpty()) return
         pendingAttach?.let { commit(it, "") }
         val mode = _state.value.current
@@ -263,6 +266,15 @@ class Conversation(
         val clean = text.trim()
         val s = _state.value
         val mode = s.current
+        // Телефон заблокирован: только безобидные команды телефона. Нейросеть, агенты, вложения и память закрыты.
+        if (locked) {
+            if (clean.isEmpty()) return
+            _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
+            push(mode.id, FeedItem.Me(nextId(), clean, via))
+            if (!(mode.id == Modes.MAIN && mode.tools && !Rules.isCompound(clean) && !Rules.isRestart(clean) && localRule(mode, clean)))
+                push(mode.id, FeedItem.Err(nextId(), tr(R.string.conv_locked)))
+            return
+        }
         // Вложение ещё не ушло — вопрос уходит вместе с ним одной репликой.
         pendingAttach?.takeIf { it.modeId == mode.id }?.let { p ->
             _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
@@ -288,6 +300,7 @@ class Conversation(
      * и вопрос из поля, если был. DeepSeek файлы не читает — пункта у него нет.
      */
     fun sendFile(local: File, name: String) {
+        if (locked) return
         val mode = _state.value.current
         val link = App.instance.hermesLink() ?: return
         val q = _state.value.draft.trim()
@@ -497,6 +510,7 @@ class Conversation(
     }
 
     fun onCardButton(card: FeedItem.Card, action: String) {
+        if (locked && action != "yes" && action != "no") return
         when (action) {
             "yes" -> pending[card.id]?.complete(true)
             "no" -> pending[card.id]?.complete(false) ?: remove(_state.value.mode, card.id)
@@ -537,6 +551,7 @@ class Conversation(
         val a = (if (undo) item.undoAction else item.action) ?: return
         val P = Phone
         val parts = a.split(":")
+        if (locked && parts[0] !in setOf("toggle", "timerstop", "torch")) return
         val ok: Boolean = when (parts[0]) {
             "timers" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_TIMERS)).isSuccess
             // карточка-переключатель (фонарик, «Не беспокоить»): живое состояние — в самой карточке

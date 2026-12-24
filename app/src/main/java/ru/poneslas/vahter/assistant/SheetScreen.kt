@@ -167,7 +167,11 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val keyV by app.keyVersion.collectAsState()
         val connected = remember(keyV, brain.id) { app.hasKey(brain.id) }
         val hermesOn = remember(keyV, state.current.brain) { state.current.brain == Brains.hermes.id && app.hermesLink() != null }
-        val start = (state.saved.fresh[state.mode] ?: 0).coerceAtMost(state.feed.size)
+        // Телефон заблокирован: прошлый разговор не показываем, только то, что сказано сейчас.
+        val showsN by host.shows
+        val locked = remember(showsN) { app.conversation.locked }
+        val lockFrom = remember(showsN) { if (locked) state.feed.size else 0 }
+        val start = maxOf(state.saved.fresh[state.mode] ?: 0, lockFrom).coerceAtMost(state.feed.size)
         val empty = state.feed.size <= start
         val phase by RecUi.phase.collectAsState()
         val st = when {
@@ -282,7 +286,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                 // Шапка: название по центру, крестик справа. За неё окно тянут вниз, чтобы закрыть. Долгое нажатие на название: начать заново.
                 Box(dragArea.fillMaxWidth().height(52.dp).padding(start = 12.dp, end = 12.dp, top = 4.dp)) {
                     Text(tr(R.string.sheet_title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink,
-                        modifier = Modifier.align(Alignment.Center).pointerInput(Unit) { detectTapGestures(onLongPress = { app.conversation.askRestart() }) })
+                        modifier = Modifier.align(Alignment.Center).pointerInput(Unit) { detectTapGestures(onLongPress = { if (!locked) app.conversation.askRestart() }) })
                     Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (camera) CBtn(Ic.expand, stringResource(R.string.cam_fullscreen)) { camFull = true }
                         CBtn(Ic.x, tr(R.string.ui_close)) { if (camera) Sheet.camera.value = false else onClose() }
@@ -292,15 +296,15 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                     cameraPanel(Modifier.weight(1f).padding(top = 6.dp), false)
                     AgentChips(state, app.conversation::selectMode)
                 } else {
-                    AgentChips(state, app.conversation::selectMode)
+                    if (!locked) AgentChips(state, app.conversation::selectMode)
                     // Строка про нейросеть только в пустом окне: в разговоре об этом уже говорит карточка.
-                    SheetStrip(empty && !connected && brain.kind == BrainDesc.Kind.API, state.mode != Modes.MAIN) { host.openApp(settings = false, brain = true) }
+                    SheetStrip(!locked && empty && !connected && brain.kind == BrainDesc.Kind.API, state.mode != Modes.MAIN) { host.openApp(settings = false, brain = true) }
                     // Разговор растёт вверх вместе с карточкой; пусто — карточка занимает около трети экрана.
                     if (!empty) Feed(state, onAct = { a, undo -> app.conversation.onActButton(a, undo) }, onCard = { c, a -> app.conversation.onCardButton(c, a) }, onCancelAttach = app.conversation::cancelAttach,
                         modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 56.dp, max = 420.dp), from = start)
                     LiveLine(live, pill = false)
                     TalkRow(
-                        state = state, voice = app.voice, st = st, autoListen = Sheet.autoListen,
+                        state = state, voice = app.voice, st = st, autoListen = Sheet.autoListen, locked = locked,
                         placeholder = if (!connected) tr(R.string.cmp_hint_no_brain) else state.current.placeholder,
                         onDraft = app.conversation::setDraft,
                         onSend = { text, via -> app.conversation.send(text, via) },

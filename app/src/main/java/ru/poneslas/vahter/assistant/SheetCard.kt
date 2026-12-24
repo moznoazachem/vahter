@@ -124,7 +124,7 @@ private fun Side(icon: Int, label: String, filled: Boolean = false, onClick: () 
 internal fun TalkRow(
     state: Conversation.State, voice: Voice, st: SheetSt, autoListen: StateFlow<Int>, placeholder: String,
     onDraft: (String) -> Unit, onSend: (String, String) -> Unit, onMessage: (String) -> Unit, onNeedMic: () -> Unit,
-    onCamera: () -> Unit, onGallery: () -> Unit, onFile: (() -> Unit)?,
+    onCamera: () -> Unit, onGallery: () -> Unit, onFile: (() -> Unit)?, locked: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val view = LocalView.current
@@ -137,7 +137,7 @@ internal fun TalkRow(
     val onSendNow by rememberUpdatedState(onSend)
     val onMessageNow by rememberUpdatedState(onMessage)
     val onNeedMicNow by rememberUpdatedState(onNeedMic)
-        val photoMain = state.current.primary == Primary.PHOTO && state.current.accepts.photo
+        val photoMain = !locked && state.current.primary == Primary.PHOTO && state.current.accepts.photo
 
     fun buzz() { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
 
@@ -201,7 +201,7 @@ internal fun TalkRow(
         !online -> LineMode.OFFLINE
         else -> LineMode.IDLE
     }
-    val canAttach = state.current.accepts.photo || onFile != null
+    val canAttach = !locked && (state.current.accepts.photo || onFile != null)   // заблокирован: ни камеры, ни галереи
 
     Column {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {

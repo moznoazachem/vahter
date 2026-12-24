@@ -234,7 +234,7 @@ private fun returnShort(r: ReturnToAssistant) = when (r) {
 private fun lockLabel(s: LockScope) = when (s) {
     LockScope.OFF -> tr(R.string.set_lock_off)
     LockScope.SAFE -> tr(R.string.set_lock_safe)
-    LockScope.ON -> tr(R.string.set_lock_on)
+    LockScope.ON -> tr(R.string.set_lock_safe)   // вариант «всё» убран: старое значение работает как безобидное
 }
 
 /** brainPage(): карточка «Адрес / Модель», ключ, «Умеет», пояснение. */
@@ -596,7 +596,7 @@ fun CallPage(a: MainActivity) {
                     })
                 }
                 Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope)) {
-                    a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name, note = tr(R.string.set_lock_eg)) { v ->
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), listOf(LockScope.OFF, LockScope.SAFE).map { it.name to lockLabel(it) }, (if (state.settings.lockScope == LockScope.OFF) LockScope.OFF else LockScope.SAFE).name, note = tr(R.string.set_lock_eg)) { v ->
                         app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
                     })
                 }

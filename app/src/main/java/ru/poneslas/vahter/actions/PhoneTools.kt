@@ -110,7 +110,8 @@ class PhoneTools(
             return err("disabled_by_user", tr(R.string.act_policy_off_long, t.title))
         }
         val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        val lockOk = !locked || when (s.lockScope) { LockScope.OFF -> false; LockScope.SAFE -> t.safe; LockScope.ON -> t.perms.isEmpty() && t.id != "note.remember" && t.id != "photos.cloud" }
+        // На заблокированном экране только безобидное (24.12): поставить будильник, таймер, фонарик. Выключить чужой будильник нельзя.
+        val lockOk = !locked || (s.lockScope != LockScope.OFF && t.safe && name in LOCK_SAFE)
         if (!lockOk) {
             return err("locked", tr(R.string.act_locked_long))
         }
@@ -123,6 +124,7 @@ class PhoneTools(
         return runCatching { run(name, a, policy) }.getOrElse { e -> err("failed", tr(R.string.act_failed, e.message ?: e.javaClass.simpleName)) }
     }
 
+    private val LOCK_SAFE = setOf("alarm_set", "timer_set", "timer_stop", "torch_set")
     private suspend fun ask(policy: Policy, title: String, detail: String) = policy != Policy.ASK || confirm(title, detail)
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.trim()?.ifEmpty { null }
     private fun JsonObject.int(k: String) = this[k]?.jsonPrimitive?.intOrNull

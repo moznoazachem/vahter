@@ -34,7 +34,7 @@
     <string name="cam_collapse">Вернуть камеру в окно</string>
     <!-- Перенесено из кода (tools/i18n/extract.py) -->
     <string name="app_voice_loading">Загрузка модели: %1$s %%</string>
-    <string name="app_voice_none">Не скачано · 225 МБ</string>
+    <string name="app_voice_none">Не скачано · 172 МБ</string>
     <string name="sheet_via_album">альбом · %1$s</string>
     <string name="sheet_via_photo">фото</string>
     <string name="sheet_via_voice">голос</string>
@@ -133,7 +133,7 @@
     <string name="set_no_brain_banner">Нейросеть не подключена. Работают только команды телефона.</string>
     <string name="set_call">Как позвать Вахтёра</string>
     <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
-    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик».</string>
+    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик». Разговор, агенты и нейросеть при этом закрыты.</string>
     <string name="set_call_role_ok">Вахтёр выбран помощником</string>
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Агенты</string>
@@ -175,7 +175,7 @@
     <string name="set_modes_sub">Название и что он должен делать</string>
     <string name="set_voice">Голос</string>
     <string name="set_voice_title">Распознавание речи</string>
-    <string name="set_voice_ready">GigaAM v4 · на телефоне · 250 МБ</string>
+    <string name="set_voice_ready">GigaAM v4 · на телефоне</string>
     <string name="set_voice_loading">Качается: %1$s %%</string>
     <string name="set_mic">Микрофон</string>
     <string name="set_brain_has_key">%1$s · подключён</string>
@@ -215,8 +215,8 @@
     <string name="set_return_always">Всегда Ассистента</string>
     <string name="set_return_always_short">Всегда Ассистента</string>
     <string name="set_lock_off">Сначала разблокировать</string>
-    <string name="set_lock_safe">Только будильник, таймер, фонарик</string>
-    <string name="set_lock_on">Все команды без доступов</string>
+    <string name="set_lock_safe">Только будильник, таймер и фонарик</string>
+    <string name="conv_locked">Телефон заблокирован. Сейчас работают только будильник, таймер и фонарик.</string>
     <string name="set_cloud">Команды через нейросеть</string>
     <string name="set_cloud_sub">нужен ключ любой нейросети</string>
     <string name="set_cloud_off">Нужен ключ</string>
@@ -475,7 +475,7 @@
     <string name="act_bad_args">Не разобрал аргументы</string>
     <string name="act_no_such_tool">Такой функции нет</string>
     <string name="act_policy_off_long">Команда «%1$s» выключена в настройках Вахтёра.</string>
-    <string name="act_locked_long">Телефон заблокирован — для этого действия нужна разблокировка.</string>
+    <string name="act_locked_long">Телефон заблокирован: для этой команды нужна разблокировка.</string>
     <string name="act_no_access">Нет доступа: %1$s</string>
     <string name="act_needed_for">нужен для «%1$s»</string>
     <string name="act_allow">Разрешить</string>
@@ -692,7 +692,7 @@
     <string name="hermes_token_stored_sub">Только на этом телефоне, в защищённом хранилище</string>
     <string name="voice_model_h">Модель</string>
     <string name="voice_model_name">GigaAM v4</string>
-    <string name="voice_model_ready">На телефоне · 250 МБ · голос не уходит наружу</string>
+    <string name="voice_model_ready">На телефоне · голос не уходит наружу</string>
     <string name="voice_try_h">Проверить</string>
     <string name="voice_try_note">Удержи, скажи и отпусти. Вверх: без рук. Влево: отмена.</string>
     <string name="brain_step_search">Ищу: %1$s</string>
