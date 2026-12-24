@@ -1,5 +1,6 @@
 package ru.poneslas.vahter.app
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import ru.poneslas.vahter.core.Providers
@@ -292,10 +293,15 @@ fun BrainPage(a: MainActivity, id: String) {
             else KeyInline(ctl, onCancel = if (has) ({ editing = false; ctl.key = ""; ctl.status = null }) else null) { ctl.connect(scope) }
         }
         // Команды, которые идут через нейросеть: появляются вместе с ключом.
-        if (has) Registry.groups.forEach { g ->
+        // Без ключа их тоже видно, но бледными и без нажатия: понятно, что появится после подключения.
+        if (!has) MNote(tr(R.string.set_cloud_locked), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 8.dp))
+        Registry.groups.forEach { g ->
             val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
-            if (tools.isNotEmpty()) Group(g) { ToolRows(a, tools) }
-        } else MNote(tr(R.string.set_cloud_locked), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 8.dp))
+            if (tools.isNotEmpty()) {
+                if (has) Group(g) { ToolRows(a, tools) }
+                else Box(Modifier.alpha(.4f)) { Group(g) { tools.forEach { Item(it.title, it.sub, chevron = false, minHeight = 52.dp) } } }
+            }
+        }
         // Второй способ подключить нейросеть, через свой сервер: живёт здесь же, отдельной строки в настройках у него нет.
         PageSection(tr(R.string.set_own_server)) {
             val h = app.hermesLink()

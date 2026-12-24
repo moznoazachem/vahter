@@ -212,7 +212,7 @@
     <string name="set_cloud">Команды через нейросеть</string>
     <string name="set_cloud_sub">нужен ключ любой нейросети</string>
     <string name="set_cloud_off">Нужен ключ</string>
-    <string name="set_cloud_locked">После подключения здесь появятся команды для телефона: напоминания, календарь, музыка, маршрут, поиск фото, звонки и сообщения. Выполняет их телефон, а понимает твою просьбу ИИ-модель, которую ты подключишь.</string>
+    <string name="set_cloud_locked">Эти команды заработают, как только вставишь ключ. Выполняет их телефон, а понимает твою просьбу ИИ-модель, которую ты подключишь.</string>
     <string name="set_brain_service">ИИ-модель</string>
     <string name="set_brain_service_auto">Определить по ключу</string>
     <string name="set_brain_url_ph">Адрес сервера, https://…</string>
