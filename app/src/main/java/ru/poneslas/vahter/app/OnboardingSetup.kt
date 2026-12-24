@@ -130,7 +130,6 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
                 } else null,
             )
         }
-        Note(tr(R.string.onb_need_note))
 
         Group(tr(R.string.onb_may)) {
             // Только то, что работает сразу, без нейросети; остальное появится в настройках вместе с ключом.
