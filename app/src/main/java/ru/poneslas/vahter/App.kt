@@ -117,6 +117,7 @@ class App : Application() {
         super.onCreate()
         instance = this
         secrets = Secrets(this)
+        ru.poneslas.vahter.actions.DndTimer.check(this)
         HermesBrain.debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         ru.poneslas.vahter.actions.Immich.debuggable = HermesBrain.debuggable
         Notifier.init(this)

@@ -72,7 +72,8 @@ class PhoneTools(
         spec("volume_set", tr(R.string.act_volume_desc),
             """"stream":{"type":"string","enum":["media","ring","alarm","notification"],"description":"media — музыка и видео"},"percent":{"type":"integer","description":"0–100"},"step":{"type":"integer","description":"+1 громче, −1 тише"}""",
             "\"stream\""),
-        spec("dnd_set", tr(R.string.act_dnd_desc), """"on":{"type":"boolean"}""", "\"on\""),
+        spec("dnd_set", tr(R.string.act_dnd_desc),
+            """"on":{"type":"boolean"},"until":{"type":"string","description":"ГГГГ-ММ-ДДTЧЧ:ММ — когда выключить самому («до 9 утра»)"},"minutes":{"type":"integer","description":"На сколько минут включить («на два часа» — 120)"}""", "\"on\""),
         spec("media_control", tr(R.string.act_media_desc),
             """"action":{"type":"string","enum":["play","pause","toggle","next","previous"]}""", "\"action\""),
         spec("location_get", tr(R.string.act_location_desc), ""),
@@ -235,9 +236,22 @@ class PhoneTools(
             if (!Phone.dndGranted(context)) {
                 act("🌙", tr(R.string.act_dnd_no_access), tr(R.string.act_dnd_no_access_sub), tr(R.string.act_dnd_open_access), "dndaccess", state = "fail")
                 err("no_access", tr(R.string.act_dnd_no_access_long))
-            } else Phone.dnd(context, on).fold(
-                { before -> act("🌙", if (on) tr(R.string.act_dnd_on) else tr(R.string.act_dnd_off), tr(R.string.conv_on_phone), undo = tr(R.string.act_cancel), undoAction = "dnd:$before"); res(true) },
+            } else {
+                // Срок: «до 9 утра» (until) или «на два часа» (minutes). Только при включении, не дальше недели.
+                val now = System.currentTimeMillis()
+                val at = if (!on) null else a.str("until")?.let { u ->
+                    Phone.parseIso(u)?.takeIf { !it.second }?.first ?: return err("bad_time", tr(R.string.act_dnd_until_format))
+                } ?: a.int("minutes")?.let { now + it.coerceIn(1, 7 * 1440) * 60_000L }
+                if (at != null && (at <= now + 30_000 || at > now + 7 * 86_400_000L)) return err("bad_time", tr(R.string.act_dnd_until_range))
+                Phone.dnd(context, on).fold(
+                { before ->
+                    at?.let { DndTimer.schedule(context, it) }
+                    val sameDay = at != null && Phone.dayHm(at).substringBeforeLast(',') == Phone.dayHm(now).substringBeforeLast(',')
+                    val sub = at?.let { tr(R.string.act_dnd_until, if (sameDay) Phone.hm(it) else Phone.dayHm(it)) } ?: tr(R.string.conv_on_phone)
+                    act("🌙", if (on) tr(R.string.act_dnd_on) else tr(R.string.act_dnd_off), sub, undo = tr(R.string.act_cancel), undoAction = "dnd:$before")
+                    res(true) { at?.let { put("until", Phone.iso(it)); if (!DndTimer.exact(context)) put("note", tr(R.string.act_dnd_until_note)) } } },
                 { err("dnd_failed", tr(R.string.act_dnd_failed)) })
+            }
         }
         "media_control" -> {
             val action = a.str("action") ?: "toggle"

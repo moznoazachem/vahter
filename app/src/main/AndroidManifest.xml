@@ -22,6 +22,10 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- «Не беспокоить» до названного времени: после перезагрузки телефона срок ставится заново -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Точное время выключения; без доступа — с окном в десять минут -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- «Часы» и мессенджеры должны быть видны приложению (Android 11+, Архитектура 18.0.1) -->
@@ -76,6 +80,12 @@
         </activity>
 
         <!-- Помощник: сервис, сессия и заглушка распознавания (без неё роль слетает при обновлении) -->
+        <receiver android:name=".actions.DndOff" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".assistant.AssistService"
             android:exported="true"

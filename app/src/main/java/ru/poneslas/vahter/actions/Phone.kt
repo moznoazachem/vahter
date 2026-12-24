@@ -154,11 +154,12 @@ object Phone {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (!nm.isNotificationPolicyAccessGranted) error("no_access")
         val before = nm.currentInterruptionFilter
+        DndTimer.cancel(ctx) // прежний срок больше не действует: режим переключили заново
         nm.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL)
         before
     }
 
-    fun dndRestore(ctx: Context, filter: Int) = runCatching { ctx.getSystemService(NotificationManager::class.java).setInterruptionFilter(filter) }
+    fun dndRestore(ctx: Context, filter: Int) = runCatching { DndTimer.cancel(ctx); ctx.getSystemService(NotificationManager::class.java).setInterruptionFilter(filter) }
 
     fun openDndAccess(ctx: Context) = Launch.activity(ctx, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
 
