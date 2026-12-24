@@ -444,9 +444,18 @@ class Conversation(
     private fun localRule(mode: Mode, text: String, fromCompound: Boolean = false): Boolean {
         val m = Rules.match(text) ?: return false
         val s = _state.value.settings
-        val policyId = when (m) { is Rules.Match.Timer -> "timer.set"; is Rules.Match.Alarm -> "alarm.set"; is Rules.Match.Torch -> "torch.set" }
+        val policyId = when (m) { is Rules.Match.Timer -> "timer.set"; is Rules.Match.Alarm -> "alarm.set"; is Rules.Match.Torch -> "torch.set"; is Rules.Match.Tool -> m.toolId }
         // «Спрашивать» и «Не разрешено» — через мозг: там карточка «Да / Отмена» и честный отказ.
         if (Registry.policy(s, policyId) != Policy.AUTO) return false
+        if (m is Rules.Match.Tool) {
+            // Тот же путь, что по просьбе мозга (доступы, блокировка, строка итога) — только без мозга и без сети.
+            scope.launch {
+                val res = toolHost(mode.id, text).call(m.fn, m.args)
+                // Мозг узнаёт о локальном действии из истории — «а верни как было» сработает.
+                appendHistory(mode.id, ChatMsg("user", text)); appendHistory(mode.id, ChatMsg("assistant", tr(R.string.conv_local_done, res.take(300))))
+            }
+            return true
+        }
         val (item, note) = when (m) {
             is Rules.Match.Timer -> PhoneActions.setTimer(context, m.seconds).fold(
                 { FeedItem.Act(nextId(), "⏱", tr(R.string.conv_timer_set, m.title), tr(R.string.conv_on_phone), tr(R.string.conv_open_timers), "timers",
@@ -459,6 +468,7 @@ class Conversation(
                         at = Phone.nextOccurrence(m.hour, m.minute)) to tr(R.string.conv_alarm_set_long, t) },
                     { FeedItem.Act(nextId(), "⏰", tr(R.string.conv_alarm_failed, t), tr(R.string.conv_clock_silent), state = "fail") to null })
             }
+            is Rules.Match.Tool -> return false   // выполнено выше
             is Rules.Match.Torch -> Phone.torch(context, m.on).fold(
                 { FeedItem.Act(nextId(), "🔦", if (m.on) tr(R.string.conv_torch_on) else tr(R.string.conv_torch_off), tr(R.string.conv_on_phone),
                     undo = if (m.on) tr(R.string.conv_turn_off) else null, undoAction = if (m.on) "torch:off" else null) to (if (m.on) tr(R.string.conv_torch_on_long) else tr(R.string.conv_torch_off_long)) },
@@ -532,6 +542,8 @@ class Conversation(
             "perm" -> { Launch.askPermissions(context, a.removePrefix("perm:").split(",")); true }
             "dndaccess" -> P.openDndAccess(context).isSuccess
             "ring" -> P.ringerRaw(context, parts[1].toInt()).isSuccess
+            "exactalarm" -> ru.poneslas.vahter.actions.DndTimer.openExactAccess(context).isSuccess
+            "remadd" -> { ru.poneslas.vahter.actions.Reminders.add(context, parts[1].toLong(), parts.drop(2).joinToString(":")); true }
             "rem" -> ru.poneslas.vahter.actions.Reminders.remove(context, parts[1].toInt())
             "url" -> Launch.activity(context, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(a.removePrefix("url:")))).isSuccess
             "photo" -> Launch.openMedia(context, a.removePrefix("photo:")).isSuccess

@@ -11,8 +11,9 @@ import android.content.Intent
  * «Не беспокоить» до названного времени: режим включаем сразу, а выключение ставим в системный будильник приложения.
  * Срок помнится в настройках приложения — после перезагрузки телефона и перезапуска приложения он ставится заново.
  *
- * Есть системный доступ «Будильники и напоминания» — будильник точный, минута в минуту. Нет — неточный с окном
- * в десять минут (меньше Android не даёт): режим выключится не раньше срока и не позже чем через десять минут после.
+ * Есть системный доступ «Будильники и напоминания» — будильник точный, минута в минуту. Нет — неточный: режим
+ * выключится не раньше срока, а насколько позже — решает система (на спящем телефоне задержка заметная). Поэтому
+ * без доступа в ленте появляется строка с кнопкой, которая его открывает.
  */
 object DndTimer {
     private const val KEY = "until"
@@ -27,11 +28,14 @@ object DndTimer {
         prefs(ctx).edit().putLong(KEY, at).apply()
         val am = ctx.getSystemService(AlarmManager::class.java)
         if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(ctx))
-        else am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, intent(ctx))
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(ctx))   // неточный, но срабатывает и в спящем режиме
     }
 
     /** Выключение сработает минута в минуту (есть доступ «Будильники и напоминания»). */
     fun exact(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+    /** Системная страница доступа «Будильники и напоминания» для нашего приложения. */
+    fun openExactAccess(ctx: Context) = Launch.activity(ctx, Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + ctx.packageName)))
 
     fun cancel(ctx: Context) {
         if (until(ctx) == null) return

@@ -21,7 +21,7 @@ import ru.poneslas.vahter.tr
  * а просроченное за время, пока телефон был выключен, показывается сразу.
  *
  * Точность — как у «Не беспокоить до времени» ([DndTimer]): с доступом «Будильники и напоминания» — минута в минуту,
- * без него — в пределах десяти минут после срока.
+ * без него — позже срока, насколько решит система.
  */
 object Reminders {
     @Serializable data class Item(val id: Int, val at: Long, val text: String)
@@ -41,7 +41,7 @@ object Reminders {
     private fun arm(ctx: Context, i: Item) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, i.at, intent(ctx, i.id))
-        else am.setWindow(AlarmManager.RTC_WAKEUP, i.at, 10 * 60_000L, intent(ctx, i.id))
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, i.at, intent(ctx, i.id))   // неточный, но срабатывает и в спящем режиме
     }
 
     @Synchronized fun add(ctx: Context, at: Long, text: String): Item {
@@ -68,10 +68,12 @@ object Reminders {
 
     fun fire(ctx: Context, id: Int) {
         val item = list(ctx).firstOrNull { it.id == id } ?: return
-        remove(ctx, id)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.rem_channel), NotificationManager.IMPORTANCE_HIGH))
-        if (!nm.areNotificationsEnabled()) return
+        // Уведомления выключены — показать нечем: напоминание остаётся в списке (покажется при следующем запуске,
+        // когда уведомления включат), но не дольше недели.
+        if (!nm.areNotificationsEnabled()) { if (System.currentTimeMillis() - item.at > 7 * 86_400_000L) remove(ctx, id); return }
+        remove(ctx, id)
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify("reminder", id, Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bell)

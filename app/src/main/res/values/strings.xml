@@ -390,9 +390,9 @@
     <string name="act_dnd_until">до %1$s · выключится само</string>
     <string name="act_dnd_until_format">Время выключения — ГГГГ-ММ-ДДTЧЧ:ММ.</string>
     <string name="act_dnd_until_range">Время выключения должно быть в будущем и не дальше недели.</string>
-    <string name="act_dnd_until_note">Режим выключится сам, но может задержаться до десяти минут: у приложения нет системного доступа «Будильники и напоминания».</string>
+    <string name="act_dnd_until_note">Режим выключится сам, но может опоздать: у приложения нет системного доступа «Будильники и напоминания». В разговоре появилась строка с кнопкой «Разрешить».</string>
     <string name="act_media_desc">Управление музыкой и видео, которые сейчас играют.</string>
-    <string name="act_photos_desc">Найти фото и видео в галерее телефона по дате съёмки, месту съёмки и альбому. Место задавай координатами центра и радиусом. Найденное человек видит сам — миниатюрами в разговоре; тебе приходит только число и даты.</string>
+    <string name="act_photos_desc">Найти фото и видео в галерее телефона по дате съёмки, месту съёмки и альбому. Место задавай координатами центра и радиусом. Найденное человек видит сам — миниатюрами в разговоре; тебе приходит только число и даты (и названия альбомов, если искали по альбому).</string>
     <string name="act_photos_ask">Поискать в фото?</string>
     <string name="act_photos_ask_sub">Только на телефоне, снимки никуда не уходят</string>
     <string name="act_photos_found">Найдено %1$d фото</string>
@@ -428,7 +428,7 @@
     <string name="act_rem_time_format">Нужно время: at — ГГГГ-ММ-ДДTЧЧ:ММ, или minutes.</string>
     <string name="act_rem_past">Это время уже прошло.</string>
     <string name="act_rem_title">Напомню · %1$s</string>
-    <string name="act_rem_inexact">Напоминание может прийти с задержкой до десяти минут: у приложения нет системного доступа «Будильники и напоминания».</string>
+    <string name="act_rem_inexact">Напоминание может опоздать: у приложения нет системного доступа «Будильники и напоминания». В разговоре появилась строка с кнопкой «Разрешить».</string>
     <string name="act_rem_none">Напоминаний нет</string>
     <string name="act_rem_count">Напоминаний: %1$d</string>
     <string name="act_rem_not_found">Напоминания про «%1$s» нет.</string>
@@ -437,6 +437,16 @@
     <string name="act_route_desc">Проложить маршрут: открыть навигатор с готовым маршрутом до адреса или места («поехали в аэропорт»). Для вопроса «сколько ехать до…» — то же с look=true: навигатор покажет время в пути с пробками. Если человек назвал, откуда ехать, или сказал, где он находится, — передай это в from. Приложение не называй сам: если их несколько и выбор не сделан, функция попросит спросить человека.</string>
     <string name="act_city_desc">В каком городе сейчас человек (только город и страна). Вызывай перед route_open, когда место названо общим словом без города — аэропорт, вокзал, ТЦ, «Икея». Если в этом городе таких мест одно — подставь его название; если несколько — переспроси, какое именно.</string>
     <string name="act_city_unknown">Город неизвестен: нет доступа к местоположению. Передай место в route_open так, как сказал человек, — навигатор сам поищет рядом.</string>
+    <string name="conv_local_done">Телефон выполнил это сам. Итог: %1$s</string>
+    <string name="act_city_ask">Сказать мозгу, в каком ты городе?</string>
+    <string name="act_city_ask_sub">Только город и страна, без адреса</string>
+    <string name="act_city_title">Город · %1$s</string>
+    <string name="act_city_sub">передан мозгу, чтобы найти место</string>
+    <string name="act_exact_title">Срок может опоздать</string>
+    <string name="act_exact_sub">нужен доступ «Будильники и напоминания»</string>
+    <string name="act_rem_which">Подходит несколько напоминаний. Спроси, какое отменить.</string>
+    <string name="act_rem_cancel_ask">Отменить напоминание?</string>
+    <string name="act_rem_restore">Вернуть</string>
     <string name="act_route_need_to">Нужно, куда ехать.</string>
     <string name="act_route_not_installed">Приложение «%1$s» не установлено.</string>
     <string name="act_route_choose">На телефоне несколько навигаторов. Спроси, каким ехать, и вызови функцию ещё раз с app — выбор запомнится.</string>
@@ -452,6 +462,8 @@
     <string name="act_cloud_empty">Нужно хотя бы одно условие: что на снимке, человек, даты или место.</string>
     <string name="act_cloud_ask">Поискать в Immich?</string>
     <string name="act_cloud_failed">Immich не ответил</string>
+    <string name="act_cloud_more">%1$s, и это не все</string>
+    <string name="act_cloud_more_note">На сервере таких снимков больше — это первые. Точного числа нет: не называй его.</string>
     <string name="act_cloud_where">в Immich</string>
     <string name="act_cloud_none_sub">В Immich таких снимков нет</string>
     <string name="act_cloud_no_person">В Immich нет человека с именем «%1$s»</string>

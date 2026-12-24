@@ -25,6 +25,9 @@ object Nav {
         App("2gis", "2ГИС", "ru.dublgis.dgismobile"),
     )
 
+    /** Приложение само находит место по названию — координаты ему не нужны. */
+    fun takesText(app: App) = app.id == "google" || app.id == "waze"
+
     fun byId(id: String?) = apps.firstOrNull { it.id == id }
 
     fun installed(ctx: Context) = apps.filter { a -> runCatching { ctx.packageManager.getPackageInfo(a.pkg, 0) }.isSuccess }
@@ -33,7 +36,7 @@ object Nav {
     suspend fun geocode(ctx: Context, text: String, around: Pair<Double, Double>? = null): Pair<Double, Double>? {
         // Сначала ищем рядом (примерно 150 км вокруг): «аэропорт» в Кейптауне — кейптаунский. Не нашлось — по всему миру.
         // Рядом с чем: с названной точкой отправления ([around]), иначе — с самим человеком.
-        val near = around ?: Phone.city(ctx)?.let { it.second to it.third }
+        val near = around ?: Phone.point(ctx)?.let { it.latitude to it.longitude }
         return near?.let { find(ctx, text, it.first, it.second) } ?: find(ctx, text, null, null)
     }
 

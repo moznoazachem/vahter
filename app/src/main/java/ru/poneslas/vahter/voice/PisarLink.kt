@@ -34,6 +34,14 @@ object PisarLink {
         authority(ctx)?.let { call(ctx, it, "status", null)?.getBoolean("ready") } == true
     } catch (_: Exception) { false }
 
+    /**
+     * Человек начал говорить: пусть Писарь грузит модель, пока идёт запись, — иначе первая фраза после паузы ждёт загрузки.
+     * Отвечает сразу. Старый Писарь этой просьбы не знает — тогда просто «готов / не готов». Не с главного потока.
+     */
+    fun prepare(ctx: Context): Boolean = try {
+        authority(ctx)?.let { (call(ctx, it, "prepare", null) ?: call(ctx, it, "status", null))?.getBoolean("ready") } == true
+    } catch (_: Exception) { false }
+
     /** У Писаря сохранён ключ этого мозга (например, «deepseek»). Сам ключ не передаётся. Не с главного потока. */
     fun hasBrainKey(ctx: Context, brainId: String): Boolean = try {
         authority(ctx)?.let { call(ctx, it, "brain_has", Bundle().apply { putString("provider", brainId) })?.getBoolean("has") } == true

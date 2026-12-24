@@ -96,7 +96,8 @@ class Voice(private val context: Context, private val scope: CoroutineScope) {
     fun start(): Boolean {
         if (_recording.value) return true
         if (!recorder.start()) return false
-        refresh()   // заодно будит процесс Писаря, пока человек говорит
+        // Пока человек говорит, Писарь успевает загрузить модель в память.
+        scope.launch(Dispatchers.IO) { _fromPisar.value = PisarLink.prepare(context); syncState() }
         _recording.value = true
         return true
     }

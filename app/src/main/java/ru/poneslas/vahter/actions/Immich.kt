@@ -34,7 +34,8 @@ data class ImmichLink(val url: String, val key: String)
  */
 object Immich {
     data class Asset(val id: String, val taken: String, val name: String, val video: Boolean, val place: String?)
-    data class Found(val items: List<Asset>, val total: Int, val personMissing: String? = null)
+    /** [more] — на сервере подходящих снимков больше, чем мы забрали. */
+    data class Found(val items: List<Asset>, val more: Boolean = false, val personMissing: String? = null)
     class Refused(val code: Int) : Exception("http $code")
 
     /** Отладочная сборка может ходить по http (проверка на заглушке); выпускная — только https. */
@@ -89,14 +90,18 @@ object Immich {
     suspend fun search(l: ImmichLink, query: String?, from: String?, to: String?, person: String?, city: String?, country: String?, kind: String, size: Int = 60): Found = withContext(Dispatchers.IO) {
         val personIds = person?.let { p ->
             val found = json.parseToJsonElement(call(l, "/search/person?name=" + URLEncoder.encode(p, "UTF-8"))).jsonArray
-            if (found.isEmpty()) return@withContext Found(emptyList(), 0, personMissing = p)
-            found.take(3).mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }
+            if (found.isEmpty()) return@withContext Found(emptyList(), personMissing = p)
+            // Один человек: несколько id сервер понимает как «все они на одном снимке». Точное совпадение имени, иначе первый найденный.
+            val best = found.map { it.jsonObject }.let { l -> l.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull.equals(p, ignoreCase = true) } ?: l.first() }
+            listOfNotNull(best["id"]?.jsonPrimitive?.contentOrNull)
         }
         val body = buildJsonObject {
             if (!query.isNullOrBlank()) put("query", query)
             put("size", size); put("withExif", true)
-            from?.let { put("takenAfter", it + "T00:00:00.000Z") }
-            to?.let { put("takenBefore", it + "T23:59:59.999Z") }
+            // Дни — по часам телефона, а не по Гринвичу: иначе ночные снимки уезжают в соседний день.
+            val zone = java.time.ZoneId.systemDefault()
+            from?.let { put("takenAfter", java.time.LocalDate.parse(it).atStartOfDay(zone).toInstant().toString()) }
+            to?.let { put("takenBefore", java.time.LocalDate.parse(it).plusDays(1).atStartOfDay(zone).toInstant().minusMillis(1).toString()) }
             personIds?.let { ids -> putJsonArray("personIds") { ids.forEach { add(it) } } }
             city?.let { put("city", it) }; country?.let { put("country", it) }
             when (kind) { "photo" -> put("type", "IMAGE"); "video" -> put("type", "VIDEO") }
@@ -108,8 +113,8 @@ object Immich {
             Asset(a.s("id")!!, a.s("localDateTime") ?: a.s("fileCreatedAt") ?: "", a.s("originalFileName") ?: "", a.s("type") == "VIDEO",
                 listOfNotNull(exif?.s("city"), exif?.s("country")).joinToString(", ").ifEmpty { null })
         }
-        // У поиска по смыслу «всего» нет — сервер отдаёт ближайшие по смыслу, сколько попросили.
-        Found(items, items.size)
+        // У поиска по смыслу «всего» нет — сервер отдаёт ближайшие по смыслу, сколько попросили. У обычного есть следующая страница.
+        Found(items, more = query.isNullOrBlank() && r["nextPage"]?.jsonPrimitive?.contentOrNull != null)
     }
 
     /** Миниатюры для ленты — в кэш файлов от мозга (его чистит общая уборка). Не скачалась — пропускаем. */

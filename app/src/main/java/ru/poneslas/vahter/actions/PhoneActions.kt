@@ -43,6 +43,80 @@ object Rules {
         data class Timer(val seconds: Int, val title: String) : Match
         data class Alarm(val hour: Int, val minute: Int) : Match
         data class Torch(val on: Boolean) : Match
+        /**
+         * Действие телефона с готовыми параметрами: выполняется тем же кодом, что и по просьбе мозга ([PhoneTools]),
+         * только без мозга и без сети. [toolId] — строка в «Действиях на телефоне», чью настройку слушаем.
+         */
+        data class Tool(val fn: String, val args: String, val toolId: String) : Match
+    }
+
+    /** «до семи», «до девяти» — числительные в родительном падеже; цифры и именительный берёт [number]. */
+    private val hoursGen = mapOf("часа" to 1, "двух" to 2, "трех" to 3, "четырех" to 4, "пяти" to 5, "шести" to 6, "семи" to 7, "восьми" to 8,
+        "девяти" to 9, "десяти" to 10, "одиннадцати" to 11, "двенадцати" to 12)
+
+    /**
+     * Короткие однозначные команды, которые телефон выполняет сам: «Не беспокоить» (в том числе «до 9 утра» и «на два часа»),
+     * режим звука, громкость, управление музыкой, будильник по дням. Фраза должна совпасть целиком — всё, что длиннее или
+     * сказано иначе, уходит мозгу.
+     */
+    private fun tool(phrase: String, now: Long): Match.Tool? {
+        val w = phrase.lowercase().replace('ё', 'е').replace(Regex("[.,!?«»\"]"), " ").replace(Regex("\\s+"), " ").trim()
+        if (w.split(' ').size > 7) return null
+        fun m(re: String) = Regex("^(?:$re)$").find(w)
+        val please = "(?:пожалуйста )?"
+
+        // — Не беспокоить
+        val dnd = "(?:режим )?не беспоко(?:ить|й)(?: меня)?"
+        m("$please(?:выключи|отключи|сними|убери) $dnd")?.let { return Match.Tool("dnd_set", """{"on":false}""", "dnd.set") }
+        m("$please(?:включи |поставь )?$dnd")?.let { return Match.Tool("dnd_set", """{"on":true}""", "dnd.set") }
+        m("$please(?:включи |поставь )?$dnd на (\\S+) (минут\\S*|час\\S*)")?.let { r ->
+            val n = number(r.groupValues[1]) ?: return null
+            return Match.Tool("dnd_set", """{"on":true,"minutes":${if (r.groupValues[2].startsWith("час")) n * 60 else n}}""", "dnd.set")
+        }
+        m("$please(?:включи |поставь )?$dnd на (час|полчаса)")?.let { r ->
+            return Match.Tool("dnd_set", """{"on":true,"minutes":${if (r.groupValues[1] == "час") 60 else 30}}""", "dnd.set")
+        }
+        m("$please(?:включи |поставь )?$dnd до (\\S+)(?: час\\S*)?(?: (утра|дня|вечера|ночи))?(?: (завтра|завтрашнего дня))?")?.let { r ->
+            val t = r.groupValues[1]
+            var (h, min) = hhmm(t) ?: ((number(t) ?: hoursGen[t])?.let { it to 0 } ?: return null)
+            if (h !in 0..23) return null
+            when (r.groupValues[2]) { "вечера", "дня" -> if (h < 12) h += 12; "ночи" -> if (h == 12) h = 0 }
+            val c = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, min); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
+            // Время уже прошло — значит, речь о завтрашнем дне («до 9 утра» вечером).
+            if (c.timeInMillis <= now + 60_000) c.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            return Match.Tool("dnd_set", """{"on":true,"until":"${Phone.iso(c.timeInMillis)}"}""", "dnd.set")
+        }
+
+        // — Режим звука
+        m("$please(?:включи|поставь)(?: на)? (?:вибрацию|виброрежим|вибро)|на вибрацию|вибрация")?.let { return Match.Tool("ringer_set", """{"mode":"vibrate"}""", "volume.set") }
+        m("$please(?:включи |поставь (?:на )?)?(?:без звука|беззвучный(?: режим)?)|выключи звук")?.let { return Match.Tool("ringer_set", """{"mode":"silent"}""", "volume.set") }
+        m("$please(?:включи звук|со звуком|верни звук|режим со звуком)")?.let { return Match.Tool("ringer_set", """{"mode":"sound"}""", "volume.set") }
+
+        // — Громкость
+        m("$please(?:сделай )?(?:по)?громче")?.let { return Match.Tool("volume_set", """{"stream":"media","step":1}""", "volume.set") }
+        m("$please(?:сделай )?(?:по)?тише")?.let { return Match.Tool("volume_set", """{"stream":"media","step":-1}""", "volume.set") }
+        m("$please(?:поставь |сделай )?громкость на (\\S+)(?: процент\\S*)?")?.let { r ->
+            val p = when (val t = r.groupValues[1]) { "половину" -> 50; "максимум", "полную" -> 100; "минимум" -> 10; else -> number(t.trimEnd('%')) } ?: return null
+            if (p !in 0..100) return null
+            return Match.Tool("volume_set", """{"stream":"media","percent":$p}""", "volume.set")
+        }
+
+        // — Музыка, которая уже играет
+        m("$please(?:пауза|поставь на паузу|останови музыку|стоп музыка)")?.let { return Match.Tool("media_control", """{"action":"pause"}""", "media.control") }
+        m("$please(?:продолжи|продолжай|играй дальше|сними с паузы)")?.let { return Match.Tool("media_control", """{"action":"play"}""", "media.control") }
+        m("$please(?:дальше|следующ(?:ий|ая|ую)(?: трек| песня| песню)?|включи следующ(?:ий|ую)(?: трек| песню)?)")?.let { return Match.Tool("media_control", """{"action":"next"}""", "media.control") }
+        m("$please(?:предыдущ(?:ий|ая|ую)(?: трек| песня| песню)?|включи предыдущ(?:ий|ую)(?: трек| песню)?)")?.let { return Match.Tool("media_control", """{"action":"previous"}""", "media.control") }
+
+        // — Будильник по дням
+        m("$please(?:поставь |заведи )?будильник на (\\S+)(?: (утра|вечера))? (по будням|каждый день|по выходным|ежедневно)")?.let { r ->
+            val t = r.groupValues[1]
+            var (h, min) = hhmm(t) ?: (number(t)?.let { it to 0 } ?: return null)
+            if (r.groupValues[2] == "вечера" && h < 12) h += 12
+            if (h !in 0..23) return null
+            val days = when (r.groupValues[3]) { "по будням" -> """"mon","tue","wed","thu","fri""""; "по выходным" -> """"sat","sun""""; else -> """"mon","tue","wed","thu","fri","sat","sun"""" }
+            return Match.Tool("alarm_set", """{"time":"%d:%02d","days":[$days]}""".format(h, min), "alarm.set")
+        }
+        return null
     }
 
     private val numbers = mapOf(
@@ -80,7 +154,8 @@ object Rules {
         return kinds > 1 || parts(phrase).size > 1
     }
 
-    fun match(phrase: String): Match? {
+    fun match(phrase: String, now: Long = System.currentTimeMillis()): Match? {
+        tool(phrase, now)?.let { return it }
         val words = phrase.lowercase().replace(Regex("[.,!?]"), " ").split(Regex("\\s+")).filter { it.isNotBlank() }
         // «включи / выключи фонарик» — коротко и без вариантов
         if (words.size <= 3 && words.any { it.startsWith("фонар") }) {

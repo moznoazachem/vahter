@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Отладочная сборка ходит к Hermes по http на 10.0.2.2 — SSH-туннель с Mac в эмулятор (Архитектура 9.8); выпускная — только https -->
+    <!-- Отладочные приёмники — только для adb: право DUMP есть у оболочки adb и нет у обычных приложений -->
     <application android:networkSecurityConfig="@xml/network_security_config">
-        <receiver android:name=".DebugAsr" android:exported="true" />
-        <receiver android:name=".DebugSay" android:exported="true" />
-        <receiver android:name=".DebugTool" android:exported="true" />
+        <receiver android:name=".DebugAsr" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".DebugSay" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".DebugTool" android:exported="true" android:permission="android.permission.DUMP" />
     </application>
 </manifest>

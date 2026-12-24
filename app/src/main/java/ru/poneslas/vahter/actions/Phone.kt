@@ -197,19 +197,22 @@ object Phone {
             .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
     }
 
+    /** Где телефон — только координаты, без похода в геокодер. Свежей точке (моложе получаса) верим, старую переспрашиваем (перелёт, поездка). */
+    @SuppressLint("MissingPermission")
+    suspend fun point(ctx: Context): Location? {
+        if (ctx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
+        val lm = ctx.getSystemService(LocationManager::class.java)
+        return listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+            ?.takeIf { System.currentTimeMillis() - it.time < 30 * 60_000 } ?: location(ctx)
+    }
+
     /**
      * Город и страна, где сейчас телефон, — чтобы понять, какой «аэропорт» или «вокзал» имеется в виду. Без точного адреса.
      * null — доступа к местоположению нет или телефон не знает, где он.
      */
-    @SuppressLint("MissingPermission")
     suspend fun city(ctx: Context): Triple<String, Double, Double>? {
-        if (ctx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
-        val lm = ctx.getSystemService(LocationManager::class.java)
-        // Последняя известная точка — мгновенно; свежую ждём, только если её нет или она старая.
-        val l = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
-            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
-            // Старой точке не верим (перелёт, поездка): старше получаса — спрашиваем свежую.
-            ?.takeIf { System.currentTimeMillis() - it.time < 30 * 60_000 } ?: location(ctx) ?: return null
+        val l = point(ctx) ?: return null
         val name = withTimeoutOrNull(5_000) {
             suspendCancellableCoroutine<String?> { c ->
                 runCatching {

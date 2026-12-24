@@ -31,7 +31,10 @@ import kotlin.math.sqrt
  * самых свежих файлов и не дольше [GEO_BUDGET_MS].
  */
 object Photos {
-    data class Item(val uri: Uri, val taken: Long, val album: String?, val name: String, val video: Boolean)
+    /** Строка галереи. Адрес файла строим по требованию: в большой галерее строк десятки тысяч, а нужны девять. */
+    data class Item(val id: Long, val taken: Long, val album: String?, val name: String, val video: Boolean) {
+        val uri: Uri get() = ContentUris.withAppendedId(if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+    }
 
     data class Query(
         val from: Long? = null,
@@ -86,14 +89,19 @@ object Photos {
         val base = if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val cols = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_MODIFIED,
             MediaStore.MediaColumns.BUCKET_DISPLAY_NAME, MediaStore.MediaColumns.DISPLAY_NAME)
-        // Дата съёмки бывает пустой (скриншоты, сохранённое из мессенджеров) — тогда берём дату файла; её отсеиваем уже в коде.
+        // Период отдаём базе, чтобы не перебирать всю галерею ради одного дня. Дата съёмки бывает пустой (скриншоты,
+        // сохранённое из мессенджеров) — тогда в счёт идёт дата файла; точную границу ещё раз проверяем в коде.
+        val lo = from ?: 0L; val hi = to ?: Long.MAX_VALUE / 2
+        val sel = if (from == null && to == null) null else
+            "(datetaken >= ? AND datetaken < ?) OR ((datetaken IS NULL OR datetaken <= 0) AND date_modified >= ? AND date_modified < ?)"
+        val args = if (sel == null) null else arrayOf(lo.toString(), hi.toString(), (lo / 1000).toString(), (hi / 1000 + 1).toString())
         val out = ArrayList<Item>()
-        ctx.contentResolver.query(base, cols, null, null, null)?.use { c ->
+        ctx.contentResolver.query(base, cols, sel, args, null)?.use { c ->
             while (c.moveToNext()) {
                 val taken = if (c.isNull(1) || c.getLong(1) <= 0) c.getLong(2) * 1000 else c.getLong(1)
                 if (from != null && taken < from) continue
                 if (to != null && taken >= to) continue
-                out += Item(ContentUris.withAppendedId(base, c.getLong(0)), taken, c.getString(3), c.getString(4) ?: "", video)
+                out += Item(c.getLong(0), taken, c.getString(3), c.getString(4) ?: "", video)
             }
         }
         return out
@@ -111,7 +119,7 @@ object Photos {
         private var loaded = false
         private val none = DoubleArray(0)
 
-        fun key(i: Item) = (if (i.video) "v" else "i") + i.uri.lastPathSegment + ":" + i.taken
+        fun key(i: Item) = (if (i.video) "v" else "i") + i.id + ":" + i.taken
 
         private fun file(ctx: Context) = File(ctx.cacheDir, "photo_geo.txt")
 
@@ -127,11 +135,13 @@ object Photos {
             }
         }
 
-        @Synchronized private fun save(ctx: Context) {
+        /** Дописываем только новое: переписывать весь файл после каждого поиска в большой галерее — мегабайты впустую. */
+        @Synchronized private fun append(ctx: Context, keys: Collection<String>) {
+            if (keys.isEmpty()) return
             runCatching {
-                val tmp = File(ctx.cacheDir, "photo_geo.tmp")
-                tmp.bufferedWriter().use { w -> map.forEach { (k, v) -> w.write(if (v.isEmpty()) k else "$k|${v[0]}|${v[1]}"); w.newLine() } }
-                tmp.renameTo(file(ctx))
+                java.io.FileWriter(file(ctx), true).buffered().use { w ->
+                    keys.forEach { k -> val v = map[k] ?: return@forEach; w.write(if (v.isEmpty()) k else "$k|${v[0]}|${v[1]}"); w.newLine() }
+                }
             }
         }
 
@@ -142,10 +152,16 @@ object Photos {
             if (todo.isNotEmpty()) {
                 val until = System.currentTimeMillis() + budgetMs
                 val gate = Semaphore(4)
-                todo.map { i -> async(Dispatchers.IO) { gate.withPermit {
-                    if (System.currentTimeMillis() < until) read(ctx, i)?.let { map[key(i)] = it }
-                } } }.awaitAll()
-                save(ctx)
+                val fresh = java.util.concurrent.ConcurrentLinkedQueue<String>()
+                try {
+                    todo.map { i -> async(Dispatchers.IO) { gate.withPermit {
+                        // Файл не открылся (битый, в корзине) — считаем «без геометки», иначе он съедает время при каждом поиске.
+                        if (System.currentTimeMillis() < until) { map[key(i)] = read(ctx, i) ?: none; fresh += key(i) }
+                    } } }.awaitAll()
+                } finally {
+                    // Поиск отменили на полпути — уже прочитанное не теряем.
+                    append(ctx, fresh)
+                }
             }
             items.mapNotNull { i -> map[key(i)]?.let { key(i) to it } }.toMap()
         }

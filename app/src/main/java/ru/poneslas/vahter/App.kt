@@ -1,5 +1,6 @@
 package ru.poneslas.vahter
 
+import kotlinx.coroutines.flow.first
 import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -117,8 +118,6 @@ class App : Application() {
         super.onCreate()
         instance = this
         secrets = Secrets(this)
-        ru.poneslas.vahter.actions.DndTimer.check(this)
-        ru.poneslas.vahter.actions.Reminders.restore(this)
         HermesBrain.debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         ru.poneslas.vahter.actions.Immich.debuggable = HermesBrain.debuggable
         Notifier.init(this)
@@ -133,7 +132,11 @@ class App : Application() {
         voice = Voice(this, scope)
         // Запись останавливаем сами: после hide() система микрофон не выключает.
         SheetEvents.onHide = { voice.cancel() }
-        voice.warmUp()
+        // Модель голоса грузим, только когда приложение или лист на экране: процесс теперь стартует и без экрана
+        // (будильник напоминания, перезагрузка телефона, запрос модели от Писаря) — там 172 МБ в памяти не нужны.
+        scope.launch { kotlinx.coroutines.flow.merge(appVisible, Sheet.visible).first { it }; voice.warmUp() }
+        // Сроки «Не беспокоить» и напоминаний — не на главном потоке.
+        scope.launch(Dispatchers.IO) { ru.poneslas.vahter.actions.DndTimer.check(this@App); ru.poneslas.vahter.actions.Reminders.restore(this@App) }
     }
 
     companion object {

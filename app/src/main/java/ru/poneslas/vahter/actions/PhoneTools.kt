@@ -138,6 +138,11 @@ class PhoneTools(
 
     private val s get() = settings
 
+    /** Нет доступа «Будильники и напоминания» — срок сработает с опозданием: строка с кнопкой, которая открывает этот доступ. */
+    private fun exactHint() {
+        if (!DndTimer.exact(context)) act("⏰", tr(R.string.act_exact_title), tr(R.string.act_exact_sub), tr(R.string.act_allow), "exactalarm", state = "fail")
+    }
+
     private suspend fun run(fn: String, a: JsonObject, policy: Policy): String = when (fn) {
         "alarm_set" -> {
             val (h, m) = Rules.hhmm(a.str("time")) ?: return err("bad_time", tr(R.string.act_alarm_time_format))
@@ -265,9 +270,10 @@ class PhoneTools(
                     Phone.parseIso(u)?.takeIf { !it.second }?.first ?: return err("bad_time", tr(R.string.act_dnd_until_format))
                 } ?: a.int("minutes")?.let { now + it.coerceIn(1, 7 * 1440) * 60_000L }
                 if (at != null && (at <= now + 30_000 || at > now + 7 * 86_400_000L)) return err("bad_time", tr(R.string.act_dnd_until_range))
-                Phone.dnd(context, on).fold(
+                if (at != null && !ask(policy, tr(R.string.act_dnd_on), tr(R.string.act_dnd_until, Phone.dayHm(at)))) declined
+                else Phone.dnd(context, on).fold(
                 { before ->
-                    at?.let { DndTimer.schedule(context, it) }
+                    at?.let { DndTimer.schedule(context, it); exactHint() }
                     val sameDay = at != null && Phone.dayHm(at).substringBeforeLast(',') == Phone.dayHm(now).substringBeforeLast(',')
                     val sub = at?.let { tr(R.string.act_dnd_until, if (sameDay) Phone.hm(it) else Phone.dayHm(it)) } ?: tr(R.string.conv_on_phone)
                     act("🌙", if (on) tr(R.string.act_dnd_on) else tr(R.string.act_dnd_off), sub, undo = tr(R.string.act_cancel), undoAction = "dnd:$before")
@@ -321,7 +327,8 @@ class PhoneTools(
                     report(FeedItem.Files(0, images = shown.map { it.uri.toString() }))
                     res(true) {
                         put("count", n); put("shown", shown.size); put("first", Phone.iso(first.taken)); put("last", Phone.iso(last.taken))
-                        put("albums", f.items.mapNotNull { it.album }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(3).joinToString(", ") { it.key })
+                        // Названия альбомов — личное: мозгу уходят, только если человек сам искал по альбому.
+                        if (q.album != null) put("albums", f.items.mapNotNull { it.album }.distinct().take(3).joinToString(", "))
                         if (q.byPlace && f.noGeo > 0) put("without_geotag", f.noGeo)
                         if (f.partial) put("note", tr(R.string.act_photos_partial))
                     }
@@ -334,7 +341,8 @@ class PhoneTools(
                 // Без этого доступа Android не даёт ни включить «без звука», ни вывести телефон из «Не беспокоить».
                 act("🔊", tr(R.string.act_dnd_no_access), tr(R.string.act_dnd_no_access_sub), tr(R.string.act_dnd_open_access), "dndaccess", state = "fail")
                 err("no_access", tr(R.string.act_dnd_no_access_long))
-            } else Phone.ringer(context, mode).fold(
+            } else if (!ask(policy, tr(when (mode) { "silent" -> R.string.act_ringer_silent; "vibrate" -> R.string.act_ringer_vibrate; else -> R.string.act_ringer_sound }), "")) declined
+            else Phone.ringer(context, mode).fold(
                 { before -> act("🔊", tr(when (mode) { "silent" -> R.string.act_ringer_silent; "vibrate" -> R.string.act_ringer_vibrate; else -> R.string.act_ringer_sound }), tr(R.string.conv_on_phone),
                       undo = tr(R.string.act_undo), undoAction = "ring:$before"); res(true) },
                 { err("ringer_failed", tr(R.string.act_ringer_failed)) })
@@ -347,6 +355,7 @@ class PhoneTools(
             val app = named ?: Music.byId(s().musicApp)?.takeIf { it in have } ?: have.singleOrNull()
             if (app == null && have.size > 1)
                 return res(false) { put("error", "choose_app"); put("options", have.joinToString(", ") { "${it.id} — ${it.title}" }); put("message", tr(R.string.act_music_choose)) }
+            if (!ask(policy, tr(R.string.act_music_title, q), app?.title ?: "")) return declined
             if (named != null && s().musicApp != named.id) App.instance.conversation.updateSettings { it.copy(musicApp = named.id) }
             if (app == null) Music.playAny(context, q).fold({ act("🎵", tr(R.string.act_music_title, q), tr(R.string.conv_on_phone)); res(true) }, { err("no_app", tr(R.string.act_music_no_app)) })
             else Music.play(context, app, q).fold(
@@ -365,6 +374,7 @@ class PhoneTools(
             else {
                 val r = Reminders.add(context, at, text)
                 act("🔔", tr(R.string.act_rem_title, whenText), text, at = at, undo = tr(R.string.act_cancel), undoAction = "rem:${r.id}")
+                exactHint()
                 res(true) { put("at", Phone.iso(at)); if (!DndTimer.exact(context)) put("note", tr(R.string.act_rem_inexact)) }
             }
         }
@@ -375,16 +385,30 @@ class PhoneTools(
         }
         "reminder_cancel" -> {
             val q = a.str("text")?.lowercase() ?: return err("no_text", tr(R.string.act_rem_need_text))
-            val found = Reminders.list(context).filter { r -> q.split(' ').filter { it.length > 2 }.any { r.text.lowercase().contains(it.take(5)) } }
-            val r = found.firstOrNull() ?: return err("not_found", tr(R.string.act_rem_not_found, q))
-            Reminders.remove(context, r.id)
-            act("🔔", tr(R.string.act_rem_cancelled), Phone.dayHm(r.at) + " · " + r.text)
-            res(true) { if (found.size > 1) put("note", tr(R.string.act_rem_ambiguous, found.size)) }
+            // Лучшее совпадение — где нашлось больше слов запроса; несколько одинаково подходящих — не гадаем, отдаём список мозгу.
+            val words = q.split(' ').filter { it.length > 2 }.map { it.take(5) }
+            val scored = Reminders.list(context).map { r -> r to words.count { r.text.lowercase().contains(it) } }.filter { it.second > 0 }
+            val best = scored.maxOfOrNull { it.second } ?: return err("not_found", tr(R.string.act_rem_not_found, q))
+            val top = scored.filter { it.second == best }.map { it.first }
+            if (top.size > 1) return res(false) { put("error", "ambiguous"); put("message", tr(R.string.act_rem_which)); put("candidates", top.joinToString("; ") { Phone.dayHm(it.at) + " — " + it.text }) }
+            val r = top.single()
+            if (!ask(policy, tr(R.string.act_rem_cancel_ask), Phone.dayHm(r.at) + " · " + r.text)) declined
+            else {
+                Reminders.remove(context, r.id)
+                act("🔔", tr(R.string.act_rem_cancelled), Phone.dayHm(r.at) + " · " + r.text, undo = tr(R.string.act_rem_restore), undoAction = "remadd:${r.at}:${r.text}")
+                res(true)
+            }
         }
         "city_get" -> {
-            // Без строки в ленте: это справка для мозга, а не действие. Уходит только город и страна, без адреса.
-            val c = Phone.city(context)
-            if (c == null) res(false) { put("error", "unknown"); put("message", tr(R.string.act_city_unknown)) } else res(true) { put("city", c.first) }
+            // Город — тоже местоположение: слушаемся настройки «Местоположение» (нельзя — молчим, спрашивать — спрашиваем),
+            // на заблокированном экране не отвечаем, а в ленте оставляем строку — человек видит, что ушло мозгу.
+            val unknown = res(false) { put("error", "unknown"); put("message", tr(R.string.act_city_unknown)) }
+            val loc = Registry.policy(settings(), "location.get")
+            if (loc == Policy.OFF || context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return unknown
+            if (loc == Policy.ASK && !confirm(tr(R.string.act_city_ask), tr(R.string.act_city_ask_sub))) return unknown
+            val c = Phone.city(context) ?: return unknown
+            act("📍", tr(R.string.act_city_title, c.first), tr(R.string.act_city_sub), state = "info")
+            res(true) { put("city", c.first) }
         }
         "route_open" -> {
             val to = a.str("to") ?: return err("no_to", tr(R.string.act_route_need_to))
@@ -397,15 +421,17 @@ class PhoneTools(
             if (!ask(policy, tr(R.string.act_route_title, to), app?.title ?: "")) declined
             else {
                 val from = a.str("from")
-                val fromLl = from?.let { Nav.geocode(context, it) }
-                val ll = Nav.geocode(context, to, around = fromLl)
+                // Google Карты и Waze ищут по тексту сами — для них телефон и геокодер не трогаем вовсе.
+                val needLl = app == null || !Nav.takesText(app)
+                val fromLl = if (needLl) from?.let { Nav.geocode(context, it) } else null
+                val ll = if (needLl) Nav.geocode(context, to, around = fromLl) else null
                 val look = a.bool("look") == true || from != null
                 val fromOk = from == null || (app != null && Nav.fromSupported(app, ll, fromLl))
                 // Названное приложение запоминаем: в следующий раз не спрашиваем (сменить — в настройках действий).
                 if (named != null && s().navApp != named.id) App.instance.conversation.updateSettings { it.copy(navApp = named.id) }
                 (if (app != null) Nav.open(context, app, to, ll, look, from.takeIf { fromOk }, fromLl) else Nav.openAny(context, to, ll)).fold(
                     { act("🧭", tr(if (look) R.string.act_route_look_title else R.string.act_route_title, if (from != null && fromOk) "$from → $to" else to), app?.title ?: tr(R.string.act_route_any))
-                      res(true) { app?.let { put("app", it.title) }; if (look) put("note", tr(R.string.act_route_look_note)); if (!fromOk) put("warning", tr(R.string.act_route_from_ignored, app?.title ?: "")); if (ll == null && app?.id != "google" && app?.id != "waze") put("note", tr(R.string.act_route_no_geo)) } },
+                      res(true) { app?.let { put("app", it.title) }; if (look) put("note", tr(R.string.act_route_look_note)); if (!fromOk) put("warning", tr(R.string.act_route_from_ignored, app?.title ?: "")); if (ll == null && needLl) put("warning_address", tr(R.string.act_route_no_geo)) } },
                     { err("no_app", tr(R.string.act_route_failed)) })
             }
         }
@@ -431,15 +457,16 @@ class PhoneTools(
                 } else {
                     // Поиск по смыслу отдаёт от самых похожих к менее похожим — показываем первые девять как есть.
                     val shown = f.items.take(9)
-                    val paths = Immich.previews(link, shown, ru.poneslas.vahter.media.Attachments.brainDir(context))
+                    val paths = kotlinx.coroutines.withTimeoutOrNull(25_000) { Immich.previews(link, shown, ru.poneslas.vahter.media.Attachments.brainDir(context)) }.orEmpty()
                     val videos = f.items.count { it.video }
-                    val title = tr(if (videos == 0) R.string.act_photos_found else if (videos == n) R.string.act_photos_found_video else R.string.act_photos_found_mixed, n)
+                    val title = tr(if (videos == 0) R.string.act_photos_found else if (videos == n) R.string.act_photos_found_video else R.string.act_photos_found_mixed, n).let { if (f.more) tr(R.string.act_cloud_more, it) else it }
                     val dates = f.items.map { it.taken.take(10) }.filter { it.isNotEmpty() }.sorted()
                     act("🖼", title, listOfNotNull(tr(R.string.act_cloud_where), listOfNotNull(query, person).joinToString(" · ").ifEmpty { null }).joinToString(" · "),
                         tr(R.string.ui_open), "url:" + Immich.pageUrl(link, shown.first().id), state = "info")
                     if (paths.isNotEmpty()) report(FeedItem.Files(0, images = paths))
                     res(true) {
                         put("count", n); put("shown", paths.size)
+                        if (f.more) put("more", tr(R.string.act_cloud_more_note))
                         dates.firstOrNull()?.let { put("first", it) }; dates.lastOrNull()?.let { put("last", it) }
                         put("places", f.items.mapNotNull { it.place }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(3).joinToString("; ") { it.key })
                         if (!query.isNullOrBlank()) put("note", tr(R.string.act_cloud_smart_note))

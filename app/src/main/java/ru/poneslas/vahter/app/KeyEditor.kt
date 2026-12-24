@@ -61,10 +61,12 @@ class KeyCtl(val brain: BrainDesc) {
     /** Итог одной строкой: true — подключено (text = «отвечает за 0,4 с»), false — что не так. */
     var status by mutableStateOf<Pair<Boolean, String>?>(null)
     val canCheck get() = !checking && key.length > 10
-    fun connect(scope: CoroutineScope, onDone: (() -> Unit)? = null) {
-        if (!canCheck) return
+    fun connect(scope: CoroutineScope, onDone: (() -> Unit)? = null) = connect(scope, key, onDone)
+
+    /** [k] — проверяемый ключ: из поля или взятый у Писаря (тот в поле не показываем вовсе). */
+    private fun connect(scope: CoroutineScope, k: String, onDone: (() -> Unit)?) {
+        if (checking || k.length <= 10) return
         val app = App.instance
-        val k = key
         checking = true; status = null
         scope.launch {
             val r = withContext(Dispatchers.IO) { app.apiBrain(brain).check(k) }
@@ -84,8 +86,7 @@ class KeyCtl(val brain: BrainDesc) {
         scope.launch {
             val k = withContext(Dispatchers.IO) { PisarLink.brainKey(App.instance, brain.id) }
             if (k.isNullOrBlank()) { inPisar = false; status = false to tr(R.string.key_pisar_gone); return@launch }
-            key = k.trim()
-            connect(scope, onDone)
+            connect(scope, k.trim(), onDone)
         }
     }
 }

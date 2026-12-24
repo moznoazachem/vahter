@@ -363,7 +363,7 @@ private fun Thumb(path: String, side: Int, modifier: Modifier) {
     val bmp by produceState<Result<ImageBitmap?>?>(null, path) {
         value = Result.success(withContext(Dispatchers.IO) {
             // Кадр из галереи телефона (поиск по фото) — готовая миниатюра системы; свой файл — читаем сами.
-            if (path.startsWith("content://")) runCatching { ctx.contentResolver.loadThumbnail(android.net.Uri.parse(path), android.util.Size(side, side), null) }.getOrNull()?.asImageBitmap()
+            if (path.startsWith("content://")) runCatching { ctx.contentResolver.loadThumbnail(android.net.Uri.parse(path), android.util.Size(minOf(side, 320), minOf(side, 320)), null) }.getOrNull()?.asImageBitmap()
             else Attachments.thumb(path, side)?.asImageBitmap()
         })
     }
