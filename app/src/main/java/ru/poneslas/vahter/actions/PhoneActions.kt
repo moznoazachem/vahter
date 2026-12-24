@@ -19,12 +19,14 @@ object PhoneActions {
         context.startActivity(intent)
     }
 
-    fun setAlarm(context: Context, hour: Int, minute: Int, label: String? = null): Result<Unit> = runCatching {
+    /** [days] — дни повтора (java.util.Calendar.MONDAY…); пусто — один раз. */
+    fun setAlarm(context: Context, hour: Int, minute: Int, label: String? = null, days: List<Int> = emptyList()): Result<Unit> = runCatching {
         val intent = Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, hour)
             .putExtra(AlarmClock.EXTRA_MINUTES, minute)
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (days.isNotEmpty()) intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
         if (label != null) intent.putExtra(AlarmClock.EXTRA_MESSAGE, label)
         context.startActivity(intent)
     }

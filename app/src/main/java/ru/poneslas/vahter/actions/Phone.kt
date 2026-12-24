@@ -142,6 +142,16 @@ object Phone {
         (before * 100 / max) to (target * 100 / max)
     }
 
+    /** Режим звонка: sound | vibrate | silent. Возвращает прежний режим — для «Отменить». «Без звука» требует доступа к «Не беспокоить». */
+    fun ringer(ctx: Context, mode: String): Result<Int> = runCatching {
+        val am = ctx.getSystemService(AudioManager::class.java)
+        val before = am.ringerMode
+        am.ringerMode = when (mode) { "silent" -> AudioManager.RINGER_MODE_SILENT; "vibrate" -> AudioManager.RINGER_MODE_VIBRATE; else -> AudioManager.RINGER_MODE_NORMAL }
+        before
+    }
+
+    fun ringerRaw(ctx: Context, mode: Int) = runCatching { ctx.getSystemService(AudioManager::class.java).ringerMode = mode }
+
     fun volumeRaw(ctx: Context, stream: String, percent: Int) = runCatching {
         val am = ctx.getSystemService(AudioManager::class.java); val s = streams[stream] ?: AudioManager.STREAM_MUSIC
         am.setStreamVolume(s, (percent * am.getStreamMaxVolume(s) + 50) / 100, 0)

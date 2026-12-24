@@ -531,6 +531,8 @@ class Conversation(
             "alarms" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_ALARMS)).isSuccess
             "perm" -> { Launch.askPermissions(context, a.removePrefix("perm:").split(",")); true }
             "dndaccess" -> P.openDndAccess(context).isSuccess
+            "ring" -> P.ringerRaw(context, parts[1].toInt()).isSuccess
+            "rem" -> ru.poneslas.vahter.actions.Reminders.remove(context, parts[1].toInt())
             "url" -> Launch.activity(context, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(a.removePrefix("url:")))).isSuccess
             "photo" -> Launch.openMedia(context, a.removePrefix("photo:")).isSuccess
             "map" -> P.openMap(context, parts[1].toDouble(), parts[2].toDouble(), parts.drop(3).joinToString(":")).isSuccess

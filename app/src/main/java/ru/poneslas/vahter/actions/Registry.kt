@@ -44,13 +44,15 @@ object Registry {
     val all = listOf(
         Tool("alarm.set", tr(R.string.reg_alarm_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("alarm_set", "alarm_dismiss", "alarm_next"), safe = true, icon = Ic.alarm, sub = tr(R.string.reg_alarm_sub)),
         Tool("timer.set", tr(R.string.reg_timer_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("timer_set", "timer_stop"), safe = true, icon = Ic.timer, sub = tr(R.string.reg_timer_sub)),
+        Tool("reminder.set", tr(R.string.reg_reminder), tr(R.string.reg_group_clock), Policy.AUTO, listOf("reminder_set", "reminder_list", "reminder_cancel"),
+            perms = listOf(Manifest.permission.POST_NOTIFICATIONS), icon = Ic.bell, sub = tr(R.string.reg_reminder_sub)),
         Tool("calendar.query", tr(R.string.reg_cal_query), tr(R.string.reg_group_calendar), Policy.AUTO, listOf("calendar_query"), perms = listOf(Manifest.permission.READ_CALENDAR), icon = Ic.cal),
         Tool("calendar.add", tr(R.string.reg_cal_edit), tr(R.string.reg_group_calendar), Policy.ASK, listOf("calendar_add", "calendar_delete"),
             perms = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), icon = Ic.cal),
         Tool("torch.set", tr(R.string.reg_torch), tr(R.string.reg_group_phone), Policy.AUTO, listOf("torch_set"), safe = true, icon = Ic.torch),
-        Tool("volume.set", tr(R.string.reg_volume), tr(R.string.reg_group_phone), Policy.AUTO, listOf("volume_set"), icon = Ic.vol),
+        Tool("volume.set", tr(R.string.reg_volume), tr(R.string.reg_group_phone), Policy.AUTO, listOf("volume_set", "ringer_set"), icon = Ic.vol, sub = tr(R.string.reg_volume_sub)),
         Tool("dnd.set", tr(R.string.phone_screen_dnd), tr(R.string.reg_group_phone), Policy.AUTO, listOf("dnd_set"), special = "dnd", icon = Ic.dnd),
-        Tool("media.control", tr(R.string.reg_media), tr(R.string.reg_group_phone), Policy.AUTO, listOf("media_control"), icon = Ic.music, sub = tr(R.string.reg_media_sub)),
+        Tool("media.control", tr(R.string.reg_media), tr(R.string.reg_group_phone), Policy.AUTO, listOf("media_control", "music_play"), icon = Ic.music, sub = tr(R.string.reg_media_sub)),
         Tool("location.get", tr(R.string.phone_screen_location), tr(R.string.reg_group_phone), Policy.ASK, listOf("location_get"),
             perms = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), icon = Ic.pin),
         Tool("photos.search", tr(R.string.reg_photos), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_search"),
@@ -58,6 +60,7 @@ object Registry {
             icon = Ic.image, sub = tr(R.string.reg_photos_sub)),
         Tool("photos.cloud", tr(R.string.reg_photos_cloud), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_cloud_search"), icon = Ic.image, hidden = true),
         Tool("app.open", tr(R.string.reg_app_open), tr(R.string.reg_group_apps), Policy.AUTO, listOf("app_open", "settings_open"), icon = Ic.apps, sub = tr(R.string.reg_app_sub)),
+        Tool("nav.route", tr(R.string.reg_route), tr(R.string.reg_group_apps), Policy.AUTO, listOf("route_open"), icon = Ic.pin, sub = tr(R.string.reg_route_sub)),
         Tool("call.dial", tr(R.string.reg_call), tr(R.string.reg_group_apps), Policy.ASK, listOf("call_dial"), perms = listOf(Manifest.permission.READ_CONTACTS), icon = Ic.phone),
         Tool("message.draft", tr(R.string.reg_message), tr(R.string.reg_group_apps), Policy.ASK, listOf("message_draft"),
             perms = listOf(Manifest.permission.READ_CONTACTS), alwaysAsk = true, icon = Ic.msg),
@@ -79,6 +82,7 @@ object Registry {
         Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR -> tr(R.string.reg_group_calendar)
         Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION -> tr(R.string.phone_screen_location)
         Manifest.permission.READ_CONTACTS -> tr(R.string.reg_contacts)
+        Manifest.permission.POST_NOTIFICATIONS -> tr(R.string.reg_notifications)
         Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.ACCESS_MEDIA_LOCATION -> tr(R.string.reg_photos)
         else -> p.substringAfterLast('.')
     }

@@ -323,6 +323,30 @@ fun ActionsPage(a: MainActivity) {
                     })
                 }
             }
+            // Каким приложением прокладывать маршрут: выбранное или «спросит при первом маршруте».
+            if (g == tr(R.string.reg_group_apps)) {
+                if (Registry.policy(state.settings, "nav.route") != Policy.OFF) {
+                val have = ru.poneslas.vahter.actions.Nav.installed(a)
+                val cur = ru.poneslas.vahter.actions.Nav.byId(state.settings.navApp)?.takeIf { it in have }
+                Item(tr(R.string.nav_app), cur?.title ?: tr(if (have.size > 1) R.string.nav_app_ask else if (have.size == 1) R.string.nav_app_single else R.string.nav_app_none, have.firstOrNull()?.title ?: ""),
+                    chevron = have.size > 1, onClick = if (have.size > 1) ({
+                        a.choose(MainActivity.ChoiceDialog(tr(R.string.nav_app), listOf("" to tr(R.string.nav_app_ask_opt)) + have.map { it.id to it.title }, cur?.id ?: "") { v ->
+                            app.conversation.updateSettings { it.copy(navApp = v) }
+                        })
+                    }) else null)
+                }
+                // Где включать музыку по названию — та же логика.
+                if (Registry.policy(state.settings, "media.control") != Policy.OFF) {
+                    val mHave = ru.poneslas.vahter.actions.Music.installed(a)
+                    val mCur = ru.poneslas.vahter.actions.Music.byId(state.settings.musicApp)?.takeIf { it in mHave }
+                    Item(tr(R.string.music_app), mCur?.title ?: tr(if (mHave.size > 1) R.string.music_app_ask else if (mHave.size == 1) R.string.nav_app_single else R.string.music_app_none, mHave.firstOrNull()?.title ?: ""),
+                        chevron = mHave.size > 1, onClick = if (mHave.size > 1) ({
+                            a.choose(MainActivity.ChoiceDialog(tr(R.string.music_app), listOf("" to tr(R.string.music_app_ask_opt)) + mHave.map { it.id to it.title }, mCur?.id ?: "") { v ->
+                                app.conversation.updateSettings { it.copy(musicApp = v) }
+                            })
+                        }) else null)
+                }
+            }
             }
         }
         Group(tr(R.string.actions_lock_h)) {

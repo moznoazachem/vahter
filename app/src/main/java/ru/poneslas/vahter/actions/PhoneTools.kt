@@ -54,7 +54,13 @@ class PhoneTools(
 
     private val base get() = listOf(
         spec("alarm_set", tr(R.string.act_alarm_set_desc),
-            """"time":{"type":"string","description":"ЧЧ:ММ, 24 часа"},"label":{"type":"string","description":"Подпись, до 40 символов"}""", "\"time\""),
+            """"time":{"type":"string","description":"ЧЧ:ММ, 24 часа"},"label":{"type":"string","description":"Подпись, до 40 символов"},"days":{"type":"array","items":{"type":"string","enum":["mon","tue","wed","thu","fri","sat","sun"]},"description":"Дни повтора: по будням — mon…fri, каждый день — все семь. Не указывай для разового будильника"}""", "\"time\""),
+        spec("reminder_set", tr(R.string.act_rem_set_desc),
+            """"text":{"type":"string","description":"О чём напомнить, коротко"},"at":{"type":"string","description":"Когда: ГГГГ-ММ-ДДTЧЧ:ММ"},"minutes":{"type":"integer","description":"Или через сколько минут"}""", "\"text\""),
+        spec("reminder_list", tr(R.string.act_rem_list_desc), ""),
+        spec("reminder_cancel", tr(R.string.act_rem_cancel_desc), """"text":{"type":"string","description":"Слова из напоминания"}""", "\"text\""),
+        spec("route_open", tr(R.string.act_route_desc),
+            """"to":{"type":"string","description":"Куда: адрес или место, с городом, если он известен"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"}""", "\"to\""),
         spec("alarm_dismiss", tr(R.string.act_alarm_off_desc),
             """"time":{"type":"string","description":"ЧЧ:ММ — только если человек сам назвал время будильника"},"label":{"type":"string"}"""),
         spec("alarm_next", tr(R.string.act_alarm_next_desc), ""),
@@ -72,6 +78,9 @@ class PhoneTools(
         spec("volume_set", tr(R.string.act_volume_desc),
             """"stream":{"type":"string","enum":["media","ring","alarm","notification"],"description":"media — музыка и видео"},"percent":{"type":"integer","description":"0–100"},"step":{"type":"integer","description":"+1 громче, −1 тише"}""",
             "\"stream\""),
+        spec("ringer_set", tr(R.string.act_ringer_desc), """"mode":{"type":"string","enum":["sound","vibrate","silent"]}""", "\"mode\""),
+        spec("music_play", tr(R.string.act_music_desc),
+            """"query":{"type":"string","description":"Что включить: исполнитель, песня, альбом или настроение — как сказал человек"},"app":{"type":"string","enum":[${Music.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, где включить"}""", "\"query\""),
         spec("dnd_set", tr(R.string.act_dnd_desc),
             """"on":{"type":"boolean"},"until":{"type":"string","description":"ГГГГ-ММ-ДДTЧЧ:ММ — когда выключить самому («до 9 утра»)"},"minutes":{"type":"integer","description":"На сколько минут включить («на два часа» — 120)"}""", "\"on\""),
         spec("media_control", tr(R.string.act_media_desc),
@@ -126,16 +135,28 @@ class PhoneTools(
     private fun clock(sec: Int) = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
     private val declined get() = err("declined_by_user", tr(R.string.act_user_declined))
 
+    private val s get() = settings
+
     private suspend fun run(fn: String, a: JsonObject, policy: Policy): String = when (fn) {
         "alarm_set" -> {
             val (h, m) = Rules.hhmm(a.str("time")) ?: return err("bad_time", tr(R.string.act_alarm_time_format))
             val label = a.str("label")?.take(40)
             val title = "%d:%02d".format(h, m)
-            if (!ask(policy, tr(R.string.act_alarm_set_title, title), label ?: "")) declined
-            else PhoneActions.setAlarm(context, h, m, label).fold(
+            val order = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+            val dayIds = (a["days"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }?.filter { it in order }?.distinct()?.sortedBy { order.indexOf(it) }.orEmpty()
+            val cal = listOf(java.util.Calendar.MONDAY, java.util.Calendar.TUESDAY, java.util.Calendar.WEDNESDAY, java.util.Calendar.THURSDAY, java.util.Calendar.FRIDAY, java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY)
+            val repeat = when {
+                dayIds.isEmpty() -> null
+                dayIds.size == 7 -> tr(R.string.act_alarm_daily)
+                dayIds == order.take(5) -> tr(R.string.act_alarm_weekdays)
+                dayIds == order.drop(5) -> tr(R.string.act_alarm_weekend)
+                else -> dayIds.joinToString(", ") { tr(R.string.act_alarm_day_names).split(",")[order.indexOf(it)] }
+            }
+            if (!ask(policy, tr(R.string.act_alarm_set_title, title), listOfNotNull(repeat, label).joinToString(" · "))) declined
+            else PhoneActions.setAlarm(context, h, m, label, dayIds.map { cal[order.indexOf(it)] }).fold(
                 { val at = Phone.nextOccurrence(h, m)
-                  act("⏰", tr(R.string.conv_alarm_set, title), listOfNotNull(label, tr(R.string.conv_on_phone)).joinToString(" · "), tr(R.string.conv_open_alarms), "alarms", at = at)
-                  res(true) { put("rings_in", Phone.inText(at - System.currentTimeMillis())) } },
+                  act("⏰", tr(R.string.conv_alarm_set, title), listOfNotNull(repeat, label, tr(R.string.conv_on_phone)).joinToString(" · "), tr(R.string.conv_open_alarms), "alarms", at = at.takeIf { repeat == null })
+                  res(true) { if (repeat == null) put("rings_in", Phone.inText(at - System.currentTimeMillis())) else put("repeats", repeat) } },
                 { act("⏰", tr(R.string.conv_alarm_failed, title), tr(R.string.conv_clock_silent), state = "fail"); err("clock_unavailable", tr(R.string.conv_clock_silent)) })
         }
         "alarm_dismiss" -> {
@@ -304,6 +325,77 @@ class PhoneTools(
                         if (f.partial) put("note", tr(R.string.act_photos_partial))
                     }
                 }
+            }
+        }
+        "ringer_set" -> {
+            val mode = a.str("mode")?.takeIf { it in listOf("sound", "vibrate", "silent") } ?: return err("bad_mode", tr(R.string.act_ringer_bad))
+            if (!Phone.dndGranted(context)) {
+                // Без этого доступа Android не даёт ни включить «без звука», ни вывести телефон из «Не беспокоить».
+                act("🔊", tr(R.string.act_dnd_no_access), tr(R.string.act_dnd_no_access_sub), tr(R.string.act_dnd_open_access), "dndaccess", state = "fail")
+                err("no_access", tr(R.string.act_dnd_no_access_long))
+            } else Phone.ringer(context, mode).fold(
+                { before -> act("🔊", tr(when (mode) { "silent" -> R.string.act_ringer_silent; "vibrate" -> R.string.act_ringer_vibrate; else -> R.string.act_ringer_sound }), tr(R.string.conv_on_phone),
+                      undo = tr(R.string.act_undo), undoAction = "ring:$before"); res(true) },
+                { err("ringer_failed", tr(R.string.act_ringer_failed)) })
+        }
+        "music_play" -> {
+            val q = a.str("query") ?: return err("no_query", tr(R.string.act_music_need_query))
+            val have = Music.installed(context)
+            val named = Music.byId(a.str("app"))
+            if (named != null && named !in have) return err("not_installed", tr(R.string.act_route_not_installed, named.title))
+            val app = named ?: Music.byId(s().musicApp)?.takeIf { it in have } ?: have.singleOrNull()
+            if (app == null && have.size > 1)
+                return res(false) { put("error", "choose_app"); put("options", have.joinToString(", ") { "${it.id} — ${it.title}" }); put("message", tr(R.string.act_music_choose)) }
+            if (named != null && s().musicApp != named.id) App.instance.conversation.updateSettings { it.copy(musicApp = named.id) }
+            if (app == null) Music.playAny(context, q).fold({ act("🎵", tr(R.string.act_music_title, q), tr(R.string.conv_on_phone)); res(true) }, { err("no_app", tr(R.string.act_music_no_app)) })
+            else Music.play(context, app, q).fold(
+                { playing -> act("🎵", tr(R.string.act_music_title, q), app.title + if (playing) "" else " · " + tr(R.string.act_music_search_only))
+                  res(true) { put("app", app.title); if (!playing) put("note", tr(R.string.act_music_search_note, app.title)) } },
+                { err("no_app", tr(R.string.act_music_failed, app.title)) })
+        }
+        "reminder_set" -> {
+            val text = a.str("text")?.take(200) ?: return err("no_text", tr(R.string.act_rem_need_text))
+            val now = System.currentTimeMillis()
+            val at = a.str("at")?.let { Phone.parseIso(it)?.takeIf { p -> !p.second }?.first ?: return err("bad_time", tr(R.string.act_rem_time_format)) }
+                ?: a.int("minutes")?.let { now + it.coerceIn(1, 366 * 1440) * 60_000L } ?: return err("bad_time", tr(R.string.act_rem_time_format))
+            if (at <= now + 20_000) return err("bad_time", tr(R.string.act_rem_past))
+            val whenText = if (Phone.dayHm(at).substringBeforeLast(',') == Phone.dayHm(now).substringBeforeLast(',')) Phone.hm(at) else Phone.dayHm(at)
+            if (!ask(policy, tr(R.string.act_rem_title, whenText), text)) declined
+            else {
+                val r = Reminders.add(context, at, text)
+                act("🔔", tr(R.string.act_rem_title, whenText), text, at = at, undo = tr(R.string.act_cancel), undoAction = "rem:${r.id}")
+                res(true) { put("at", Phone.iso(at)); if (!DndTimer.exact(context)) put("note", tr(R.string.act_rem_inexact)) }
+            }
+        }
+        "reminder_list" -> {
+            val l = Reminders.list(context)
+            act("🔔", if (l.isEmpty()) tr(R.string.act_rem_none) else tr(R.string.act_rem_count, l.size), l.firstOrNull()?.let { Phone.dayHm(it.at) + " · " + it.text } ?: "", state = "info")
+            buildJsonObject { put("ok", true); put("reminders", buildJsonArray { l.forEach { add(buildJsonObject { put("at", Phone.iso(it.at)); put("text", it.text) }) } }) }.toString()
+        }
+        "reminder_cancel" -> {
+            val q = a.str("text")?.lowercase() ?: return err("no_text", tr(R.string.act_rem_need_text))
+            val found = Reminders.list(context).filter { r -> q.split(' ').filter { it.length > 2 }.any { r.text.lowercase().contains(it.take(5)) } }
+            val r = found.firstOrNull() ?: return err("not_found", tr(R.string.act_rem_not_found, q))
+            Reminders.remove(context, r.id)
+            act("🔔", tr(R.string.act_rem_cancelled), Phone.dayHm(r.at) + " · " + r.text)
+            res(true) { if (found.size > 1) put("note", tr(R.string.act_rem_ambiguous, found.size)) }
+        }
+        "route_open" -> {
+            val to = a.str("to") ?: return err("no_to", tr(R.string.act_route_need_to))
+            val have = Nav.installed(context)
+            val named = Nav.byId(a.str("app"))
+            if (named != null && named !in have) return err("not_installed", tr(R.string.act_route_not_installed, named.title))
+            val app = named ?: Nav.byId(s().navApp)?.takeIf { it in have } ?: have.singleOrNull()
+            if (app == null && have.size > 1)
+                return res(false) { put("error", "choose_app"); put("options", have.joinToString(", ") { "${it.id} — ${it.title}" }); put("message", tr(R.string.act_route_choose)) }
+            if (!ask(policy, tr(R.string.act_route_title, to), app?.title ?: "")) declined
+            else {
+                val ll = Nav.geocode(context, to)
+                // Названное приложение запоминаем: в следующий раз не спрашиваем (сменить — в настройках действий).
+                if (named != null && s().navApp != named.id) App.instance.conversation.updateSettings { it.copy(navApp = named.id) }
+                (if (app != null) Nav.open(context, app, to, ll) else Nav.openAny(context, to, ll)).fold(
+                    { act("🧭", tr(R.string.act_route_title, to), app?.title ?: tr(R.string.act_route_any)); res(true) { app?.let { put("app", it.title) }; if (ll == null) put("note", tr(R.string.act_route_no_geo)) } },
+                    { err("no_app", tr(R.string.act_route_failed)) })
             }
         }
         "photos_cloud_search" -> {

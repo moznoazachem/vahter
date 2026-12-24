@@ -39,6 +39,20 @@
         <package android:name="ru.gigapisar" />
         <package android:name="ru.gigapisar.dev" />
         <package android:name="org.telegram.messenger" />
+        <!-- Навигаторы для маршрута (actions/Nav.kt) -->
+        <package android:name="ru.yandex.yandexnavi" />
+        <package android:name="ru.yandex.yandexmaps" />
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.waze" />
+        <package android:name="ru.dublgis.dgismobile" />
+        <!-- Музыка по запросу (actions/Music.kt) -->
+        <package android:name="ru.yandex.music" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.uma.musicvk" />
+        <package android:name="com.zvooq.openplay" />
+        <package android:name="com.apple.android.music" />
+        <intent><action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" /></intent>
         <package android:name="com.whatsapp" />
         <intent><action android:name="android.intent.action.DISMISS_ALARM" /></intent>
         <intent><action android:name="android.intent.action.DISMISS_TIMER" /></intent>
@@ -80,6 +94,7 @@
         </activity>
 
         <!-- Помощник: сервис, сессия и заглушка распознавания (без неё роль слетает при обновлении) -->
+        <receiver android:name=".actions.RemindFire" android:exported="false" />
         <receiver android:name=".actions.DndOff" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

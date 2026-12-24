@@ -53,5 +53,9 @@ object DndTimer {
 
 /** Срок «Не беспокоить» вышел или телефон перезагрузился. Снаружи не вызывается. */
 class DndOff : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = DndTimer.check(context.applicationContext)
+    override fun onReceive(context: Context, intent: Intent) {
+        DndTimer.check(context.applicationContext)
+        // Тот же приёмник ловит перезагрузку телефона — заодно поставить заново напоминания.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Reminders.restore(context.applicationContext)
+    }
 }
