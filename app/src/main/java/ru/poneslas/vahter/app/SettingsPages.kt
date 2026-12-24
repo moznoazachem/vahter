@@ -301,9 +301,20 @@ fun ActionsPage(a: MainActivity) {
             Banner(tr(R.string.actions_blocked, t.title, Registry.specialTitle(t.special!!)),
                 actions = listOf(tr(R.string.actions_fix) to { Phone.openDndAccess(a); Unit }))
         }
-        Registry.groups.forEach { g ->
-            Group(g) {
-            Registry.listed.filter { it.group == g }.forEach { t ->
+        // Сначала то, что телефон делает сам; ниже — то, чему нужен мозг, и переход к его подключению, если его нет.
+        val keyV by app.keyVersion.collectAsState()
+        val brain = Brains.byId(state.current.brain)
+        val connected = remember(keyV, brain.id, state.settings.hermesUrl) { if (brain.kind == BrainDesc.Kind.API) app.hasKey(brain.id) else app.hermesLink() != null }
+        val sections = listOf(tr(R.string.actions_local_h) to Registry.listed.filter { it.id in Registry.local }) +
+            Registry.groups.map { g -> g to Registry.listed.filter { it.group == g && it.id !in Registry.local } }
+        sections.forEachIndexed { si, (g, tools) ->
+            if (si == 1) {
+                Section(tr(R.string.actions_brain_h))
+                if (!connected) Banner(tr(R.string.actions_brain_off), actions = listOf(tr(R.string.ui_connect) to { a.go(if (brain.kind == BrainDesc.Kind.API) "brain:${brain.id}" else "hermes") }))
+                else MNote(tr(R.string.actions_brain_on, brain.title), Modifier.padding(start = 32.dp, end = 22.dp))
+            }
+            if (tools.isNotEmpty()) Group(g) {
+            tools.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 val miss = Registry.missing(a, t)
                 // подпись — одной строкой: что входит в действие; нет доступа — что сделать
@@ -312,9 +323,7 @@ fun ActionsPage(a: MainActivity) {
                     t.special != null -> tr(R.string.actions_row_denied)
                     else -> tr(R.string.actions_row_later)
                 }
-                // Перед подписью — где выполняется: простые команды телефон понимает сам, остальным нужен мозг.
-                val where = tr(if (t.id in Registry.local) R.string.actions_on_phone else R.string.actions_via_brain)
-                val sub = if (what == null) where else "$where · $what"
+                val sub = what
                 // «Маршрут» и «Музыка»: одна строка и одно окно — каким приложением, или «не разрешено».
                 val appsOf: List<Pair<String, String>>? = when (t.id) {
                     "nav.route" -> remember(r) { ru.poneslas.vahter.actions.Nav.installed(a).map { it.id to it.title } }
@@ -331,7 +340,7 @@ fun ActionsPage(a: MainActivity) {
                         appsOf.isEmpty() -> tr(if (nav) R.string.nav_app_none else R.string.music_app_none)
                         else -> tr(if (nav) R.string.nav_app_ask else R.string.music_app_ask)
                     }
-                    Item(t.title, if (label == null) where else "$where · $label", trailing = if (p == Policy.AUTO) null else policyWord(p),
+                    Item(t.title, label, trailing = if (p == Policy.AUTO) null else policyWord(p),
                         trailingColor = if (p == Policy.ASK) Ink.local else Ink.danger, icon = t.icon, minHeight = 52.dp) {
                         val opts = appsOf + (if (appsOf.size > 1) listOf("" to tr(if (nav) R.string.nav_app_ask_opt else R.string.music_app_ask_opt)) else emptyList()) +
                             (if (appsOf.isEmpty()) listOf("" to tr(R.string.actions_policy_auto)) else emptyList()) + listOf("OFF" to tr(R.string.actions_policy_off))
