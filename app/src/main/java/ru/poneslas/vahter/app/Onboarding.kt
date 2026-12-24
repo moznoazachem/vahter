@@ -112,7 +112,7 @@ fun Onboarding(activity: MainActivity, start: Int = 0, onDone: () -> Unit) {
     val installed by app.voice.installed.collectAsState()
     val mic = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val st = setupState(activity)
-    val key = rememberKeyCtl(Brains.deepseek)
+    val key = rememberKeyCtl(Brains.api)
     val scope = rememberCoroutineScope()
     val next: () -> Unit = { if (step >= steps - 1) onDone() else step += 1 }
     val back: () -> Unit = { if (step > 0) step -= 1 }

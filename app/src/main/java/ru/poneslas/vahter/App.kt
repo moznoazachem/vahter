@@ -1,5 +1,6 @@
 package ru.poneslas.vahter
 
+import ru.poneslas.vahter.core.Provider
 import kotlinx.coroutines.flow.first
 import android.app.Application
 import kotlinx.coroutines.CoroutineScope
@@ -62,7 +63,15 @@ class App : Application() {
     private val fakeHermes = FakeBrain { tr(R.string.hermes_no_link) }
     private val apiBrains = mutableMapOf<String, ApiBrain>()
 
-    fun apiBrain(d: BrainDesc) = apiBrains.getOrPut(d.id) { ApiBrain(d, { secrets.get("key:${d.id}") }) }
+    fun apiBrain(d: BrainDesc) = apiBrains.getOrPut(d.url + "|" + d.model) { ApiBrain(d, { secrets.get("key:${d.id}") }) }
+
+    /** Подключить мозг по ключу: сервис, адрес (только у своего сервера), модель и сам ключ. Сначала описание, потом настройки — экран перечитает уже новое. */
+    fun setApiBrain(p: Provider, url: String, model: String, key: String) {
+        val s = conversation.state.value.settings.copy(brainService = p.id, brainUrl = if (p.custom) url else "", brainModel = model)
+        Brains.use(s)
+        conversation.updateSettings { it.copy(brainService = s.brainService, brainUrl = s.brainUrl, brainModel = s.brainModel) }
+        setKey(Brains.API, key)
+    }
 
     /** Hermes: адрес — в настройках, ключ телефона — в Keystore; сессии режимов — в разговоре (Архитектура 9.0). */
     val hermesBrain: HermesBrain by lazy {
@@ -129,6 +138,7 @@ class App : Application() {
         // Уборка вложений: при запуске и после каждой перемены (тише 5 с) — стёртое из разговора стирается и с телефона.
         conversation.state.map { it.saved }.distinctUntilChanged { a, b -> a === b }.debounce(5_000)
             .onEach { s -> withContext(Dispatchers.IO) { runCatching { Attachments.sweep(this@App, s.files()) } } }.launchIn(scope)
+        Brains.use(conversation.state.value.settings)
         voice = Voice(this, scope)
         // Запись останавливаем сами: после hide() система микрофон не выключает.
         SheetEvents.onHide = { voice.cancel() }

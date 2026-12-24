@@ -1,5 +1,6 @@
 package ru.poneslas.vahter.brain
 
+import kotlinx.serialization.json.JsonPrimitive
 import ru.poneslas.vahter.R
 import ru.poneslas.vahter.tr
 import kotlinx.coroutines.Dispatchers
@@ -222,6 +223,20 @@ class ApiBrain(
             }.toString()
         } finally { h?.dispose(); c.disconnect() }
     }.getOrElse { failed("search failed: ${it.message}") }
+
+    companion object {
+        /** Модели, которые предлагает сервис ([base]/models). Не ответил или отвечает иначе — пустой список, возьмём модель по умолчанию. */
+        fun models(base: String, key: String): List<String> = runCatching {
+            val c = URL(base.trimEnd('/') + "/models").openConnection() as HttpURLConnection
+            c.connectTimeout = 8_000; c.readTimeout = 10_000; c.instanceFollowRedirects = false
+            c.setRequestProperty("Authorization", "Bearer $key")
+            try {
+                if (c.responseCode != 200) return@runCatching emptyList()
+                val root = Json { ignoreUnknownKeys = true }.parseToJsonElement(c.inputStream.bufferedReader().readText())
+                ((root as? JsonObject)?.get("data") as? JsonArray).orEmpty().mapNotNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content }
+            } finally { c.disconnect() }
+        }.getOrDefault(emptyList())
+    }
 
     private fun failed(message: String) = buildJsonObject { put("ok", false); put("message", message) }.toString()
 

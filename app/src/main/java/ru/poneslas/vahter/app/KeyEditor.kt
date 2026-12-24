@@ -1,5 +1,9 @@
 package ru.poneslas.vahter.app
 
+import ru.poneslas.vahter.brain.ApiBrain
+import ru.poneslas.vahter.core.Brains
+import ru.poneslas.vahter.core.Providers
+import ru.poneslas.vahter.core.Provider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,29 +68,49 @@ class KeyCtl(val brain: BrainDesc) {
     fun connect(scope: CoroutineScope, onDone: (() -> Unit)? = null) = connect(scope, key, onDone)
 
     /** [k] — проверяемый ключ: из поля или взятый у Писаря (тот в поле не показываем вовсе). */
-    private fun connect(scope: CoroutineScope, k: String, onDone: (() -> Unit)?) {
+    /** Сервис выбран руками ([Providers]); пусто — узнаём по виду ключа. */
+    var service by mutableStateOf("")
+    /** Адрес своего сервера (сервис «Свой сервер»). */
+    var url by mutableStateOf("")
+
+    /** [k] — проверяемый ключ: из поля или взятый у Писаря (тот в поле не показываем вовсе). [forced] — сервис известен заранее. */
+    private fun connect(scope: CoroutineScope, k: String, onDone: (() -> Unit)?, forced: Provider? = null) {
         if (checking || k.length <= 10) return
         val app = App.instance
+        val p = forced ?: Providers.byId(service) ?: Providers.fromKey(k) ?: run { status = false to tr(R.string.key_whose); return }
+        val base = if (p.custom) Providers.customUrl(url) ?: run { status = false to tr(R.string.key_bad_url); return } else p.url
         checking = true; status = null
         scope.launch {
-            val r = withContext(Dispatchers.IO) { app.apiBrain(brain).check(k) }
+            // Спрашиваем у сервиса его модели, берём подходящую и пробуем ею ответить.
+            val (desc, r) = withContext(Dispatchers.IO) {
+                val d = Brains.apiDesc(p, base, Providers.pick(p, ApiBrain.models(base, k)))
+                d to ApiBrain(d, { k }).check(k)
+            }
             checking = false
             status = r.ok to r.text
-            if (r.ok) { app.setKey(brain.id, k); key = ""; onDone?.invoke() }
+            okTitle = tr(R.string.key_ok, desc.title)
+            if (r.ok) { app.setApiBrain(p, base, desc.model, k); key = ""; onDone?.invoke() }
         }
     }
+    /** «DeepSeek подключён» — с именем сервиса, который узнали по ключу. */
+    var okTitle by mutableStateOf("")
 
-    /** В Гига Писаре уже есть ключ этого мозга (voice/PisarLink.kt): можно взять его, а не вводить второй раз. */
+    /** В Гига Писаре уже есть ключ одного из сервисов (voice/PisarLink.kt): можно взять его, а не вводить второй раз. */
+    private var pisarHas: Provider? = null
     var inPisar by mutableStateOf(false)
-    suspend fun lookInPisar() { inPisar = withContext(Dispatchers.IO) { PisarLink.hasBrainKey(App.instance, brain.id) } }
+    suspend fun lookInPisar() {
+        pisarHas = withContext(Dispatchers.IO) { Providers.all.filterNot { it.custom }.firstOrNull { PisarLink.hasBrainKey(App.instance, it.id) } }
+        inPisar = pisarHas != null
+    }
 
     /** «Взять ключ из Гига Писаря»: забрать, проверить связь и сохранить — тот же путь, что у введённого руками. */
     fun takeFromPisar(scope: CoroutineScope, onDone: (() -> Unit)? = null) {
         if (checking) return
+        val p = pisarHas ?: return
         scope.launch {
-            val k = withContext(Dispatchers.IO) { PisarLink.brainKey(App.instance, brain.id) }
+            val k = withContext(Dispatchers.IO) { PisarLink.brainKey(App.instance, p.id) }
             if (k.isNullOrBlank()) { inPisar = false; status = false to tr(R.string.key_pisar_gone); return@launch }
-            connect(scope, k.trim(), onDone)
+            connect(scope, k.trim(), onDone, forced = p)
         }
     }
 }
@@ -144,7 +168,7 @@ fun KeyEditor(brain: BrainDesc, onboarding: Boolean = false, ctl: KeyCtl = remem
  */
 @Composable
 private fun KeyResult(ctl: KeyCtl, reserve: Boolean) =
-    StatusLine(ctl.checking, ctl.status, tr(R.string.key_ok, ctl.brain.title), if (ctl.brain.vision) tr(R.string.key_vision) else null, reserve)
+    StatusLine(ctl.checking, ctl.status, ctl.okTitle, if (Brains.api.vision) tr(R.string.key_vision) else null, reserve)
 
 /** Строка итога подключения — общая для ключа API и для Hermes: [status] = подключено → (true, «отвечает за 0,4 с»), иначе (false, что не так). */
 @Composable

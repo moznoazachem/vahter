@@ -157,7 +157,7 @@
     <string name="set_voice_loading">Качается: %1$s %%</string>
     <string name="set_mic">Микрофон</string>
     <string name="set_mic_ask">Спросит при первой записи</string>
-    <string name="set_brains">Мозги</string>
+    <string name="set_brains">Нейросеть</string>
     <string name="set_brain_has_key">%1$s · подключён</string>
     <string name="set_brain_no_key">Не подключён</string>
     <string name="set_hermes_sub">Не подключён</string>
@@ -166,7 +166,7 @@
     <string name="set_notif_on">Сообщу, когда придёт ответ</string>
     <string name="set_notif_off">Не сообщаю об ответах</string>
     <string name="set_actions_section">Действия</string>
-    <string name="set_actions">Действия на телефоне</string>
+    <string name="set_actions">Команды на телефоне</string>
     <string name="set_actions_no_access">Нет доступа — %1$s</string>
     <string name="set_actions_counts">Разрешено %1$s, спрашивать %2$s, не разрешено %3$s</string>
     <string name="set_notif_ask">Выключены · сообщу об ответе, если разрешите</string>
@@ -201,6 +201,15 @@
     <string name="set_lock_safe">Только будильник, таймер, фонарик</string>
     <string name="set_lock_on">Открывать</string>
     <string name="set_brain_api">OpenAI-совместимый API</string>
+    <string name="set_cloud">Команды через нейросеть</string>
+    <string name="set_cloud_sub">нужен ключ любой нейросети</string>
+    <string name="set_cloud_off">Нужен ключ</string>
+    <string name="set_cloud_locked">После подключения здесь появятся команды: напоминания, календарь, музыка, маршрут, поиск фото, звонки и сообщения.</string>
+    <string name="set_brain_service">Сервис</string>
+    <string name="set_brain_service_auto">Определить по ключу</string>
+    <string name="set_brain_url_ph">Адрес сервера, https://…</string>
+    <string name="key_whose">Не понял, от какого сервиса этот ключ. Выбери сервис в строке выше.</string>
+    <string name="key_bad_url">Нужен адрес сервера, который начинается с https://</string>
     <string name="set_brain_url">Адрес</string>
     <string name="set_brain_model">Модель</string>
     <string name="set_brain_caps">Умеет</string>
@@ -208,7 +217,7 @@
     <string name="set_cap_tools">Действия телефона</string>
     <string name="set_cap_memory">Память</string>
     <string name="set_none">нет</string>
-    <string name="actions_subtitle">что выполняется сразу, а что после вопроса</string>
+    <string name="actions_subtitle">работают всегда, без нейросети и интернета</string>
     <string name="actions_blocked">«%1$s» не работает: нет доступа %2$s. Его включают один раз в настройках телефона.</string>
     <string name="actions_fix">Исправить</string>
     <string name="actions_policy_auto">Разрешено</string>
@@ -216,11 +225,8 @@
     <string name="actions_policy_off">Не разрешено</string>
     <string name="actions_lock_h">Экран блокировки</string>
     <string name="actions_lock_sub">На заблокированном экране</string>
-    <string name="actions_local_h">Команды на телефоне</string>
-    <string name="actions_brain_h">Команды через облако</string>
-    <string name="actions_brain_off">Мозг не подключён, команды ниже пока не работают.</string>
-    <string name="actions_brain_on">%1$s подключён. Команды ниже работают, пока есть интернет.</string>
-    <string name="actions_note">Команды на телефоне работают всегда, без мозга и без интернета. Телефон понимает простые фразы: «будильник на 7», «таймер на 5 минут», «включи фонарик», «на вибрацию», «не беспокоить до 9». Всё, что сказано сложнее, уходит мозгу.\n\n«Разрешено»: выполняется сразу, в разговоре видно, что сделано. «Спрашивать»: сначала показывается и ждёт «Да». Сообщения только готовятся, отправляете вы.</string>
+    <string name="actions_brain_h">Остальные команды</string>
+    <string name="actions_note">Телефон сам понимает простые фразы: «будильник на 7», «таймер на 5 минут», «включи фонарик», «на вибрацию», «не беспокоить до 9». Всё, что сказано сложнее, уходит нейросети.\n\n«Разрешено»: выполняется сразу, в разговоре видно, что сделано. «Спрашивать»: сначала показывается и ждёт «Да».</string>
     <string name="hermes_subtitle">свой сервер</string>
     <string name="hermes_subtitle_on">подключён</string>
     <string name="hermes_h">Ваш сервер</string>
@@ -580,8 +586,8 @@
     <string name="act_message_done">Сообщение подготовлено · %1$s</string>
     <string name="act_message_done_sub">отправляете вы</string>
     <string name="act_message_failed">%1$s не открылся — возможно, он не установлен</string>
-    <string name="brain_no_key_long">Мозг не подключён. Добавьте ключ DeepSeek: Настройки → Мозги → DeepSeek.</string>
-    <string name="brain_no_key">Мозг не подключён — нет ключа DeepSeek.</string>
+    <string name="brain_no_key_long">Нейросеть не подключена. Добавь ключ: Настройки → Команды через нейросеть.</string>
+    <string name="brain_no_key">Нейросеть не подключена, нет ключа.</string>
     <string name="brain_error_head">Ошибка мозга</string>
     <string name="brain_no_net">Нет связи с %1$s — проверьте интернет.</string>
     <string name="brain_timeout">Наверху не берут трубку: %1$s долго не отвечает.</string>
@@ -724,13 +730,13 @@
     <string name="wiz_brain_q">Спланируй выходные в Казани</string>
     <string name="wiz_brain_call">☎ Звоню наверх…</string>
     <string name="wiz_brain_a">Суббота — Кремль и Баумана, воскресенье — Свияжск на теплоходе.</string>
-    <string name="key_ph">Ключ API · sk-…</string>
-    <string name="key_where">Где взять ключ? platform.deepseek.com → API keys. Хранится в защищённом хранилище телефона.</string>
+    <string name="key_ph">Ключ API</string>
+    <string name="key_where">Вставь ключ любого сервиса: DeepSeek, OpenAI, OpenRouter, Google Gemini, Groq, Claude. Сервис определится сам. Ключ хранится в защищённом хранилище телефона.</string>
     <string name="ui_connect">Подключить</string>
     <string name="key_connecting">Подключаю…</string>
     <string name="key_ok">%1$s подключён</string>
     <string name="key_vision">понимает фото</string>
-    <string name="key_other">Другие модели — в настройках</string>
+    <string name="key_other">Подойдёт ключ любой нейросети</string>
     <string name="sheet_chip_alarm">⏰ Будильник на 7</string>
     <string name="sheet_chip_timer">⏱ Таймер на 5 минут</string>
     <string name="sheet_chip_torch">🔦 Включи фонарик</string>
@@ -813,7 +819,7 @@
     <string name="conn_bad">Не отвечает · %1$s</string>
     <string name="conn_off">Не подключён</string>
     <string name="key_row">Ключ</string>
-    <string name="key_row_sub">sk-…%1$s · только на этом телефоне</string>
+    <string name="key_row_sub">…%1$s · только на этом телефоне</string>
     <string name="key_change">Изменить</string>
     <string name="key_unsaved_h">Ключ не подключён</string>
     <string name="key_unsaved_p">Подключить — проверим и сохраним. Не сохранять — ключ не останется на телефоне.</string>
@@ -891,8 +897,8 @@
     <string name="onb_btn">Боковая кнопка</string>
     <string name="onb_btn_done">Готово · Вахтёр на боковой кнопке</string>
     <string name="onb_brain">Мозг</string>
-    <string name="onb_brain_sub">DeepSeek · нужен ключ</string>
-    <string name="onb_brain_done">DeepSeek · на связи</string>
+    <string name="onb_brain_sub">Нужен ключ любой нейросети</string>
+    <string name="onb_brain_done">Нейросеть на связи</string>
     <string name="onb_key">Ключ</string>
     <string name="onb_need_note">Без мозга работают будильник, таймер и команды телефона.</string>
     <string name="onb_may">Что Вахтёру можно</string>
@@ -910,6 +916,6 @@
     <string name="voice_from_pisar_long">Общая с Гига Писарем · на телефоне одна · голос не уходит наружу</string>
     <string name="key_from_pisar">Взять ключ из Гига Писаря</string>
     <string name="key_pisar_gone">В Гига Писаре ключа уже нет, введите свой</string>
-    <string name="onb_brain_pisar">DeepSeek · ключ есть в Гига Писаре</string>
+    <string name="onb_brain_pisar">Ключ есть в Гига Писаре</string>
     <string name="onb_take">Взять</string>
 </resources>

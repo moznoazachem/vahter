@@ -70,7 +70,7 @@ fun setupState(activity: MainActivity): SetupState {
     val role = activity.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)
     val side = SideKey.read(activity)
     val button = role && (side == SideKey.State.UNKNOWN || side == SideKey.State.ASSISTANT)
-    return SetupState(installed, button, remember(keyV) { app.hasKey(Brains.deepseek.id) })
+    return SetupState(installed, button, remember(keyV) { app.hasKey(Brains.api.id) })
 }
 
 /**
@@ -135,7 +135,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
                     else -> tr(R.string.ui_connect) to { key.connect(scope) }
                 },
             )
-            if (keyOpen && !st.brain) Box(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) { KeyEditor(Brains.deepseek, onboarding = true, ctl = key) }
+            if (keyOpen && !st.brain) Box(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) { KeyEditor(Brains.api, onboarding = true, ctl = key) }
         }
         Note(tr(R.string.onb_need_note))
 

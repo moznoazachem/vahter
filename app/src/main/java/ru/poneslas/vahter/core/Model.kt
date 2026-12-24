@@ -95,20 +95,100 @@ data class BrainDesc(
     enum class Kind { API, HERMES }
 }
 
+/**
+ * Облачный сервис для мозга. У человека есть ключ и название сервиса, а не адрес API: сервис узнаём по виду ключа и сами
+ * подставляем адрес и подходящую модель. Список тот же, что в Гига Писаре (brain/BrainProviders.kt).
+ */
+data class Provider(
+    val id: String, val title: String, val url: String,
+    /** Модели по порядку предпочтения: берём первую, которая есть у сервиса. */
+    val models: List<String>,
+    /** Где взять ключ — показываем человеку. */
+    val keys: String,
+    val vision: Boolean = true,
+    val search: Boolean = false,
+    /** Свой сервер: адрес вводит человек. */
+    val custom: Boolean = false,
+)
+
+object Providers {
+    val deepseek = Provider("deepseek", "DeepSeek", "https://api.deepseek.com", listOf("deepseek-flash", "deepseek-chat"), "platform.deepseek.com", search = true)
+    val openrouter = Provider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", listOf("google/gemini-2.5-flash", "openai/gpt-4.1-mini", "deepseek/deepseek-chat"), "openrouter.ai/keys")
+    val openai = Provider("openai", "OpenAI", "https://api.openai.com/v1", listOf("gpt-4.1-mini", "gpt-4o-mini"), "platform.openai.com/api-keys")
+    val groq = Provider("groq", "Groq", "https://api.groq.com/openai/v1", listOf("llama-3.3-70b-versatile"), "console.groq.com/keys", vision = false)
+    val gemini = Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", listOf("gemini-2.5-flash", "gemini-2.0-flash"), "aistudio.google.com/apikey")
+    val anthropic = Provider("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1", listOf("claude-haiku-4-5"), "console.anthropic.com")
+    /** Любой сервер с OpenAI-совместимым API по адресу, который ввёл человек. */
+    val custom = Provider("custom", "Свой сервер", "", listOf("gpt-4o-mini", "gpt-4.1-mini", "deepseek-chat", "gemini-2.5-flash", "llama-3.3-70b-versatile"), "", custom = true)
+
+    val all = listOf(deepseek, openrouter, openai, groq, gemini, anthropic, custom)
+    fun byId(id: String?) = all.firstOrNull { it.id == id }
+
+    private val deepSeekKey = Regex("^sk-[0-9a-f]{32}$")
+
+    /** Сервис по виду ключа; null — такой ключ может быть чей угодно. */
+    fun fromKey(raw: String): Provider? {
+        val k = raw.trim()
+        return when {
+            k.startsWith("sk-or-") -> openrouter
+            k.startsWith("sk-ant-") -> anthropic
+            k.startsWith("gsk_") -> groq
+            k.startsWith("AIza") -> gemini
+            deepSeekKey.matches(k) -> deepseek
+            // Просто «sk-» бывает у разных сервисов; уверенно узнаём только длинные ключи OpenAI.
+            k.startsWith("sk-proj-") || k.startsWith("sk-svcacct-") || (k.startsWith("sk-") && k.length >= 45) -> openai
+            else -> null
+        }
+    }
+
+    /** Адрес своего сервера в рабочем виде или null: только https, с точкой в имени. Ключ по открытому http не шлём. */
+    fun customUrl(address: String): String? {
+        val base = address.trim().trimEnd('/')
+        if (!base.startsWith("https://", ignoreCase = true) || !base.substringAfter("://").substringBefore("/").contains('.')) return null
+        return if (base.endsWith("/v1", ignoreCase = true)) base else "$base/v1"
+    }
+
+    private val notChat = Regex("embed|whisper|tts|dall-e|moderation|image|audio|realtime|transcribe|search|guard|imagen|veo|aqa", RegexOption.IGNORE_CASE)
+
+    /** Модель для работы: первая из предпочтительных, что есть у сервиса; список получить не вышло — первая предпочтительная. */
+    fun pick(p: Provider, offered: List<String>): String {
+        val chat = offered.map { it.removePrefix("models/") }.filterNot { notChat.containsMatchIn(it) }
+        for (want in p.models) (chat.firstOrNull { it.equals(want, true) } ?: chat.firstOrNull { it.contains(want, true) })?.let { return it }
+        return (if (p.custom) chat.firstOrNull() else null) ?: p.models.first()
+    }
+}
+
 object Brains {
-    val deepseek = BrainDesc(
-        id = "deepseek", kind = BrainDesc.Kind.API, title = "DeepSeek",
-        url = "https://api.deepseek.com", model = "deepseek-flash", fallbackModel = "deepseek-chat",
-        vision = true, tools = true, search = true,
+    /** Имя ячейки «мозг по ключу» в режимах и в хранилище ключей. Историческое: сервис в ней теперь любой ([Providers]). */
+    const val API = "deepseek"
+
+    fun apiDesc(p: Provider, url: String, model: String) = BrainDesc(
+        id = API, kind = BrainDesc.Kind.API, title = if (p.custom) url.substringAfter("://").substringBefore("/").ifEmpty { p.title } else p.title,
+        url = url.ifBlank { p.url }, model = model.ifBlank { p.models.first() },
+        fallbackModel = p.models.firstOrNull { it != model.ifBlank { p.models.first() } }.orEmpty().takeIf { !p.custom }.orEmpty(),
+        vision = p.vision, tools = true, search = p.search,
     )
+
+    /** Мозг по ключу: какой сервис подключён сейчас (по умолчанию DeepSeek). Меняется при подключении ключа ([use]). */
+    @Volatile var api: BrainDesc = apiDesc(Providers.deepseek, "", "")
+        private set
+    /** Сервис подключённого мозга. */
+    @Volatile var provider: Provider = Providers.deepseek
+        private set
+
+    fun use(s: Settings) {
+        provider = Providers.byId(s.brainService) ?: Providers.deepseek
+        api = apiDesc(provider, s.brainUrl, s.brainModel)
+    }
+
     /** Hermes через его встроенный OpenAI-совместимый API: инструменты выполняются на сервере, действий телефона у него нет (Архитектура 9.0). */
     val hermes = BrainDesc(
         id = "hermes", kind = BrainDesc.Kind.HERMES, title = "Hermes",
         model = "hermes-agent",
         vision = true, tools = false, memory = true, server = true,
     )
-    val all = listOf(deepseek, hermes)
-    fun byId(id: String) = all.firstOrNull { it.id == id } ?: deepseek
+    val all get() = listOf(api, hermes)
+    fun byId(id: String) = if (id == hermes.id) hermes else api
 }
 
 /** Действие на телефоне: «Разрешено» / «Спрашивать» / «Не разрешено» (Архитектура Б.2). */
@@ -133,6 +213,10 @@ data class Settings(
     /** Адрес сервера Hermes (https://…); ключ телефона — в Keystore ([Secrets], «key:hermes»). Пусто — Hermes не подключён. */
     val hermesUrl: String = "",
     /** Адрес своего фотосервера Immich (ключ — в защищённом хранилище); пусто — не подключён. */
+    /** Сервис мозга по ключу ([Providers]; пусто — DeepSeek), адрес своего сервера и выбранная модель. */
+    val brainService: String = "",
+    val brainUrl: String = "",
+    val brainModel: String = "",
     val immichUrl: String = "",
     /** Навигатор для маршрутов (id из Nav.apps); пусто — спросить при первом маршруте. */
     val navApp: String = "",

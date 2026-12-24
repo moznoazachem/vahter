@@ -1,5 +1,6 @@
 package ru.poneslas.vahter.app
 
+import ru.poneslas.vahter.core.Providers
 import androidx.compose.foundation.layout.size
 import ru.poneslas.vahter.ui.PageSection
 import ru.poneslas.vahter.ui.StatusItem
@@ -147,7 +148,7 @@ fun SettingsPage(a: MainActivity) {
             val api = b.kind == BrainDesc.Kind.API
             val has = app.hasKey(b.id)
             val hermes = if (api) null else app.hermesLink()
-            Item(b.title, if (api) (if (has) tr(R.string.set_brain_has_key, b.model) else tr(R.string.set_brain_no_key))
+            Item(if (api) tr(R.string.set_cloud) else b.title, if (api) (if (has) tr(R.string.set_brain_has_key, b.title) else tr(R.string.set_cloud_off))
                 else if (hermes != null) tr(R.string.set_hermes_on, HermesBrain.host(hermes.url)) else tr(R.string.set_hermes_sub),
                 warn = api && !has, icon = if (api) Ic.spark else Ic.srv) { a.go(if (api) "brain:${b.id}" else "hermes") }
         }
@@ -243,7 +244,7 @@ fun BrainPage(a: MainActivity, id: String) {
             later = tr(R.string.key_unsaved_no), onLater = { ctl.key = ""; a.hideSheet(); a.back() }) { a.hideSheet(); ctl.connect(scope) })
     }
     BackHandler(dirty) { leave() }
-    TopBar(b.title, tr(R.string.set_brain_api), onBack = ::leave)
+    TopBar(tr(R.string.set_cloud), if (has) b.title else tr(R.string.set_cloud_sub), onBack = ::leave)
     FormPage {
         PageSection(tr(R.string.conn_section)) {
             when {
@@ -252,11 +253,24 @@ fun BrainPage(a: MainActivity, id: String) {
                 auto?.first == false -> StatusItem(false, tr(R.string.conn_bad, auto!!.second))
                 else -> StatusItem(true, tr(R.string.conn_ok, auto?.second.orEmpty()))
             }
-            Item(tr(R.string.set_brain_url), b.url, icon = Ic.srv)
-            Item(tr(R.string.set_brain_model), b.model, icon = Ic.spark)
+            // Сервис узнаём по ключу сами; выбрать руками можно, пока ключ вводят. Адрес нужен только своему серверу.
+            if (has && !editing) {
+                Item(tr(R.string.set_brain_service), b.title, icon = Ic.srv, chevron = false)
+                Item(tr(R.string.set_brain_model), b.model, icon = Ic.spark, chevron = false)
+            } else {
+                Item(tr(R.string.set_brain_service), Providers.byId(ctl.service)?.title ?: tr(R.string.set_brain_service_auto), icon = Ic.srv) {
+                    a.choose(MainActivity.ChoiceDialog(tr(R.string.set_brain_service), listOf("" to tr(R.string.set_brain_service_auto)) + Providers.all.map { it.id to it.title }, ctl.service) { v -> ctl.service = v; ctl.status = null })
+                }
+                if (ctl.service == Providers.custom.id) Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp)) { Field(ctl.url, tr(R.string.set_brain_url_ph)) { ctl.url = it.trim() } }
+            }
             if (has && !editing) Item(tr(R.string.key_row), tr(R.string.key_row_sub, app.storedKey(b.id).orEmpty().takeLast(4)), trailing = tr(R.string.key_change), trailingColor = Ink.serverD, icon = Ic.lock) { editing = true }
             else KeyInline(ctl, onCancel = if (has) ({ editing = false; ctl.key = ""; ctl.status = null }) else null) { ctl.connect(scope) }
         }
+        // Команды, которые идут через нейросеть: появляются вместе с ключом.
+        if (has) Registry.groups.forEach { g ->
+            val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
+            if (tools.isNotEmpty()) Group(g) { ToolRows(a, tools) }
+        } else MNote(tr(R.string.set_cloud_locked), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 8.dp))
         PageSection(tr(R.string.set_brain_caps)) {
             CapItem(Ic.cam, tr(R.string.cap_photo), tr(R.string.cap_photo_sub), b.vision)
             CapItem(Ic.shield, tr(R.string.set_cap_tools), tr(R.string.cap_tools_sub), b.tools)
@@ -287,34 +301,13 @@ private fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Uni
     }
 }
 
-/** actionsPage(): баннер «нет доступа», группы с политикой справа и состоянием доступа, экран блокировки. */
+/** Строки действий: что делает, доступ, «Разрешено / Спрашивать / Не разрешено»; у маршрута и музыки ещё и приложение. */
 @Composable
-fun ActionsPage(a: MainActivity) {
+private fun ToolRows(a: MainActivity, tools: List<ru.poneslas.vahter.actions.Tool>) {
     val app = App.instance
     val state by app.conversation.state.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val r = a.resumed.intValue // перечитать доступы после системных окон
-    TopBar(tr(R.string.set_actions), tr(R.string.actions_subtitle), onBack = a::back)
-    ScrollPage {
-        val blocked = Registry.all.filter { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
-        if (blocked.isNotEmpty()) {
-            val t = blocked.first()
-            Banner(tr(R.string.actions_blocked, t.title, Registry.specialTitle(t.special!!)),
-                actions = listOf(tr(R.string.actions_fix) to { Phone.openDndAccess(a); Unit }))
-        }
-        // Сначала то, что телефон делает сам; ниже — то, чему нужен мозг, и переход к его подключению, если его нет.
-        val keyV by app.keyVersion.collectAsState()
-        val brain = Brains.byId(state.current.brain)
-        val connected = remember(keyV, brain.id, state.settings.hermesUrl) { if (brain.kind == BrainDesc.Kind.API) app.hasKey(brain.id) else app.hermesLink() != null }
-        val sections = listOf(tr(R.string.actions_local_h) to Registry.listed.filter { it.id in Registry.local }) +
-            Registry.groups.map { g -> g to Registry.listed.filter { it.group == g && it.id !in Registry.local } }
-        sections.forEachIndexed { si, (g, tools) ->
-            if (si == 1) {
-                Section(tr(R.string.actions_brain_h))
-                if (!connected) Banner(tr(R.string.actions_brain_off), actions = listOf(tr(R.string.ui_connect) to { a.go(if (brain.kind == BrainDesc.Kind.API) "brain:${brain.id}" else "hermes") }))
-                else MNote(tr(R.string.actions_brain_on, brain.title), Modifier.padding(start = 32.dp, end = 22.dp))
-            }
-            if (tools.isNotEmpty()) Group(g) {
-            tools.forEach { t ->
+    val r = a.resumed.intValue
+    tools.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 val miss = Registry.missing(a, t)
                 // подпись — одной строкой: что входит в действие; нет доступа — что сделать
@@ -363,14 +356,35 @@ fun ActionsPage(a: MainActivity) {
                     })
                 }
             }
-            }
+}
+
+/** actionsPage(): баннер «нет доступа», группы с политикой справа и состоянием доступа, экран блокировки. */
+@Composable
+fun ActionsPage(a: MainActivity) {
+    val app = App.instance
+    val state by app.conversation.state.collectAsState()
+    @Suppress("UNUSED_VARIABLE") val r = a.resumed.intValue // перечитать доступы после системных окон
+    TopBar(tr(R.string.set_actions), tr(R.string.actions_subtitle), onBack = a::back)
+    ScrollPage {
+        val blocked = Registry.all.filter { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
+        if (blocked.isNotEmpty()) {
+            val t = blocked.first()
+            Banner(tr(R.string.actions_blocked, t.title, Registry.specialTitle(t.special!!)),
+                actions = listOf(tr(R.string.actions_fix) to { Phone.openDndAccess(a); Unit }))
         }
+        // Здесь только то, что телефон делает сам. Команды, которым нужна нейросеть, на её странице, рядом с ключом.
+        Group(null) { ToolRows(a, Registry.listed.filter { it.id in Registry.local }) }
         Group(tr(R.string.actions_lock_h)) {
         Item(tr(R.string.actions_lock_sub), lockLabel(state.settings.lockScope), icon = Ic.lock) {
             a.choose(MainActivity.ChoiceDialog(tr(R.string.actions_lock_sub), LockScope.entries.map { it.name to lockLabel(it) }, state.settings.lockScope.name) { v ->
                 app.conversation.updateSettings { it.copy(lockScope = LockScope.valueOf(v)) }
             })
         }
+        }
+        Group(tr(R.string.actions_brain_h)) {
+            val keyV by app.keyVersion.collectAsState()
+            val has = remember(keyV) { app.hasKey(Brains.API) }
+            Item(tr(R.string.set_cloud), if (has) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off), warn = !has, icon = Ic.spark) { a.go("brain:${Brains.API}") }
         }
         MNote(tr(R.string.actions_note),
             Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 20.dp))
