@@ -175,7 +175,7 @@ fun SettingsPage(a: MainActivity, onDone: (() -> Unit)? = null) {
         }
     } }
     if (onDone != null) Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 22.dp)) {
-        Box(Modifier.align(Alignment.CenterEnd)) { PrimaryButton(tr(R.string.ui_done), onClick = onDone) }
+        Box(Modifier.align(Alignment.CenterEnd)) { PrimaryButton(tr(R.string.set_open), onClick = onDone) }
     }
     }
 }

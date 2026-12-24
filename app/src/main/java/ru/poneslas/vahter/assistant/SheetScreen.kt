@@ -309,7 +309,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                             CBtn(Ic.expand, stringResource(R.string.cam_fullscreen)) { camFull = true }
                             CBtn(Ic.x, stringResource(R.string.cam_close)) { Sheet.camera.value = false }
                         } else {
-                            CBtn(Ic.gear, tr(R.string.ui_settings), onSettings)
+                            // Шестерёнки нет: настройки открывает значок приложения.
                             CBtn(Ic.expand, tr(R.string.sheet_expand_app)) { expandNow() }
                             CBtn(Ic.x, tr(R.string.ui_close), onClose)
                         }

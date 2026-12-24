@@ -47,6 +47,7 @@ class SheetActivity : MainActivity() {
     var sheetPx = 0
     private var pending: (() -> Unit)? = null
     override val appShown get() = expanded.value
+    override val root: String get() = "chat"
     /** Запрошено закрытие: лист уезжает вниз и только потом [finish] (SheetScreen). */
     val closing = mutableStateOf(false)
     /** Растёт при каждом вызове (новый экран или повторный вызов): лист выезжает снизу. Возврат свайпом — без выезда. */
@@ -148,7 +149,7 @@ class SheetActivity : MainActivity() {
      */
     fun openApp(settings: Boolean, askPerm: String? = null, newMode: Boolean = false, editMode: String? = null, brain: Boolean = false) {
         pending = {
-            stack.clear(); stack.add("chat"); sheetReturn = null
+            stack.clear(); stack.add(root); sheetReturn = null
             route(Intent()
                 .putExtra(EXTRA_BRAIN, brain)
                 .putExtra(EXTRA_SETTINGS, settings)

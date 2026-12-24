@@ -142,6 +142,7 @@
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Агенты</string>
     <string name="set_hot_note">Это горячие кнопки: они всегда на виду внизу экрана Вахтёра.</string>
+    <string name="set_open">Открыть Вахтёра</string>
     <string name="set_own_server">Свой сервер</string>
     <string name="call_ok">Зажал, и Вахтёр уже тут</string>
     <string name="call_busy">%1$s</string>

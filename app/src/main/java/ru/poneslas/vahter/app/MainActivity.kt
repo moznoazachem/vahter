@@ -48,7 +48,10 @@ import ru.poneslas.vahter.update.Updates
 open class MainActivity : ComponentActivity() {
     var fromSheet by mutableStateOf(false)
         protected set
-    protected val stack = mutableStateListOf("chat")
+    /** С чего начинается стопка страниц: значок приложения открывает настройки (24.12), развёрнутое окно Вахтёра (SheetActivity) открывает разговор. */
+    protected open val root: String get() = "settings"
+    protected val stack = mutableStateListOf<String>().also { it.add(root) }
+    val canGoBack get() = stack.size > 1
     private var dialog by mutableStateOf<ChoiceDialog?>(null)
 
     /** [note]: пример под заголовком, чтобы выбор был понятен без догадок. */
@@ -143,20 +146,35 @@ open class MainActivity : ComponentActivity() {
     /** Какую страницу открыть по намерению (стопка страниц). */
     protected fun route(i: Intent) {
         // Шестерёнка в системном «Цифровом помощнике» открывает приложение через псевдоним SettingsEntry — сразу настройки.
-        if (i.component?.className?.endsWith(".SettingsEntry") == true) { stack.clear(); stack.add("chat"); stack.add("settings") }
+        if (i.component?.className?.endsWith(".SettingsEntry") == true) { stack.clear(); stack.add(root); stack.add("settings") }
         if (i.getBooleanExtra(EXTRA_SETTINGS, false) && stack.last() != "settings") stack.add("settings")
-        i.getStringExtra(EXTRA_PAGE)?.let { p -> stack.clear(); stack.add("chat"); if (p != "chat") { if (p != "settings" && !p.startsWith("onb:")) stack.add("settings"); stack.add(p) } }
+        i.getStringExtra(EXTRA_PAGE)?.let { p -> stack.clear(); stack.add(root); if (p != root) { if (p != "settings" && p != "chat" && !p.startsWith("onb:")) stack.add("settings"); stack.add(p) } }
         // Полоска промпта в листе → страница режима; «Назад» с неё возвращает лист, а не настройки.
-        i.getStringExtra(EXTRA_EDIT_MODE)?.let { id -> stack.clear(); stack.add("chat"); stack.add("mode:$id"); sheetReturn = "mode:$id" }
+        i.getStringExtra(EXTRA_EDIT_MODE)?.let { id -> stack.clear(); stack.add(root); stack.add("mode:$id"); sheetReturn = "mode:$id" }
         // Строка «Мозг не подключён · Подключить» или карточка «Наверх не дозвониться» в листе → экран мозга; «Назад» — снова лист.
-        if (i.getBooleanExtra(EXTRA_BRAIN, false)) { val p = brainPage(); stack.clear(); stack.add("chat"); stack.add(p); sheetReturn = p }
+        if (i.getBooleanExtra(EXTRA_BRAIN, false)) { val p = brainPage(); stack.clear(); stack.add(root); stack.add(p); sheetReturn = p }
         // Ссылка-приглашение Hermes (vahter://connect?url=…&token=…): страница Hermes показывает адрес и подключает по нажатию.
         if (i.action == Intent.ACTION_VIEW && i.data?.scheme == "vahter") {
             invite = HermesBrain.parseInvite(i.dataString.orEmpty())
-            stack.clear(); stack.add("chat"); stack.add("settings"); stack.add("hermes")
+            stack.clear(); stack.add(root); stack.add("settings"); stack.add("hermes")
         }
         // «+» во вкладках листа: новый режим сразу выбран; «Назад» с его страницы — обратно в лист (SheetActivity.openApp)
         if (i.getBooleanExtra(EXTRA_NEW_MODE, false)) { stack.add("mode:" + App.instance.conversation.addMode(select = true)) }
+        // Корень «настройки» мог лечь дважды подряд (корень + «открыть настройки»): оставить одну.
+        for (k in stack.lastIndex downTo 1) if (stack[k] == stack[k - 1]) stack.removeAt(k)
+    }
+
+    /**
+     * Кнопка «Открыть Вахтёра» на странице настроек. Вахтёр выбран помощником: показать его окно (как по боковой кнопке).
+     * Не выбран: окна у системы не попросить (showSession может только активный помощник), тогда разговор на весь экран.
+     */
+    fun openVahter() {
+        val conv = App.instance.conversation
+        val first = !conv.state.value.settings.onboarded
+        conv.updateSettings { it.copy(onboarded = true) }
+        if (Sheet.service == null) { go("chat"); return }
+        if (first) { conv.selectMode(Modes.MAIN); Sheet.sideCue.value = true; Sheet.firstClose = true }
+        finish(); Sheet.show(Bundle().apply { putString("src", "app") })
     }
 
     fun go(page: String) { stack.add(page) }
@@ -206,8 +224,8 @@ open class MainActivity : ComponentActivity() {
             Column(Modifier.fillMaxSize().imePadding()) {
                 val page = stack.last()
                 // Пришли из листа на экран (мозг, режим) до конца мастера — показываем экран, «Назад» вернёт лист.
-                // Первый запуск занимает только корневую страницу: из него проваливаются в «Команды…», «Назад» возвращает сюда.
-                if ((!state.settings.onboarded && sheetReturn == null && stack.size == 1) || page.startsWith("onb:")) {
+                // Адреса onb:N остались для отладки: показывают корневую страницу настроек с кнопкой внизу.
+                if (page.startsWith("onb:")) {
                     SettingsPage(this@MainActivity) {
                         if (page.startsWith("onb:")) { app.conversation.updateSettings { it.copy(onboarded = true) }; back() } else finishOnboarding()
                     }
@@ -219,7 +237,8 @@ open class MainActivity : ComponentActivity() {
                     SideEffect { (kept - stack.toSet()).forEach { holder.removeState(it); kept.remove(it) }; kept += stack }
                     holder.SaveableStateProvider(page) { when {
                         page == "chat" -> Chat(this@MainActivity)
-                        page == "settings" -> SettingsPage(this@MainActivity)
+                        // Корневая страница приложения: без «Назад», внизу «Открыть Вахтёра». Открыта поверх другой: обычная, со стрелкой.
+                        page == "settings" -> SettingsPage(this@MainActivity, onDone = if (stack.size == 1) ({ openVahter() }) else null)
                         page.startsWith("brain:") -> BrainPage(this@MainActivity, page.removePrefix("brain:"))
                         page == "actions" -> ActionsPage(this@MainActivity)
                         page == "modes" -> ModesPage(this@MainActivity)

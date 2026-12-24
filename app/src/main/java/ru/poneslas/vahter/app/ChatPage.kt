@@ -50,9 +50,10 @@ fun ColumnScope.Chat(a: MainActivity) {
     val keyV by app.keyVersion.collectAsState()
     val connected = remember(keyV, brain.id) { app.hasKey(brain.id) }
     // chat(): [свернуть] заголовок режима, точка связи · «DeepSeek · на связи», шестерёнка
-    TopBar(state.current.title, if (connected) tr(R.string.set_link_status, brain.title, tr(R.string.set_link_on)) else tr(R.string.set_link_none),
-        onBack = if (a.fromSheet) ({ a.collapse() }) else null, backIcon = Ic.down, dot = if (connected) Ink.local else Ink.faint) {
-        IconBtn(Ic.gear, tr(R.string.ui_settings)) { a.go("settings") }
+    // Шестерёнки нет: настройки открывает значок приложения. Без нейросети подзаголовка нет: об этом уже говорит карточка ниже.
+    TopBar(state.current.title, if (connected) tr(R.string.set_link_status, brain.title, tr(R.string.set_link_on)) else null,
+        onBack = if (a.fromSheet) ({ a.collapse() }) else if (a.canGoBack) a::back else null, backIcon = if (a.fromSheet) Ic.down else Ic.back,
+        dot = if (connected) Ink.local else null) {
         // ⋮ — меню разговора (ui.js, chatMenu): изменить режим, начать заново (неактивно, пока разговор пуст).
         Box {
             var menu by remember { mutableStateOf(false) }
