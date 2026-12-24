@@ -205,7 +205,8 @@ open class MainActivity : ComponentActivity() {
             Column(Modifier.fillMaxSize().imePadding()) {
                 val page = stack.last()
                 // Пришли из листа на экран (мозг, режим) до конца мастера — показываем экран, «Назад» вернёт лист.
-                if ((!state.settings.onboarded && sheetReturn == null) || page.startsWith("onb:")) {
+                // Первый запуск занимает только корневую страницу: из него проваливаются в «Команды…», «Назад» возвращает сюда.
+                if ((!state.settings.onboarded && sheetReturn == null && stack.size == 1) || page.startsWith("onb:")) {
                     Onboarding(this@MainActivity, page.removePrefix("onb:").toIntOrNull() ?: 0) {
                         if (page.startsWith("onb:")) { app.conversation.updateSettings { it.copy(onboarded = true) }; back() } else finishOnboarding()
                     }

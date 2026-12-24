@@ -100,79 +100,17 @@ import ru.poneslas.vahter.assistant.SheetSt
 import ru.poneslas.vahter.assistant.VMark
 
 /**
- * Первый запуск, три экрана: приветствие с пульсом → «Настройки» в стиле Писаря (распознавание речи, боковая кнопка,
- * команды без интернета) → «Команды через нейросеть» (ключ и то, что он открывает). Экран «Попробуй» убран 24.12 как лишний.
- * Ничего не блокирует: «Далее» и «Готово» доступны всегда.
- * Финал: MainActivity.finishOnboarding.
+ * Первый запуск, один экран «Настройки» (24.12, вместо мастера из трёх): распознавание речи, боковая кнопка и две строки,
+ * «Команды без интернета» и «Команды через нейросеть», в которые проваливаются. Ничего не блокирует: «Готово» доступно всегда.
+ * Финал: MainActivity.finishOnboarding. [start] остался от мастера, чтобы адреса onb:N открывали тот же экран.
  */
 @Composable
-fun Onboarding(activity: MainActivity, start: Int = 0, onDone: () -> Unit) {
-    val steps = 3
-    var step by rememberSaveable(start) { mutableIntStateOf(start.coerceIn(0, steps - 1)) }
-    val app = App.instance
+fun Onboarding(activity: MainActivity, @Suppress("UNUSED_PARAMETER") start: Int = 0, onDone: () -> Unit) {
     val st = setupState(activity)
-    val key = rememberKeyCtl(Brains.api)
-    val scope = rememberCoroutineScope()
-    val next: () -> Unit = { if (step >= steps - 1) onDone() else step += 1 }
-    val back: () -> Unit = { if (step > 0) step -= 1 }
-    BackHandler(step > 0) { back() }
-
-    var skip: Pair<String, () -> Unit>? = null
-    var primary: Pair<String, () -> Unit> = tr(R.string.ui_next) to next
-    var primaryOn = true
-
-    // Свайп вправо: назад.
-    val swipeBack = rememberUpdatedState(back)
-    val swipe = Modifier.pointerInput(step) {
-        var dx = 0f
-        detectHorizontalDragGestures(onDragStart = { dx = 0f }, onHorizontalDrag = { _, d -> dx += d }, onDragEnd = {
-            if (dx > 60.dp.toPx()) swipeBack.value()
-        })
-    }
-    // Приветствие на белом; настройка — серый фон с карточками, как в настройках телефона.
-    val grey = step >= 1
-    val side = if (grey) 0.dp else 24.dp
-    Column(Modifier.fillMaxSize().background(if (grey) Ink.page else Color.White).then(swipe).statusBarsPadding().navigationBarsPadding()
-        .padding(start = side, end = side, top = 16.dp, bottom = 22.dp)) {
-        when (step) {
-            0 -> {
-                Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = 300.dp), contentAlignment = Alignment.Center) { WizArt(WizScene.WELCOME) }
-                Text(tr(R.string.intro_0_h), fontSize = 26.sp, lineHeight = 1.15.em, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
-                Text(tr(R.string.intro_0_p), fontSize = 15.sp, color = Ink.soft, modifier = Modifier.padding(bottom = 12.dp))
-                primary = tr(R.string.ui_start) to next
-            }
-            1 -> {
-                SetupStep(activity, st, key, scope)
-                primary = tr(R.string.ui_next) to next   // всегда «Далее»: шаги можно доделать потом, слово «Пропустить» только путает
-            }
-            else -> {
-                CloudStep(activity, st, key, scope)
-                primary = tr(R.string.ui_done) to onDone   // ключ можно ввести и потом, в настройках
-            }
-        }
-        StepDots(step, steps, Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp))
-        Box(Modifier.fillMaxWidth().padding(top = 10.dp, start = if (grey) 20.dp else 0.dp, end = if (grey) 20.dp else 0.dp)) {
-            Box(Modifier.align(Alignment.CenterStart)) { skip?.let { (t, a) -> TextButton(t, onClick = a) } }
-            Box(Modifier.align(Alignment.CenterEnd)) { PrimaryButton(primary.first, enabled = primaryOn, onClick = primary.second) }
-        }
-    }
-}
-
-/**
- * Точки шагов как в Instagram (onboarding.js, onbDots): на виду не больше пяти, окно едет за текущим шагом; крайняя точка
- * мельче, если за ней есть ещё. Ширина постоянная — 4 × 7 + 20 + 4 × 6.
- */
-@Composable
-private fun StepDots(step: Int, steps: Int, modifier: Modifier = Modifier) {
-    val k = minOf(steps, 5)
-    val at = (step - 2).coerceIn(0, steps - k)
-    Row(modifier.width(72.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-        repeat(k) { j ->
-            val i = at + j
-            val edge = (j == 0 && i > 0) || (j == k - 1 && i < steps - 1)
-            val w by animateDpAsState(if (i == step) 20.dp else if (edge) 4.dp else 7.dp, label = "dotW")
-            val h by animateDpAsState(if (edge && i != step) 4.dp else 7.dp, label = "dotH")
-            Box(Modifier.size(w, h).clip(RoundedCornerShape(4.dp)).background(if (i == step) Ink.ink else Ink.swOff))
+    Column(Modifier.fillMaxSize().background(Ink.page).statusBarsPadding().navigationBarsPadding().padding(top = 16.dp, bottom = 22.dp)) {
+        SetupStep(activity, st)
+        Box(Modifier.fillMaxWidth().padding(top = 10.dp, start = 20.dp, end = 20.dp)) {
+            Box(Modifier.align(Alignment.CenterEnd)) { PrimaryButton(tr(R.string.ui_done), onClick = onDone) }
         }
     }
 }

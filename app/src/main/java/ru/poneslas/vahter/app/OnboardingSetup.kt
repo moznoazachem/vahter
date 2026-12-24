@@ -85,7 +85,7 @@ fun setupState(activity: MainActivity): SetupState {
  * можно только поменять. Разрешения Android здесь не просим — их спросят в момент, когда понадобятся.
  */
 @Composable
-fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, scope: CoroutineScope) {
+fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState) {
     val app = App.instance
     @Suppress("UNUSED_VARIABLE") val r = activity.resumed.intValue   // вернулись из системы — перечитать роль, микрофон, уведомления
     val state by app.conversation.state.collectAsState()
@@ -94,10 +94,8 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
     val error = (dl as? ModelDownload.State.Failed)?.reason
     val mic = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val role = activity.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)
-    var keyOpen by remember { mutableStateOf(false) }
     val legacy by app.voice.legacy.collectAsState()
     val fromPisar by app.voice.fromPisar.collectAsState()
-    LaunchedEffect(r) { key.lookInPisar() }   // вернулись в приложение — Писарь могли поставить или дать ему ключ
 
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text(tr(R.string.onb_setup_h), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
@@ -129,33 +127,11 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             )
         }
 
-        Group(tr(R.string.onb_may)) {
-            // Только то, что работает сразу, без нейросети; остальное появится в настройках вместе с ключом.
-            Registry.listed.filter { it.id in Registry.local }.forEach { t ->
-                val p = Registry.policy(state.settings, t.id)
-                // У календаря строки — глаголы («Смотреть»): вне раздела «Календарь» добавить, о чём речь.
-                val title = if (t.group == tr(R.string.reg_group_calendar)) "${t.group}: ${t.title.lowercase()}" else t.title
-                fun set(v: Policy) = app.conversation.updateSettings { it.copy(policy = it.policy + (t.id to v)) }
-                if (t.def == Policy.AUTO && !t.alwaysAsk) {
-                    // Безобидное — переключателем: можно или нельзя.
-                    Item(title, t.sub, end = { Sw(p != Policy.OFF) }) { set(if (p == Policy.OFF) Policy.AUTO else Policy.OFF) }
-                } else {
-                    // Остальное — словом по кругу: Спрашивать → Сразу → Нельзя.
-                    val order = if (t.alwaysAsk) listOf(Policy.ASK, Policy.OFF) else listOf(Policy.ASK, Policy.AUTO, Policy.OFF)
-                    Item(title, t.sub, trailing = policyWord(p), trailingColor = if (p == Policy.OFF) Ink.faint else Ink.accent) {
-                        set(order[(order.indexOf(p) + 1) % order.size])
-                    }
-                }
-            }
-            // Уведомления — пока открыт экран приложения: из листа системное окно показать нечем.
-            val notif = activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-            val on = notif && state.settings.notifyAnswers
-            Item(tr(R.string.set_notif), tr(R.string.wiz_notif_sub), end = { Sw(on) }) {
-                if (!notif) { app.conversation.updateSettings { it.copy(notifAsked = true, notifyAnswers = true) }; activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2) }
-                else app.conversation.updateSettings { it.copy(notifyAnswers = !it.notifyAnswers) }
-            }
+        // Команды не перечисляем: две строки, в каждую проваливаются. Там же, где и из настроек.
+        Group(null) {
+            Item(tr(R.string.set_actions), null) { activity.go("actions") }
+            Item(tr(R.string.set_cloud), if (st.brain) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off)) { activity.go("brain:${Brains.API}") }
         }
-        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -189,28 +165,6 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
             // Действие в строке, как в системных настройках: синий текст без подложки, нажимается с запасом вокруг.
             Text(action.first, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { action.second() }.padding(horizontal = 10.dp, vertical = 10.dp))
-        }
-    }
-}
-
-/**
- * Третий экран первого запуска: команды, которым нужна нейросеть. Тот же ввод ключа, что в настройках ([KeyInline]);
- * подключили, и на месте поля появляются сами команды с доступами. Шаг необязательный: «Готово» доступно всегда.
- */
-@Composable
-fun ColumnScope.CloudStep(activity: MainActivity, st: SetupState, key: KeyCtl, scope: CoroutineScope) {
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text(tr(R.string.set_cloud), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
-        Text(tr(R.string.onb_cloud_sub), fontSize = 14.sp, color = Ink.soft, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 14.dp))
-        if (!st.brain) {
-            Group(null) { KeyInline(key, onCancel = null) { key.connect(scope) } }
-            Note(tr(R.string.onb_cloud_list))
-        } else {
-            Group(null) { StepRow(done = true, title = Brains.api.title, sub = tr(R.string.onb_brain_done), action = null) }
-            Registry.groups.forEach { g ->
-                val tools = Registry.listed.filter { it.group == g && it.id !in Registry.local }
-                if (tools.isNotEmpty()) Group(g) { ToolRows(activity, tools) }
-            }
         }
     }
 }

@@ -177,7 +177,7 @@ fun SettingsPage(a: MainActivity) {
         Group(tr(R.string.set_actions_section)) {
         val pol = Registry.listed.map { Registry.policy(state.settings, it.id) }
         val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
-        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else tr(R.string.set_actions_sub),
+        Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else null,
             warn = blockedN > 0, icon = Ic.shield) { a.go("actions") }
         }
         Group(null) {
@@ -372,7 +372,7 @@ fun ActionsPage(a: MainActivity) {
     val app = App.instance
     val state by app.conversation.state.collectAsState()
     @Suppress("UNUSED_VARIABLE") val r = a.resumed.intValue // перечитать доступы после системных окон
-    TopBar(tr(R.string.set_actions), tr(R.string.actions_subtitle), onBack = a::back)
+    TopBar(tr(R.string.set_actions), onBack = a::back)
     ScrollPage {
         val blocked = Registry.all.filter { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
         if (blocked.isNotEmpty()) {
