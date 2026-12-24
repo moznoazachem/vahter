@@ -173,22 +173,16 @@ private fun StepRow(done: Boolean, title: String, sub: String, action: Pair<Stri
             .heightIn(min = 62.dp).padding(horizontal = 18.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Слева маленькая точка состояния, как у строки «Статус»: зелёная, когда шаг сделан, серая, когда ещё нет. На чекбокс не похожа.
+        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Ink.accent, strokeWidth = 2.dp)
+            else Box(Modifier.size(10.dp).clip(CircleShape).background(if (done) Ink.ok else Ink.faint))
+        }
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 17.sp, color = Ink.ink)
             Text(sub, fontSize = 13.sp, color = Ink.soft, modifier = Modifier.padding(top = 2.dp))
             if (progress != null) Box(Modifier.padding(top = 6.dp)) { Progress(progress) }
-        }
-        // Слева ничего нет: кружок выглядел как чекбокс, который надо нажимать. Итог шага справа: галочка «сделано» или ход загрузки.
-        if (done) {
-            Spacer(Modifier.width(10.dp))
-            Canvas(Modifier.padding(end = 8.dp).size(22.dp).clip(CircleShape).background(Ink.accent)) {
-                val w = size.width
-                val tick = Path().apply { moveTo(w * .29f, w * .52f); lineTo(w * .44f, w * .66f); lineTo(w * .72f, w * .36f) }
-                drawPath(tick, Color.White, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-        } else if (busy && action == null) {
-            Spacer(Modifier.width(10.dp))
-            CircularProgressIndicator(Modifier.padding(end = 8.dp).size(22.dp), color = Ink.accent, strokeWidth = 2.5.dp)
         }
         if (action != null) {
             Spacer(Modifier.width(10.dp))
