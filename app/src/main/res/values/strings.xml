@@ -340,9 +340,10 @@
     <string name="photos_access_ok">Выдан</string>
     <string name="photos_access_no">Нужен, чтобы искать в галерее</string>
     <string name="photos_phone_note">Поиск идёт на самом телефоне, снимки никуда не уходят. Место находится по геометке снимка.</string>
-    <string name="photos_cloud_h">В облаке · Immich</string>
-    <string name="photos_cloud_about">Свой фотосервер Immich</string>
-    <string name="photos_cloud_about_sub">Поиск по смыслу («закат на пляже») и по людям</string>
+    <string name="photos_cloud_h">В облаке</string>
+    <string name="photos_cloud_about">Подключить Immich</string>
+    <string name="photos_cloud_name">Immich</string>
+    <string name="photos_cloud_about_sub">Свой фотосервер: поиск по смыслу и по людям</string>
     <string name="photos_cloud_search">Искать в Immich</string>
     <string name="photos_cloud_search_sub">По смыслу, людям, дате и месту</string>
     <string name="photos_cloud_note">Ключ создаётся в Immich: Настройки аккаунта → Ключи API. Хватит прав на чтение: asset.read, asset.view, person.read. Ключ хранится только на этом телефоне.</string>

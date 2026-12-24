@@ -7,6 +7,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
+import ru.poneslas.vahter.ui.Ink
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,8 +86,16 @@ fun PhotosPage(a: MainActivity) {
         MNote(tr(R.string.photos_phone_note), Modifier.padding(start = 26.dp, end = 22.dp, top = 4.dp, bottom = 12.dp))
 
         Group(tr(R.string.photos_cloud_h)) {
+            // Знак Immich одним цветом — чтобы было видно, что это за сервер.
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_immich), null, Modifier.size(34.dp), tint = Ink.ink)
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(tr(if (link == null) R.string.photos_cloud_about else R.string.photos_cloud_name), fontSize = 17.sp, lineHeight = 22.sp, color = Ink.ink)
+                    Text(tr(R.string.photos_cloud_about_sub), fontSize = 13.sp, lineHeight = 17.sp, color = Ink.soft, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
             if (link == null) {
-                Item(tr(R.string.photos_cloud_about), tr(R.string.photos_cloud_about_sub))
                 Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) {
                     Field(url, tr(R.string.immich_addr_ph), bad = status?.first == false && url.isNotEmpty() && !url.startsWith("https://")) { url = it.trim(); status = null }
                     Spacer(Modifier.height(8.dp))
