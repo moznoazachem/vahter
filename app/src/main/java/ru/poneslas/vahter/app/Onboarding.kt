@@ -144,7 +144,7 @@ fun Onboarding(activity: MainActivity, start: Int = 0, onDone: () -> Unit) {
             }
             1 -> {
                 SetupStep(activity, st, key, scope)
-                primary = tr(if (st.voice && st.button) R.string.ui_next else R.string.ui_skip) to next
+                primary = tr(R.string.ui_next) to next   // всегда «Далее»: шаги можно доделать потом, слово «Пропустить» только путает
             }
             else -> {
                 TryStep(activity, installed, mic)
