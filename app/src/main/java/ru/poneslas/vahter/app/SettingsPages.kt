@@ -307,11 +307,42 @@ fun ActionsPage(a: MainActivity) {
                 val p = Registry.policy(state.settings, t.id)
                 val miss = Registry.missing(a, t)
                 // подпись — одной строкой: что входит в действие; нет доступа — что сделать
-                val sub = when {
+                val what = when {
                     p == Policy.OFF || miss.isEmpty() -> t.sub
                     t.special != null -> tr(R.string.actions_row_denied)
                     else -> tr(R.string.actions_row_later)
                 }
+                // Перед подписью — где выполняется: простые команды телефон понимает сам, остальным нужен мозг.
+                val where = tr(if (t.id in Registry.local) R.string.actions_on_phone else R.string.actions_via_brain)
+                val sub = if (what == null) where else "$where · $what"
+                // «Маршрут» и «Музыка»: одна строка и одно окно — каким приложением, или «не разрешено».
+                val appsOf: List<Pair<String, String>>? = when (t.id) {
+                    "nav.route" -> remember(r) { ru.poneslas.vahter.actions.Nav.installed(a).map { it.id to it.title } }
+                    "media.control" -> remember(r) { ru.poneslas.vahter.actions.Music.installed(a).map { it.id to it.title } }
+                    else -> null
+                }
+                if (appsOf != null) {
+                    val nav = t.id == "nav.route"
+                    val cur = (if (nav) state.settings.navApp else state.settings.musicApp).takeIf { id -> appsOf.any { it.first == id } } ?: ""
+                    val label = when {
+                        p == Policy.OFF -> what
+                        cur.isNotEmpty() -> appsOf.first { it.first == cur }.second
+                        appsOf.size == 1 -> appsOf[0].second
+                        appsOf.isEmpty() -> tr(if (nav) R.string.nav_app_none else R.string.music_app_none)
+                        else -> tr(if (nav) R.string.nav_app_ask else R.string.music_app_ask)
+                    }
+                    Item(t.title, if (label == null) where else "$where · $label", trailing = if (p == Policy.AUTO) null else policyWord(p),
+                        trailingColor = if (p == Policy.ASK) Ink.local else Ink.danger, icon = t.icon, minHeight = 52.dp) {
+                        val opts = appsOf + (if (appsOf.size > 1) listOf("" to tr(if (nav) R.string.nav_app_ask_opt else R.string.music_app_ask_opt)) else emptyList()) +
+                            (if (appsOf.isEmpty()) listOf("" to tr(R.string.actions_policy_auto)) else emptyList()) + listOf("OFF" to tr(R.string.actions_policy_off))
+                        a.choose(MainActivity.ChoiceDialog(t.title, opts, if (p == Policy.OFF) "OFF" else if (appsOf.size == 1) appsOf[0].first else cur) { v ->
+                            app.conversation.updateSettings { s ->
+                                if (v == "OFF") s.copy(policy = s.policy + (t.id to Policy.OFF))
+                                else (if (nav) s.copy(navApp = v) else s.copy(musicApp = v)).let { if (p == Policy.OFF) it.copy(policy = it.policy + (t.id to Policy.AUTO)) else it }
+                            }
+                        })
+                    }
+                } else
                 // «Фото и видео» — со своей страницей (телефон и облако): строка ведёт на неё, выключатель — за чертой.
                 if (t.id == "photos.search") ItemWithSwitch(t.title, if (state.settings.immichUrl.isNotBlank()) tr(R.string.photos_row_both) else sub, t.icon, on = p != Policy.OFF,
                     onToggle = { app.conversation.updateSettings { it.copy(policy = it.policy + (t.id to if (p == Policy.OFF) Policy.AUTO else Policy.OFF)) } }) { a.go("photos") }
@@ -321,30 +352,6 @@ fun ActionsPage(a: MainActivity) {
                     a.choose(MainActivity.ChoiceDialog(t.title, opts, p.name) { v ->
                         app.conversation.updateSettings { it.copy(policy = it.policy + (t.id to Policy.valueOf(v))) }
                     })
-                }
-            }
-            // Каким приложением прокладывать маршрут: выбранное или «спросит при первом маршруте».
-            if (g == tr(R.string.reg_group_apps)) {
-                if (Registry.policy(state.settings, "nav.route") != Policy.OFF) {
-                val have = remember(r) { ru.poneslas.vahter.actions.Nav.installed(a) }
-                val cur = ru.poneslas.vahter.actions.Nav.byId(state.settings.navApp)?.takeIf { it in have }
-                Item(tr(R.string.nav_app), cur?.title ?: tr(if (have.size > 1) R.string.nav_app_ask else if (have.size == 1) R.string.nav_app_single else R.string.nav_app_none, have.firstOrNull()?.title ?: ""),
-                    chevron = have.size > 1, onClick = if (have.size > 1) ({
-                        a.choose(MainActivity.ChoiceDialog(tr(R.string.nav_app), listOf("" to tr(R.string.nav_app_ask_opt)) + have.map { it.id to it.title }, cur?.id ?: "") { v ->
-                            app.conversation.updateSettings { it.copy(navApp = v) }
-                        })
-                    }) else null)
-                }
-                // Где включать музыку по названию — та же логика.
-                if (Registry.policy(state.settings, "media.control") != Policy.OFF) {
-                    val mHave = remember(r) { ru.poneslas.vahter.actions.Music.installed(a) }
-                    val mCur = ru.poneslas.vahter.actions.Music.byId(state.settings.musicApp)?.takeIf { it in mHave }
-                    Item(tr(R.string.music_app), mCur?.title ?: tr(if (mHave.size > 1) R.string.music_app_ask else if (mHave.size == 1) R.string.nav_app_single else R.string.music_app_none, mHave.firstOrNull()?.title ?: ""),
-                        chevron = mHave.size > 1, onClick = if (mHave.size > 1) ({
-                            a.choose(MainActivity.ChoiceDialog(tr(R.string.music_app), listOf("" to tr(R.string.music_app_ask_opt)) + mHave.map { it.id to it.title }, mCur?.id ?: "") { v ->
-                                app.conversation.updateSettings { it.copy(musicApp = v) }
-                            })
-                        }) else null)
                 }
             }
             }

@@ -41,6 +41,9 @@ object Registry {
     val groups = listOf(tr(R.string.reg_group_clock), tr(R.string.reg_group_calendar), tr(R.string.reg_group_phone), tr(R.string.reg_group_apps))
 
     /** Все действия; в списках настроек — [listed]. */
+    /** Простые команды этих действий телефон выполняет сам, без мозга и без сети (Rules в PhoneActions.kt). */
+    val local = setOf("alarm.set", "timer.set", "torch.set", "volume.set", "dnd.set")
+
     val all = listOf(
         Tool("alarm.set", tr(R.string.reg_alarm_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("alarm_set", "alarm_dismiss", "alarm_next"), safe = true, icon = Ic.alarm, sub = tr(R.string.reg_alarm_sub)),
         Tool("timer.set", tr(R.string.reg_timer_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("timer_set", "timer_stop"), safe = true, icon = Ic.timer, sub = tr(R.string.reg_timer_sub)),

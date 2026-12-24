@@ -216,7 +216,9 @@
     <string name="actions_policy_off">Не разрешено</string>
     <string name="actions_lock_h">Экран блокировки</string>
     <string name="actions_lock_sub">На заблокированном экране</string>
-    <string name="actions_note">«Разрешено» — выполняется сразу, в разговоре видно, что сделано. «Спрашивать» — сначала показывается и ждёт «Да». Сообщения только готовятся — отправляете вы.</string>
+    <string name="actions_on_phone">На телефоне</string>
+    <string name="actions_via_brain">Через мозг</string>
+    <string name="actions_note">«На телефоне» — простые команды («будильник на 7», «на вибрацию», «не беспокоить до 9») выполняются сразу, без сети и без мозга. «Через мозг» — нужен подключённый мозг и интернет.\n\n«Разрешено» — выполняется сразу, в разговоре видно, что сделано. «Спрашивать» — сначала показывается и ждёт «Да». Сообщения только готовятся — отправляете вы.</string>
     <string name="hermes_subtitle">свой сервер</string>
     <string name="hermes_subtitle_on">подключён</string>
     <string name="hermes_h">Ваш сервер</string>
