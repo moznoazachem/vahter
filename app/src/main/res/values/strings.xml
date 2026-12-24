@@ -58,6 +58,7 @@
     <string name="feed_rang">прозвенел</string>
     <string name="feed_rings_in">прозвенит\u0020</string>
     <string name="feed_new_mode">Добавить агента</string>
+    <string name="mode_new_title">Новый агент</string>
     <string name="cmp_no_voice">Голос ещё не скачан: Настройки → Голос</string>
     <string name="cmp_empty_record">Ничего не расслышал, запись пустая</string>
     <string name="cmp_not_recognized">Не распознал: %1$s</string>

@@ -152,10 +152,10 @@ class Conversation(
         if (select) { beforeAdd = _state.value.mode; selectMode(id) }
         return id
     }
-    private fun freshMode(id: String) = Mode(id = id, title = tr(R.string.feed_new_mode), icon = "star", placeholder = tr(R.string.mode_assistant_hint))
+    private fun freshMode(id: String) = Mode(id = id, title = tr(R.string.mode_new_title), icon = "star", placeholder = tr(R.string.mode_assistant_hint))
     private var beforeAdd: String? = null
     /** Новый режим так и не заполнили: всё как при создании (название пустое или «Новый режим»), разговора нет. */
-    private fun blank(m: Mode) = !m.builtin && m.copy(title = m.title.ifBlank { tr(R.string.feed_new_mode) }) == freshMode(m.id) &&
+    private fun blank(m: Mode) = !m.builtin && m.copy(title = m.title.ifBlank { tr(R.string.mode_new_title) }) == freshMode(m.id) &&
         _state.value.saved.feeds[m.id].isNullOrEmpty()
 
     /** Ушли со страницы режима: пустой новый режим не нужен — удалить; был выбран — вернуть прежний. */
