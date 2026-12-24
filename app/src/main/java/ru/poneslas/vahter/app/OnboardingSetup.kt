@@ -55,7 +55,6 @@ import ru.poneslas.vahter.core.Brains
 import ru.poneslas.vahter.pisar.model.ModelDownload
 import ru.poneslas.vahter.tr
 import ru.poneslas.vahter.ui.Group
-import ru.poneslas.vahter.ui.Ic
 import ru.poneslas.vahter.ui.Ink
 import ru.poneslas.vahter.ui.Item
 import ru.poneslas.vahter.ui.LocalInCard
@@ -122,14 +121,10 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
             )
             StepRow(
                 done = st.button, title = tr(R.string.onb_btn),
-                sub = when { st.button -> tr(R.string.onb_btn_done); !role -> tr(R.string.sidekey_other_assistant); else -> SideKey.now(activity) },
-                // Перед уходом в чужие настройки сказать, что там нажать: экран системный, подсказок на нём нет.
+                sub = when { st.button -> tr(R.string.onb_btn_done); !role -> tr(R.string.onb_btn_role_sub); else -> tr(R.string.onb_btn_key_sub, SideKey.now(activity)) },
+                // Сразу в настройки телефона, без промежуточного окна: что там нажать, сказано в подписи строки.
                 action = if (!st.button) tr(R.string.ui_setup) to {
-                    activity.showSheet(MainActivity.PermSheet(
-                        tr(if (!role) R.string.onb_btn_role_h else R.string.onb_btn_key_h),
-                        tr(if (!role) R.string.onb_btn_role_p else R.string.onb_btn_key_p),
-                        tr(R.string.onb_btn_go), icon = Ic.gear,
-                    ) { if (!role) activity.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) else SideKey.open(activity) })
+                    if (!role) activity.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) else SideKey.open(activity)
                 } else null,
             )
         }
