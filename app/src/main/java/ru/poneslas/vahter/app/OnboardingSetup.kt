@@ -140,7 +140,7 @@ fun ColumnScope.SetupStep(activity: MainActivity, st: SetupState, key: KeyCtl, s
         Note(tr(R.string.onb_need_note))
 
         Group(tr(R.string.onb_may)) {
-            Registry.all.forEach { t ->
+            Registry.listed.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 // У календаря строки — глаголы («Смотреть»): вне раздела «Календарь» добавить, о чём речь.
                 val title = if (t.group == tr(R.string.reg_group_calendar)) "${t.group}: ${t.title.lowercase()}" else t.title

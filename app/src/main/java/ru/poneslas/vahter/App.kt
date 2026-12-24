@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import ru.poneslas.vahter.actions.ImmichLink
 import ru.poneslas.vahter.core.files
 import kotlinx.coroutines.flow.MutableStateFlow
 import ru.poneslas.vahter.brain.ApiBrain
@@ -81,6 +82,18 @@ class App : Application() {
         keyVersion.value++
     }
 
+    fun immichLink(): ImmichLink? {
+        val url = conversation.state.value.settings.immichUrl.takeIf { it.isNotBlank() } ?: return null
+        return ImmichLink(url, secrets.get("key:immich") ?: return null)
+    }
+
+    /** Подключить или отключить (null) фотосервер Immich: адрес и ключ вместе. */
+    fun setImmich(link: ImmichLink?) {
+        secrets.put("key:immich", link?.key)
+        conversation.updateSettings { it.copy(immichUrl = link?.url.orEmpty()) }
+        keyVersion.value++
+    }
+
     fun hasKey(brainId: String) = secrets.has("key:$brainId")
     /** Сохранённый ключ мозга — для проверки при входе на страницу и «sk-…3f9a» (не показываем целиком). */
     fun storedKey(brainId: String): String? = secrets.get("key:$brainId")
@@ -105,6 +118,7 @@ class App : Application() {
         instance = this
         secrets = Secrets(this)
         HermesBrain.debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        ru.poneslas.vahter.actions.Immich.debuggable = HermesBrain.debuggable
         Notifier.init(this)
         conversation = Conversation(this, scope, Store(this), ::brainFor, { mode, text -> Notifier.answer(this, mode, text) }, { if (hermesLink() != null) hermesBrain else null })
         // Ходы Hermes переживают закрытие приложения: дочитать при запуске и каждый раз, когда приложение или лист снова на экране.

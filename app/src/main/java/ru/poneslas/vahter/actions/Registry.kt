@@ -33,11 +33,14 @@ data class Tool(
     val icon: Int = Ic.shield,
     /** Что входит в действие — одной строкой («Поставить и выключить»). */
     val sub: String? = null,
+    /** Не строка в общих списках: настраивается на странице другого действия (облако — на странице «Фото и видео»). */
+    val hidden: Boolean = false,
 )
 
 object Registry {
     val groups = listOf(tr(R.string.reg_group_clock), tr(R.string.reg_group_calendar), tr(R.string.reg_group_phone), tr(R.string.reg_group_apps))
 
+    /** Все действия; в списках настроек — [listed]. */
     val all = listOf(
         Tool("alarm.set", tr(R.string.reg_alarm_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("alarm_set", "alarm_dismiss", "alarm_next"), safe = true, icon = Ic.alarm, sub = tr(R.string.reg_alarm_sub)),
         Tool("timer.set", tr(R.string.reg_timer_set), tr(R.string.reg_group_clock), Policy.AUTO, listOf("timer_set", "timer_stop"), safe = true, icon = Ic.timer, sub = tr(R.string.reg_timer_sub)),
@@ -53,11 +56,14 @@ object Registry {
         Tool("photos.search", tr(R.string.reg_photos), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_search"),
             perms = listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.ACCESS_MEDIA_LOCATION),
             icon = Ic.image, sub = tr(R.string.reg_photos_sub)),
+        Tool("photos.cloud", tr(R.string.reg_photos_cloud), tr(R.string.reg_group_phone), Policy.AUTO, listOf("photos_cloud_search"), icon = Ic.image, hidden = true),
         Tool("app.open", tr(R.string.reg_app_open), tr(R.string.reg_group_apps), Policy.AUTO, listOf("app_open", "settings_open"), icon = Ic.apps, sub = tr(R.string.reg_app_sub)),
         Tool("call.dial", tr(R.string.reg_call), tr(R.string.reg_group_apps), Policy.ASK, listOf("call_dial"), perms = listOf(Manifest.permission.READ_CONTACTS), icon = Ic.phone),
         Tool("message.draft", tr(R.string.reg_message), tr(R.string.reg_group_apps), Policy.ASK, listOf("message_draft"),
             perms = listOf(Manifest.permission.READ_CONTACTS), alwaysAsk = true, icon = Ic.msg),
     )
+
+    val listed = all.filter { !it.hidden }
 
     fun byId(id: String) = all.first { it.id == id }
     fun byFn(fn: String) = all.firstOrNull { fn in it.fns }

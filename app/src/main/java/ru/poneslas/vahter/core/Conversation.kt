@@ -531,6 +531,7 @@ class Conversation(
             "alarms" -> Launch.activity(context, Intent(AlarmClock.ACTION_SHOW_ALARMS)).isSuccess
             "perm" -> { Launch.askPermissions(context, a.removePrefix("perm:").split(",")); true }
             "dndaccess" -> P.openDndAccess(context).isSuccess
+            "url" -> Launch.activity(context, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(a.removePrefix("url:")))).isSuccess
             "photo" -> Launch.openMedia(context, a.removePrefix("photo:")).isSuccess
             "map" -> P.openMap(context, parts[1].toDouble(), parts[2].toDouble(), parts.drop(3).joinToString(":")).isSuccess
             "cal" -> if (parts[1] == "open") P.openEvent(context, parts[2].toLong()).isSuccess else P.deleteEvent(context, parts[2].toLong()).isSuccess

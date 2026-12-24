@@ -132,6 +132,8 @@ data class Settings(
     val micAsked: Boolean = false,
     /** Адрес сервера Hermes (https://…); ключ телефона — в Keystore ([Secrets], «key:hermes»). Пусто — Hermes не подключён. */
     val hermesUrl: String = "",
+    /** Адрес своего фотосервера Immich (ключ — в защищённом хранилище); пусто — не подключён. */
+    val immichUrl: String = "",
     /** Сообщать об ответе, пока лист закрыт (своя настройка: разрешение Android из приложения не отозвать). */
     val notifyAnswers: Boolean = true,
     /** Уведомления уже спрашивали системным окном — после второго отказа ведём в настройки (как [micAsked]). */

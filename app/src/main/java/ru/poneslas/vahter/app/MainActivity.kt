@@ -220,6 +220,7 @@ open class MainActivity : ComponentActivity() {
                         page == "settings" -> SettingsPage(this@MainActivity)
                         page.startsWith("brain:") -> BrainPage(this@MainActivity, page.removePrefix("brain:"))
                         page == "actions" -> ActionsPage(this@MainActivity)
+                        page == "photos" -> PhotosPage(this@MainActivity)
                         page == "hermes" -> HermesPage(this@MainActivity)
                         page == "voice" -> VoicePage(onBack = ::back)
                         page == "call" -> CallPage(this@MainActivity)

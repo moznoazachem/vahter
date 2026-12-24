@@ -174,7 +174,7 @@ fun SettingsPage(a: MainActivity) {
         }
         }
         Group(tr(R.string.set_actions_section)) {
-        val pol = Registry.all.map { Registry.policy(state.settings, it.id) }
+        val pol = Registry.listed.map { Registry.policy(state.settings, it.id) }
         val blockedN = Registry.all.count { Registry.policy(state.settings, it.id) != Policy.OFF && it.special != null && Registry.missing(a, it).isNotEmpty() }
         Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else tr(R.string.set_actions_counts, pol.count { it == Policy.AUTO }, pol.count { it == Policy.ASK }, pol.count { it == Policy.OFF }),
             warn = blockedN > 0, icon = Ic.shield) { a.go("actions") }
@@ -303,7 +303,7 @@ fun ActionsPage(a: MainActivity) {
         }
         Registry.groups.forEach { g ->
             Group(g) {
-            Registry.all.filter { it.group == g }.forEach { t ->
+            Registry.listed.filter { it.group == g }.forEach { t ->
                 val p = Registry.policy(state.settings, t.id)
                 val miss = Registry.missing(a, t)
                 // подпись — одной строкой: что входит в действие; нет доступа — что сделать
@@ -312,7 +312,10 @@ fun ActionsPage(a: MainActivity) {
                     t.special != null -> tr(R.string.actions_row_denied)
                     else -> tr(R.string.actions_row_later)
                 }
-                Item(t.title, sub, trailing = policyWord(p), trailingColor = when (p) { Policy.AUTO -> Ink.soft; Policy.ASK -> Ink.local; Policy.OFF -> Ink.danger },
+                // «Фото и видео» — со своей страницей (телефон и облако): строка ведёт на неё, выключатель — за чертой.
+                if (t.id == "photos.search") ItemWithSwitch(t.title, if (app.immichLink() != null) tr(R.string.photos_row_both) else sub, t.icon, on = p != Policy.OFF,
+                    onToggle = { app.conversation.updateSettings { it.copy(policy = it.policy + (t.id to if (p == Policy.OFF) Policy.AUTO else Policy.OFF)) } }) { a.go("photos") }
+                else Item(t.title, sub, trailing = policyWord(p), trailingColor = when (p) { Policy.AUTO -> Ink.soft; Policy.ASK -> Ink.local; Policy.OFF -> Ink.danger },
                     icon = t.icon, minHeight = 52.dp) {
                     val opts = (if (t.alwaysAsk) emptyList() else listOf("AUTO" to tr(R.string.actions_policy_auto))) + listOf("ASK" to tr(R.string.actions_policy_ask), "OFF" to tr(R.string.actions_policy_off))
                     a.choose(MainActivity.ChoiceDialog(t.title, opts, p.name) { v ->
@@ -455,7 +458,7 @@ private fun InviteOffer(inv: HermesLink, current: HermesLink?, done: () -> Unit)
 
 /** Поле ввода в стиле ключа (KeyEditor): рамка, подсказка, необязательная кнопка «Вставить». */
 @Composable
-private fun Field(value: String, hint: String, bad: Boolean = false, paste: (() -> Unit)? = null, onChange: (String) -> Unit) {
+internal fun Field(value: String, hint: String, bad: Boolean = false, paste: (() -> Unit)? = null, onChange: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.5.dp, if (bad) Ink.danger else Ink.line, RoundedCornerShape(12.dp))
         .padding(start = 12.dp, end = if (paste == null) 12.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).padding(vertical = 12.dp)) {

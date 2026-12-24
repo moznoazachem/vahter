@@ -1,5 +1,6 @@
 package ru.poneslas.vahter.actions
 
+import ru.poneslas.vahter.App
 import ru.poneslas.vahter.R
 import ru.poneslas.vahter.tr
 import android.app.KeyguardManager
@@ -44,7 +45,14 @@ class PhoneTools(
     private fun spec(name: String, desc: String, props: String, required: String = "") = ToolSpec(name, desc,
         """{"type":"object","properties":{$props}${if (required.isNotEmpty()) ""","required":[$required]""" else ""}}""")
 
-    override fun specs(mode: Mode): List<ToolSpec> = if (!mode.tools) emptyList() else listOf(
+    override fun specs(mode: Mode): List<ToolSpec> = if (!mode.tools) emptyList() else base + listOfNotNull(
+        // Облако показываем мозгу, только когда оно подключено: иначе он будет звать то, чего нет.
+        spec("photos_cloud_search", tr(R.string.act_cloud_desc),
+            """"query":{"type":"string","description":"Что на снимке, по-английски: sunset on the beach, dog in the snow. Не нужен, если ищем только по человеку, дате или месту"},"person":{"type":"string","description":"Имя человека, как он подписан в архиве"},"from":{"type":"string","description":"Первый день ГГГГ-ММ-ДД"},"to":{"type":"string","description":"Последний день ГГГГ-ММ-ДД, включительно"},"city":{"type":"string","description":"Город по-английски, только если человек назвал город"},"country":{"type":"string","description":"Страна по-английски"},"kind":{"type":"string","enum":["photo","video","any"]}""")
+            .takeIf { App.instance.immichLink() != null && Registry.policy(settings(), "photos.cloud") != Policy.OFF },
+    )
+
+    private val base get() = listOf(
         spec("alarm_set", tr(R.string.act_alarm_set_desc),
             """"time":{"type":"string","description":"ЧЧ:ММ, 24 часа"},"label":{"type":"string","description":"Подпись, до 40 символов"}""", "\"time\""),
         spec("alarm_dismiss", tr(R.string.act_alarm_off_desc),
@@ -96,7 +104,7 @@ class PhoneTools(
             return err("disabled_by_user", tr(R.string.act_policy_off_long, t.title))
         }
         val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        val lockOk = !locked || when (s.lockScope) { LockScope.OFF -> false; LockScope.SAFE -> t.safe; LockScope.ON -> t.perms.isEmpty() && t.id != "note.remember" }
+        val lockOk = !locked || when (s.lockScope) { LockScope.OFF -> false; LockScope.SAFE -> t.safe; LockScope.ON -> t.perms.isEmpty() && t.id != "note.remember" && t.id != "photos.cloud" }
         if (!lockOk) {
             return err("locked", tr(R.string.act_locked_long))
         }
@@ -280,6 +288,44 @@ class PhoneTools(
                         put("albums", f.items.mapNotNull { it.album }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(3).joinToString(", ") { it.key })
                         if (q.byPlace && f.noGeo > 0) put("without_geotag", f.noGeo)
                         if (f.partial) put("note", tr(R.string.act_photos_partial))
+                    }
+                }
+            }
+        }
+        "photos_cloud_search" -> {
+            val link = App.instance.immichLink() ?: return err("not_connected", tr(R.string.act_cloud_off))
+            val day = Regex("\\d{4}-\\d{2}-\\d{2}")
+            val from = a.str("from")?.also { if (!day.matches(it)) return err("bad_date", tr(R.string.act_cal_date_format)) }
+            val to = a.str("to")?.also { if (!day.matches(it)) return err("bad_date", tr(R.string.act_cal_date_format)) }
+            val query = a.str("query"); val person = a.str("person")
+            if (query == null && person == null && from == null && to == null && a.str("city") == null && a.str("country") == null) return err("empty", tr(R.string.act_cloud_empty))
+            if (!ask(policy, tr(R.string.act_cloud_ask), listOfNotNull(query, person).joinToString(" · "))) declined
+            else {
+                val f = runCatching { Immich.search(link, query, from, to, person, a.str("city"), a.str("country"), a.str("kind") ?: "any") }.getOrElse { e ->
+                    val why = when { e is Immich.Refused && (e.code == 401 || e.code == 403) -> tr(R.string.immich_check_auth); e is Immich.Refused -> tr(R.string.hermes_check_http, e.code); else -> tr(R.string.hermes_check_net) }
+                    act("🖼", tr(R.string.act_cloud_failed), why, state = "fail")
+                    return err("cloud_failed", why)
+                }
+                val n = f.items.size
+                if (n == 0) {
+                    val why = f.personMissing?.let { tr(R.string.act_cloud_no_person, it) } ?: tr(R.string.act_cloud_none_sub)
+                    act("🖼", tr(R.string.act_photos_none), why, state = "info")
+                    res(true) { put("count", 0); put("note", why) }
+                } else {
+                    // Поиск по смыслу отдаёт от самых похожих к менее похожим — показываем первые девять как есть.
+                    val shown = f.items.take(9)
+                    val paths = Immich.previews(link, shown, ru.poneslas.vahter.media.Attachments.brainDir(context))
+                    val videos = f.items.count { it.video }
+                    val title = tr(if (videos == 0) R.string.act_photos_found else if (videos == n) R.string.act_photos_found_video else R.string.act_photos_found_mixed, n)
+                    val dates = f.items.map { it.taken.take(10) }.filter { it.isNotEmpty() }.sorted()
+                    act("🖼", title, listOfNotNull(tr(R.string.act_cloud_where), listOfNotNull(query, person).joinToString(" · ").ifEmpty { null }).joinToString(" · "),
+                        tr(R.string.ui_open), "url:" + Immich.pageUrl(link, shown.first().id), state = "info")
+                    if (paths.isNotEmpty()) report(FeedItem.Files(0, images = paths))
+                    res(true) {
+                        put("count", n); put("shown", paths.size)
+                        dates.firstOrNull()?.let { put("first", it) }; dates.lastOrNull()?.let { put("last", it) }
+                        put("places", f.items.mapNotNull { it.place }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(3).joinToString("; ") { it.key })
+                        if (!query.isNullOrBlank()) put("note", tr(R.string.act_cloud_smart_note))
                     }
                 }
             }
