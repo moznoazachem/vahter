@@ -109,7 +109,6 @@ fun Item(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Как в Писаре: значков слева нет; эмодзи — только у своих режимов, это их имя.
-        if (emoji != null && !warn) { Text(emoji, fontSize = 18.sp); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 17.sp, lineHeight = 22.sp, color = Ink.ink)
             if (subtitle != null) Text(subtitle, fontSize = 13.sp, lineHeight = 17.sp, color = if (warn) Ink.accent else Ink.soft,

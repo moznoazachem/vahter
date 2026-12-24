@@ -107,10 +107,6 @@ fun ModePage(a: MainActivity, id: String) {
             Item(tr(R.string.mode_more), trailing = tr(if (more) R.string.mode_more_hide else R.string.mode_more_show), trailingColor = Ink.accent) { more = !more }
         }
         if (!ro && more) {
-            Column {
-                Lh(tr(R.string.mode_icon))
-                IconGrid(m.icon) { k -> ed { it.copy(icon = k) } }
-            }
             Field(tr(R.string.mode_empty_label), m.hint, tr(R.string.mode_empty_hint)) { v -> ed { it.copy(hint = v) } }
             Field(tr(R.string.mode_ph_label), m.placeholder, tr(R.string.mode_whatsthis_ph)) { v -> ed { it.copy(placeholder = v) } }
             if (m.accepts.photo) Column {
@@ -150,56 +146,6 @@ fun ModePage(a: MainActivity, id: String) {
     }
 }
 
-/** Два ряда по шесть на типичном экране: 11 значков + последняя ячейка — свой эмодзи (ui.js, MODE_ICONS, iconGrid). */
-val MODE_ICONS = listOf("spark", "transl", "lens", "food", "cart", "flight", "book", "home", "work", "heart", "car")
-private val EMOJI_QUICK = listOf("🍕", "💊", "🐶", "🌱", "🎓", "⚽", "🧾", "✈️")
-
-/** Сетка значков режима: шесть в ряд; последняя ячейка — свой эмодзи (пунктир и «+»; выбран — встаёт в неё). */
-@Composable
-private fun IconGrid(current: String, onPick: (String) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
-    val emo = Ic.emoji(current)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        (MODE_ICONS.map { it as String? } + listOf(null)).chunked(6).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { k ->
-                    val on = if (k == null) emo != null else current == k
-                    Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(if (on) Ink.ink else Color.White)
-                        .then(if (k == null && emo == null) Modifier.dashedBorder() else Modifier.border(1.dp, if (on) Ink.accent else Ink.line, RoundedCornerShape(12.dp)))
-                        .clickable { if (k == null) picking = !picking else onPick(k) }, contentAlignment = Alignment.Center) {
-                        when {
-                            k != null -> Icon(painterResource(Ic.mode(k)), k, Modifier.size(22.dp), tint = if (on) Color.White else Ink.soft)
-                            emo != null -> Text(emo, fontSize = 22.sp)
-                            else -> Text("☺+", fontSize = 15.sp, color = Ink.faint)
-                        }
-                    }
-                }
-            }
-        }
-        if (picking) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Ink.surf).border(1.dp, Ink.line, RoundedCornerShape(16.dp)).padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            var text by remember { mutableStateOf("") }
-            OutlinedTextField(text, { v ->
-                text = v
-                // первая графема — эмодзи, даже если из нескольких символов (флаги, семьи)
-                val it = BreakIterator.getCharacterInstance().apply { setText(v.trim()) }
-                val end = it.next(); if (v.isNotBlank() && end > 0) { onPick("emoji:" + v.trim().substring(0, end)); picking = false }
-            }, Modifier.fillMaxWidth(), placeholder = { Text(tr(R.string.mode_emoji_hint)) }, singleLine = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                EMOJI_QUICK.forEach { e ->
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF2F2F7)).clickable { onPick("emoji:$e"); picking = false }.padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center) { Text(e, fontSize = 20.sp) }
-                }
-            }
-        }
-    }
-}
-
-/** Пунктирная рамка ячейки «свой эмодзи». */
-private fun Modifier.dashedBorder() = drawBehind {
-    drawRoundRect(Ink.faint, cornerRadius = CornerRadius(12.dp.toPx()),
-        style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
-}
 
 /** .mform .lh */
 @Composable

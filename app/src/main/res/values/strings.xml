@@ -255,11 +255,9 @@
     <string name="mode_prompt_reset">Вернуть как было</string>
     <string name="mode_title">Название</string>
     <string name="mode_title_hint">Как назвать агента</string>
-    <string name="mode_icon">Значок</string>
     <string name="mode_prompt">Что делать</string>
     <string name="mode_prompt_hint">Например: переводи всё на китайский и добавляй пиньинь</string>
     <string name="set_mode_no_purpose">Добавь «Для чего», будет видно здесь</string>
-    <string name="mode_emoji_hint">Эмодзи с клавиатуры</string>
     <string name="mode_empty_label">Для чего, одной строкой</string>
     <string name="mode_empty_hint">Например: выберу блюдо по меню</string>
     <string name="mode_ph_label">Подсказка в поле ввода</string>

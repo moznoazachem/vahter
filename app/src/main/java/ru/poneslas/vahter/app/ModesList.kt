@@ -102,7 +102,7 @@ fun ModesList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) {
-                        Item(m.title, summary(m).ifBlank { null }, icon = Ic.mode(m.icon), emoji = Ic.emoji(m.icon), divider = false,
+                        Item(m.title, summary(m).ifBlank { null }, divider = false,
                             // Стрелка только у Ассистента (выключателя у него нет) и стоит у правого края, как везде; у строки с выключателем её нет.
                             chevron = m.id == Modes.MAIN && !reorder, onClick = if (reorder) null else ({ onOpen(m) }))
                     }
