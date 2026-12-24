@@ -325,6 +325,7 @@
     <string name="reg_alarm_sub">Поставить и выключить</string>
     <string name="reg_timer_sub">Запустить и остановить</string>
     <string name="reg_media_sub">Найти и включить по названию</string>
+    <string name="reg_dnd_sub">Включить, выключить, «до 9 утра», «на два часа»</string>
     <string name="reg_volume_sub">Включить, выключить, вибрация</string>
     <string name="reg_app_sub">Открыть по названию</string>
     <string name="actions_row_denied">Разрешите в настройках</string>

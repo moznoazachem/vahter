@@ -54,7 +54,7 @@ object Registry {
             perms = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), icon = Ic.cal),
         Tool("torch.set", tr(R.string.reg_torch), tr(R.string.reg_group_phone), Policy.AUTO, listOf("torch_set"), safe = true, icon = Ic.torch),
         Tool("volume.set", tr(R.string.reg_volume), tr(R.string.reg_group_phone), Policy.AUTO, listOf("ringer_set"), icon = Ic.vol, sub = tr(R.string.reg_volume_sub)),
-        Tool("dnd.set", tr(R.string.phone_screen_dnd), tr(R.string.reg_group_phone), Policy.AUTO, listOf("dnd_set"), special = "dnd", icon = Ic.dnd),
+        Tool("dnd.set", tr(R.string.phone_screen_dnd), tr(R.string.reg_group_phone), Policy.AUTO, listOf("dnd_set"), special = "dnd", icon = Ic.dnd, sub = tr(R.string.reg_dnd_sub)),
         Tool("media.control", tr(R.string.reg_media), tr(R.string.reg_group_phone), Policy.AUTO, listOf("music_play"), icon = Ic.music, sub = tr(R.string.reg_media_sub)),
         Tool("location.get", tr(R.string.phone_screen_location), tr(R.string.reg_group_phone), Policy.ASK, listOf("location_get"),
             perms = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), icon = Ic.pin),
