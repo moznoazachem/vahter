@@ -459,7 +459,8 @@
     <string name="act_cloud_no_person">В Immich нет человека с именем «%1$s»</string>
     <string name="act_cloud_smart_note">Поиск по смыслу всегда отдаёт ближайшие снимки — первые самые похожие, дальние могут не подходить.</string>
     <string name="act_location_desc">Текущее местоположение телефона: координаты и адрес.</string>
-    <string name="act_app_open_desc">Открыть приложение по названию.</string>
+    <string name="act_app_open_desc">Открыть приложение по названию. Если человек не называет приложение, а описывает («то, что управляет вайфаем дома»), сначала вызови app_list.</string>
+    <string name="act_app_list_desc">Названия всех приложений на телефоне. Нужна, когда человек описывает приложение, а названия не помнит: выбери из списка подходящее по смыслу и открой его через app_open с точным названием из списка. Подходят два или больше: спроси, какое открыть, и перечисли их. Ничего не подходит: так и скажи.</string>
     <string name="act_settings_open_desc">Открыть экран системных настроек.</string>
     <string name="act_call_desc">Открыть набор номера (звонит человек сам). Имя ищется в «Контактах».</string>
     <string name="act_message_desc">Подготовить сообщение — отправляет человек сам.</string>
@@ -569,6 +570,7 @@
     <string name="brain_step_cal_add">Создаю событие</string>
     <string name="brain_step_media">Музыка</string>
     <string name="brain_step_location">Узнаю местоположение</string>
+    <string name="brain_step_app_list">Ищу приложение</string>
     <string name="brain_step_app_open">Открываю приложение</string>
     <string name="brain_step_settings_open">Открываю настройки</string>
     <string name="brain_step_call">Набираю номер</string>

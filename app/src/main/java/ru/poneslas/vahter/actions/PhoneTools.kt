@@ -89,6 +89,7 @@ class PhoneTools(
         spec("photos_search", tr(R.string.act_photos_desc),
             """"from":{"type":"string","description":"Первый день ГГГГ-ММ-ДД"},"to":{"type":"string","description":"Последний день ГГГГ-ММ-ДД, включительно"},"lat":{"type":"number","description":"Широта центра места"},"lon":{"type":"number","description":"Долгота центра места"},"radius_km":{"type":"number","description":"Радиус, который накрывает всё место: город — 30, остров или область — 100–300, страна — больше"},"album":{"type":"string","description":"Слова из названия альбома, только если человек назвал альбом"},"kind":{"type":"string","enum":["photo","video","any"]}"""),
         spec("app_open", tr(R.string.act_app_open_desc), """"name":{"type":"string"}""", "\"name\""),
+        spec("app_list", tr(R.string.act_app_list_desc), ""),
         spec("settings_open", tr(R.string.act_settings_open_desc),
             """"screen":{"type":"string","enum":[${Phone.settingsScreens.keys.joinToString(",") { "\"$it\"" }}]}""", "\"screen\""),
         spec("call_dial", tr(R.string.act_call_desc),
@@ -133,6 +134,8 @@ class PhoneTools(
     }
 
     private val ASK_HERE = setOf("calendar_query", "torch_set", "reminder_list", "app_open", "settings_open", "alarm_next", "timer_stop", "dnd_set")
+    /** Названия приложений с экрана приложений, одной строкой. Только названия: ни пакетов, ни содержимого. */
+    private fun appNames() = Phone.apps(context).map { it.label }.distinct().sorted().take(300).joinToString("; ")
     private val UNLOCK_FN = "phone_unlock"
     private val LOCK_SAFE = setOf("alarm_set", "timer_set", "timer_stop", "torch_set")
     private suspend fun ask(policy: Policy, title: String, detail: String) = policy != Policy.ASK || confirm(title, detail)
@@ -467,10 +470,12 @@ class PhoneTools(
         }
         "app_open" -> {
             val nm = a.str("name") ?: return err("no_name", tr(R.string.act_app_need_name))
-            val app = Phone.findApp(context, nm) ?: return err("not_found", tr(R.string.act_app_not_found, nm))
+            // Не нашли по названию: отдаём нейросети список, она выберет по смыслу и позовёт ещё раз.
+            val app = Phone.findApp(context, nm) ?: return res(false) { put("error", "not_found"); put("message", tr(R.string.act_app_not_found, nm)); put("installed", appNames()) }
             Phone.openApp(context, app.pkg).fold({ act("📱", tr(R.string.act_app_opened, app.label), tr(R.string.conv_on_phone)); res(true) { put("opened", app.label) } },
                 { err("open_failed", tr(R.string.act_app_failed, app.label)) })
         }
+        "app_list" -> res(true) { put("installed", appNames()) }
         "settings_open" -> {
             val sc = a.str("screen") ?: "main"
             Phone.openSettings(context, sc).fold({ title -> act("⚙️", tr(R.string.act_settings_title, title), tr(R.string.act_settings_opened)); res(true) }, { err("unknown_screen", tr(R.string.act_settings_not_found)) })
