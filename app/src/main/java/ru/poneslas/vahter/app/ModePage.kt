@@ -68,7 +68,10 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import java.text.BreakIterator
 
-/** Страница режима (ui.js, modePage): название, значок, промпт с диктовкой, подсказки, что принимает, главное, действия, мозг. */
+/**
+ * Страница агента (24.12, короткий вариант в стиле настроек): название, что делать, два переключателя. Редкое (значок, подписи,
+ * что главное, нейросеть) спрятано под «Дополнительно». У встроенных меняется только «Что делать»; у Ассистента это «Свои правила».
+ */
 @Composable
 fun ModePage(a: MainActivity, id: String) {
     val app = App.instance
@@ -76,87 +79,68 @@ fun ModePage(a: MainActivity, id: String) {
     val state by conv.state.collectAsState()
     val m = state.modes.firstOrNull { it.id == id } ?: return
     val main = m.id == Modes.MAIN
-    // Встроенные режимы только включаются и выключаются (Бэклог №14): остальное — для просмотра.
     val ro = m.builtin
     val ed: ((Mode) -> Mode) -> Unit = { f -> conv.editMode(m.id, f) }
-    TopBar(m.title, if (m.builtin) tr(R.string.mode_builtin) else tr(R.string.mode_custom_id), onBack = a::back, titleIcon = Ic.mode(m.icon), titleEmoji = Ic.emoji(m.icon))
+    var more by remember(m.id) { mutableStateOf(false) }
+    TopBar(m.title.ifBlank { tr(R.string.mode_new_title) }, onBack = a::back)
     FormPage {
-        if (ro) Note(tr(R.string.mode_builtin_note))
-        if (!ro) {
-            Field(tr(R.string.mode_title), m.title, tr(R.string.mode_title_hint)) { v -> ed { it.copy(title = v) } }
-            Column {
-                Lh(tr(R.string.mode_icon))
-                IconGrid(m.icon) { k -> ed { it.copy(icon = k) } }
-            }
-        }
+        if (!ro) Field(tr(R.string.mode_title), m.title, tr(R.string.mode_title_hint)) { v -> ed { it.copy(title = v) } }
         Column {
-            // Промпт меняется у всех режимов. У встроенных — с «Вернуть как было»; у Ассистента — «свои правила» поверх служебных.
             Lh(tr(if (main) R.string.mode_rules else R.string.mode_prompt))
-            if (main) MNote(tr(R.string.mode_rules_note))
             Area(m.prompt, tr(if (main) R.string.mode_rules_hint else R.string.mode_prompt_hint)) { v -> ed { it.copy(prompt = v, promptEdited = true) } }
             Dictate { text -> ed { it.copy(prompt = (it.prompt.trim() + " " + text).trim(), promptEdited = true) } }
             val def = Modes.builtin.firstOrNull { it.id == m.id }?.prompt
             if (ro && !main && def != null && m.prompt != def) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 TextButton(tr(R.string.mode_prompt_reset)) { ed { it.copy(prompt = def, promptEdited = false) } }
             }
+            if (main) MNote(tr(R.string.mode_rules_note)) else if (ro) MNote(tr(R.string.mode_builtin_note))
         }
-        if (!ro) {
-            Field(tr(R.string.mode_empty_label), m.hint, tr(R.string.mode_empty_hint)) { v -> ed { it.copy(hint = v) } }
-            MNote(tr(R.string.mode_empty_note))
-            Field(tr(R.string.mode_ph_label), m.placeholder, tr(R.string.mode_whatsthis_ph)) { v -> ed { it.copy(placeholder = v) } }
-        }
-        Column {
-            Lh(tr(R.string.mode_accepts))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                MChip(tr(R.string.set_voice), m.accepts.voice, Ic.mic, onClick = if (ro) null else ({ ed { it.copy(accepts = it.accepts.copy(voice = !it.accepts.voice)) } }))
-                MChip(tr(R.string.mode_accepts_text), true, Ic.kbd)
-                MChip(tr(R.string.set_cap_vision), m.accepts.photo, Ic.cam, onClick = if (ro) null else ({ ed { it.copy(accepts = it.accepts.copy(photo = !it.accepts.photo), primary = if (it.accepts.photo) Primary.VOICE else it.primary) } }))
+        if (!ro) SetCard {
+            Item(tr(R.string.set_cap_vision), tr(R.string.mode_photo_sub), end = { Sw(m.accepts.photo) }) {
+                ed { it.copy(accepts = it.accepts.copy(photo = !it.accepts.photo), primary = if (it.accepts.photo) Primary.VOICE else it.primary) }
             }
+            Item(tr(R.string.set_cap_tools), tr(R.string.mode_tools_sub), end = { Sw(m.tools) }) { ed { it.copy(tools = !it.tools) } }
+            Item(tr(R.string.mode_more), trailing = tr(if (more) R.string.mode_more_hide else R.string.mode_more_show), trailingColor = Ink.accent) { more = !more }
         }
-        if (m.accepts.photo && !main) Column {
-            Lh(tr(R.string.mode_primary))
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ink.chipBg).padding(3.dp)) {
-                listOf(Primary.VOICE to (tr(R.string.set_voice) to Ic.mic), Primary.PHOTO to (tr(R.string.set_cap_vision) to Ic.cam)).forEach { (v, tl) ->
-                    val on = m.primary == v
-                    Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) Color.White else Color.Transparent)
-                        .clickable(enabled = !ro) { ed { it.copy(primary = v) } }.padding(9.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(tl.second), null, Modifier.size(16.dp), tint = Ink.ink)
-                        Spacer(Modifier.width(6.dp))
-                        Text(tl.first, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+        if (!ro && more) {
+            Column {
+                Lh(tr(R.string.mode_icon))
+                IconGrid(m.icon) { k -> ed { it.copy(icon = k) } }
+            }
+            Field(tr(R.string.mode_empty_label), m.hint, tr(R.string.mode_empty_hint)) { v -> ed { it.copy(hint = v) } }
+            Field(tr(R.string.mode_ph_label), m.placeholder, tr(R.string.mode_whatsthis_ph)) { v -> ed { it.copy(placeholder = v) } }
+            if (m.accepts.photo) Column {
+                Lh(tr(R.string.mode_primary))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ink.chipBg).padding(3.dp)) {
+                    listOf(Primary.VOICE to (tr(R.string.set_voice) to Ic.mic), Primary.PHOTO to (tr(R.string.set_cap_vision) to Ic.cam)).forEach { (v, tl) ->
+                        val on = m.primary == v
+                        Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (on) Color.White else Color.Transparent)
+                            .clickable(enabled = !ro) { ed { it.copy(primary = v) } }.padding(9.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(tl.second), null, Modifier.size(16.dp), tint = Ink.ink)
+                            Spacer(Modifier.width(6.dp))
+                            Text(tl.first, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                        }
                     }
                 }
+                MNote(if (m.primary == Primary.PHOTO) tr(R.string.mode_primary_photo_note)
+                    else tr(R.string.mode_primary_voice_note))
             }
-            MNote(if (m.primary == Primary.PHOTO) tr(R.string.mode_primary_photo_note)
-                else tr(R.string.mode_primary_voice_note))
         }
-        SetCard {
-            if (main) Item(tr(R.string.set_cap_tools), tr(R.string.mode_tools_all), icon = Ic.shield)
-            else if (ro) Item(tr(R.string.set_cap_tools), if (m.tools) tr(R.string.mode_tools_on) else tr(R.string.mode_tools_off), icon = Ic.shield)
-            else Item(tr(R.string.set_cap_tools), if (m.tools) tr(R.string.mode_tools_on) else tr(R.string.mode_tools_off),
-                icon = Ic.shield, end = { Sw(m.tools) }) { ed { it.copy(tools = !it.tools) } }
-            Item(tr(R.string.mode_lang), tr(R.string.mode_lang_ru), icon = Ic.wave)
-        }
-        Column {
-            // Мозг режима: DeepSeek или Hermes; смена начинает разговор заново (Архитектура 2.2). Фото-режимам — только со зрением; подпись «нужен со зрением» — только если у текущего его нет.
-            val hermesOn = App.instance.hermesLink() != null
-            SetCard {
-                Item(tr(R.string.key_h), Brains.byId(m.brain).title + if (m.accepts.photo && !Brains.byId(m.brain).vision) tr(R.string.mode_brain_needs_vision) else "", icon = Ic.spark,
-                    warn = m.brain == Brains.hermes.id && !hermesOn) {
-                    val opts = Brains.all.filter { !m.accepts.photo || it.vision }
-                        .map { it.id to (it.title + if (it.id == Brains.hermes.id && !hermesOn) " · " + tr(R.string.mode_brain_hermes_off) else "") }
-                    a.choose(MainActivity.ChoiceDialog(tr(R.string.mode_brain_pick), opts, m.brain) { v -> conv.setBrain(m.id, v) })
-                }
+        // Нейросеть агента: строка есть, только когда есть из чего выбирать (подключён свой сервер Hermes).
+        val hermesOn = App.instance.hermesLink() != null
+        if (hermesOn || m.brain == Brains.hermes.id) SetCard {
+            Item(tr(R.string.key_h), Brains.byId(m.brain).title + if (m.accepts.photo && !Brains.byId(m.brain).vision) tr(R.string.mode_brain_needs_vision) else "", icon = Ic.spark,
+                warn = m.brain == Brains.hermes.id && !hermesOn) {
+                val opts = Brains.all.filter { !m.accepts.photo || it.vision }
+                    .map { it.id to (it.title + if (it.id == Brains.hermes.id && !hermesOn) " · " + tr(R.string.mode_brain_hermes_off) else "") }
+                a.choose(MainActivity.ChoiceDialog(tr(R.string.mode_brain_pick), opts, m.brain) { v -> conv.setBrain(m.id, v) })
             }
-            MNote(tr(R.string.mode_brain_note))
         }
         if (!m.builtin) {
             var ask by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, Color(0xFFE7C2BE), RoundedCornerShape(12.dp))
-                .clickable { if (ask) { a.back(); conv.deleteMode(m.id) } else ask = true }.padding(12.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(Ic.del), null, Modifier.size(18.dp), tint = Ink.danger)
-                Spacer(Modifier.width(8.dp))
-                Text(if (ask) tr(R.string.mode_delete_confirm) else tr(R.string.mode_delete), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink.danger)
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(if (ask) tr(R.string.mode_delete_confirm) else tr(R.string.mode_delete), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink.danger,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable { if (ask) { a.back(); conv.deleteMode(m.id) } else ask = true }.padding(horizontal = 16.dp, vertical = 10.dp))
             }
         }
     }

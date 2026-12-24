@@ -59,6 +59,11 @@
     <string name="feed_rings_in">прозвенит\u0020</string>
     <string name="feed_new_mode">Добавить агента</string>
     <string name="mode_new_title">Новый агент</string>
+    <string name="mode_photo_sub">Агент принимает снимки с камеры</string>
+    <string name="mode_tools_sub">Будильник, таймер, звонки. Без них ответ быстрее</string>
+    <string name="mode_more">Дополнительно</string>
+    <string name="mode_more_show">Показать</string>
+    <string name="mode_more_hide">Скрыть</string>
     <string name="cmp_no_voice">Голос ещё не скачан: Настройки → Голос</string>
     <string name="cmp_empty_record">Ничего не расслышал, запись пустая</string>
     <string name="cmp_not_recognized">Не распознал: %1$s</string>
@@ -160,7 +165,7 @@
     <string name="set_modes_order">Порядок агентов</string>
     <string name="set_modes_drag">Перетащить «%1$s»</string>
     <string name="set_modes_hold">Удерживай агента, чтобы поменять порядок</string>
-    <string name="set_modes_sub">Название, промпт, что принимает</string>
+    <string name="set_modes_sub">Название и что он должен делать</string>
     <string name="set_voice">Голос</string>
     <string name="set_voice_title">Распознавание речи</string>
     <string name="set_voice_ready">GigaAM v4 · на телефоне · 250 МБ</string>
@@ -268,11 +273,11 @@
     <string name="mode_custom_id">Свой агент</string>
     <string name="mode_builtin_note">Встроенный агент: промпт можно изменить. Чтобы настроить всё по-своему, создай своего агента.</string>
     <string name="mode_rules">Свои правила</string>
-    <string name="mode_rules_note">Добавляются к основным инструкциям: действия телефона работают как прежде.</string>
+    <string name="mode_rules_note">Добавляются к основным инструкциям. Команды телефона работают как прежде.</string>
     <string name="mode_rules_hint">Например: отвечай коротко, на «ты»; я живу в Казани</string>
     <string name="mode_prompt_reset">Вернуть как было</string>
     <string name="mode_title">Название</string>
-    <string name="mode_title_hint">Как назвать вкладку</string>
+    <string name="mode_title_hint">Как назвать агента</string>
     <string name="mode_icon">Значок</string>
     <string name="mode_prompt">Что делать</string>
     <string name="mode_prompt_hint">Например: переводи всё на китайский и добавляй пиньинь</string>
