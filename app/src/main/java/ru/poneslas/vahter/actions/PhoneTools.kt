@@ -61,7 +61,7 @@ class PhoneTools(
         spec("reminder_cancel", tr(R.string.act_rem_cancel_desc), """"text":{"type":"string","description":"Слова из напоминания"}""", "\"text\""),
         spec("city_get", tr(R.string.act_city_desc), ""),
         spec("route_open", tr(R.string.act_route_desc),
-            """"to":{"type":"string","description":"Куда: адрес или место. Город добавляй только тот, что назвал человек или вернул city_get; не придумывай город и название места сам"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"},"look":{"type":"boolean","description":"true — человек спрашивает, сколько ехать или далеко ли, а ехать не собирается: навигатор покажет маршрут и время в пути, ведение не начнётся"}""", "\"to\""),
+            """"to":{"type":"string","description":"Куда: адрес или место. Город добавляй только тот, что назвал человек или вернул city_get; не придумывай город и название места сам"},"app":{"type":"string","enum":[${Nav.apps.joinToString(",") { "\"${it.id}\"" }}],"description":"Только если человек сам назвал приложение или ответил на вопрос, каким ехать"},"from":{"type":"string","description":"Откуда, если человек назвал точку отправления («от Сити до ЦУМа») или сказал, где он сейчас. Не указывай — маршрут от текущего положения телефона"},"look":{"type":"boolean","description":"true — человек спрашивает, сколько ехать или далеко ли, а ехать не собирается: навигатор покажет маршрут и время в пути, ведение не начнётся"}""", "\"to\""),
         spec("alarm_dismiss", tr(R.string.act_alarm_off_desc),
             """"time":{"type":"string","description":"ЧЧ:ММ — только если человек сам назвал время будильника"},"label":{"type":"string"}"""),
         spec("alarm_next", tr(R.string.act_alarm_next_desc), ""),
@@ -396,13 +396,16 @@ class PhoneTools(
                 return res(false) { put("error", "choose_app"); put("options", have.joinToString(", ") { "${it.id} — ${it.title}" }); put("message", tr(R.string.act_route_choose)) }
             if (!ask(policy, tr(R.string.act_route_title, to), app?.title ?: "")) declined
             else {
-                val ll = Nav.geocode(context, to)
-                val look = a.bool("look") == true
+                val from = a.str("from")
+                val fromLl = from?.let { Nav.geocode(context, it) }
+                val ll = Nav.geocode(context, to, around = fromLl)
+                val look = a.bool("look") == true || from != null
+                val fromOk = from == null || (app != null && Nav.fromSupported(app, ll, fromLl))
                 // Названное приложение запоминаем: в следующий раз не спрашиваем (сменить — в настройках действий).
                 if (named != null && s().navApp != named.id) App.instance.conversation.updateSettings { it.copy(navApp = named.id) }
-                (if (app != null) Nav.open(context, app, to, ll, look) else Nav.openAny(context, to, ll)).fold(
-                    { act("🧭", tr(if (look) R.string.act_route_look_title else R.string.act_route_title, to), app?.title ?: tr(R.string.act_route_any))
-                      res(true) { app?.let { put("app", it.title) }; if (look) put("note", tr(R.string.act_route_look_note)); if (ll == null && app?.id != "google" && app?.id != "waze") put("note", tr(R.string.act_route_no_geo)) } },
+                (if (app != null) Nav.open(context, app, to, ll, look, from.takeIf { fromOk }, fromLl) else Nav.openAny(context, to, ll)).fold(
+                    { act("🧭", tr(if (look) R.string.act_route_look_title else R.string.act_route_title, if (from != null && fromOk) "$from → $to" else to), app?.title ?: tr(R.string.act_route_any))
+                      res(true) { app?.let { put("app", it.title) }; if (look) put("note", tr(R.string.act_route_look_note)); if (!fromOk) put("warning", tr(R.string.act_route_from_ignored, app?.title ?: "")); if (ll == null && app?.id != "google" && app?.id != "waze") put("note", tr(R.string.act_route_no_geo)) } },
                     { err("no_app", tr(R.string.act_route_failed)) })
             }
         }

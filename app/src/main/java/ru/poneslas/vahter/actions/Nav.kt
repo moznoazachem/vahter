@@ -30,10 +30,11 @@ object Nav {
     fun installed(ctx: Context) = apps.filter { a -> runCatching { ctx.packageManager.getPackageInfo(a.pkg, 0) }.isSuccess }
 
     /** Координаты адреса или места (геокодер телефона; без сети может не ответить). */
-    suspend fun geocode(ctx: Context, text: String): Pair<Double, Double>? {
-        // Сначала ищем рядом с человеком (примерно 150 км вокруг): «аэропорт» в Кейптауне — кейптаунский. Не нашлось — по всему миру.
-        val near = Phone.city(ctx)
-        return near?.let { find(ctx, text, it.second, it.third) } ?: find(ctx, text, null, null)
+    suspend fun geocode(ctx: Context, text: String, around: Pair<Double, Double>? = null): Pair<Double, Double>? {
+        // Сначала ищем рядом (примерно 150 км вокруг): «аэропорт» в Кейптауне — кейптаунский. Не нашлось — по всему миру.
+        // Рядом с чем: с названной точкой отправления ([around]), иначе — с самим человеком.
+        val near = around ?: Phone.city(ctx)?.let { it.second to it.third }
+        return near?.let { find(ctx, text, it.first, it.second) } ?: find(ctx, text, null, null)
     }
 
     private suspend fun find(ctx: Context, text: String, lat: Double?, lon: Double?): Pair<Double, Double>? = withTimeoutOrNull(6_000) {
@@ -54,8 +55,19 @@ object Nav {
      * [look] — «сколько ехать»: не вести, а показать маршрут целиком, со временем в пути (у навигаторов оно с пробками).
      * Отличается только там, где обычная ссылка сразу начинает ведение, — в Google Картах и Waze.
      */
-    private fun uri(app: App, text: String, coords: Pair<Double, Double>?, look: Boolean): String {
+    private fun uri(app: App, text: String, coords: Pair<Double, Double>?, look: Boolean, from: String? = null, fromLl: Pair<Double, Double>? = null): String {
         val q = Uri.encode(text)
+        // Названа точка отправления («от Сити до ЦУМа», «я сейчас там-то», GPS врёт) — маршрут не от телефона, а от неё.
+        // Вести «не отсюда» навигаторы не умеют, так что это всегда показ маршрута. Waze такой ссылки не имеет — см. [fromSupported].
+        if (from != null) {
+            val f = Uri.encode(from)
+            when (app.id) {
+                "google" -> return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=$f&destination=$q"
+                "yandexmaps" -> if (fromLl != null && coords != null) return "yandexmaps://maps.yandex.ru/?rtext=${fromLl.first},${fromLl.second}~${coords.first},${coords.second}&rtt=auto"
+                "yandexnavi" -> if (fromLl != null && coords != null) return "yandexnavi://build_route_on_map?lat_from=${fromLl.first}&lon_from=${fromLl.second}&lat_to=${coords.first}&lon_to=${coords.second}"
+                "2gis" -> if (fromLl != null && coords != null) return "dgis://2gis.ru/routeSearch/rsType/car/from/${fromLl.second},${fromLl.first}/to/${coords.second},${coords.first}"
+            }
+        }
         // Google Карты и Waze находят место по названию сами и точнее геокодера телефона («аэропорт», «Икея») — им отдаём текст.
         val ll = coords.takeIf { app.id != "google" && app.id != "waze" }
         if (look && app.id == "google") return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + (ll?.let { "${it.first},${it.second}" } ?: q)
@@ -78,8 +90,12 @@ object Nav {
         }
     }
 
-    fun open(ctx: Context, app: App, text: String, ll: Pair<Double, Double>?, look: Boolean = false): Result<Unit> =
-        Launch.activity(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(uri(app, text, ll, look))).setPackage(app.pkg))
+    fun open(ctx: Context, app: App, text: String, ll: Pair<Double, Double>?, look: Boolean = false, from: String? = null, fromLl: Pair<Double, Double>? = null): Result<Unit> =
+        Launch.activity(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(uri(app, text, ll, look, from, fromLl))).setPackage(app.pkg))
+
+    /** Приложение построит маршрут от названной точки: Google — всегда (ищет по тексту), Яндекс и 2ГИС — когда оба адреса нашлись, Waze — нет. */
+    fun fromSupported(app: App, ll: Pair<Double, Double>?, fromLl: Pair<Double, Double>?) =
+        app.id == "google" || (app.id != "waze" && ll != null && fromLl != null)
 
     /** Ни одного знакомого навигатора — любое приложение карт, какое есть. */
     fun openAny(ctx: Context, text: String, ll: Pair<Double, Double>?): Result<Unit> =
