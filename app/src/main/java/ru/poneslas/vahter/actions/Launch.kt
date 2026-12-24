@@ -32,6 +32,8 @@ object Launch {
      */
     fun openFile(ctx: Context, path: String): Result<Unit> = if (path.startsWith("content://")) openMedia(ctx, path) else runCatching {
         val f = File(path)
+        // Установочные файлы от сервера не открываем: один тап до установщика.
+        if (f.extension.lowercase() in setOf("apk", "apks", "xapk", "apkm")) error("no_activity")
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
         try { start(ctx, Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }

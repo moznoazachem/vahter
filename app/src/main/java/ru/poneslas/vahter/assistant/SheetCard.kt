@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import android.net.Network
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -89,17 +91,19 @@ internal fun AgentChips(state: Conversation.State, onSelect: (String) -> Unit) {
     }
 }
 
-/** Есть ли интернет: спрашиваем систему раз в две секунды, пока окно открыто. */
+/** Есть ли интернет: система сама сообщает, когда сеть появилась или пропала. */
 @Composable
 private fun rememberOnline(): Boolean {
     val ctx = LocalContext.current
-    var on by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        while (true) {
-            on = runCatching { cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }.getOrDefault(true)
-            delay(2000)
+    val cm = remember { ctx.getSystemService(ConnectivityManager::class.java) }
+    var on by remember { mutableStateOf(runCatching { cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }.getOrDefault(true)) }
+    DisposableEffect(cm) {
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { on = true }
+            override fun onLost(network: Network) { on = cm.activeNetwork != null }
         }
+        runCatching { cm.registerDefaultNetworkCallback(cb) }
+        onDispose { runCatching { cm.unregisterNetworkCallback(cb) } }
     }
     return on
 }
@@ -133,21 +137,22 @@ internal fun TalkRow(
     val onSendNow by rememberUpdatedState(onSend)
     val onMessageNow by rememberUpdatedState(onMessage)
     val onNeedMicNow by rememberUpdatedState(onNeedMic)
-    val draftNow by rememberUpdatedState(state.draft)
-    val photoMain = state.current.primary == Primary.PHOTO && state.current.accepts.photo
+        val photoMain = state.current.primary == Primary.PHOTO && state.current.accepts.photo
 
     fun buzz() { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
 
     fun finish(send: Boolean) {
         handsFree = false
+        if (RecUi.phase.value == RecUi.Phase.PROCESSING) return   // прошлая фраза ещё распознаётся
         if (!voice.recording.value) { RecUi.phase.value = RecUi.Phase.IDLE; return }
         if (!send) { voice.cancel(); RecUi.phase.value = RecUi.Phase.IDLE; return }
         RecUi.phase.value = RecUi.Phase.PROCESSING; buzz()
         scope.launch {
             val r = voice.stop()
-            RecUi.phase.value = RecUi.Phase.IDLE
+            if (RecUi.phase.value == RecUi.Phase.PROCESSING) RecUi.phase.value = RecUi.Phase.IDLE
             when (r) {
-                is Voice.Result.Text -> onSendNow((draftNow + " " + r.text).trim(), tr(R.string.sheet_via_voice))
+                // Набранный, но не отправленный текст остаётся в поле: к сказанному он не приклеивается.
+                is Voice.Result.Text -> onSendNow(r.text, tr(R.string.sheet_via_voice))
                 Voice.Result.TooShort -> Unit
                 Voice.Result.Empty -> onMessageNow(tr(R.string.cmp_empty_record))
                 is Voice.Result.Failed -> onMessageNow(tr(R.string.cmp_not_recognized, r.message))
@@ -156,7 +161,7 @@ internal fun TalkRow(
     }
 
     fun start(free: Boolean): Boolean {
-        if (voice.recording.value) return false
+        if (voice.recording.value || RecUi.phase.value != RecUi.Phase.IDLE) return false
         if (!voice.hasMic()) { onNeedMicNow(); return false }
         if (!voice.installed.value) { onMessageNow(tr(R.string.cmp_no_voice)); return false }
         if (!voice.start()) { onMessageNow(tr(R.string.cmp_mic_failed)); return false }
@@ -179,11 +184,14 @@ internal fun TalkRow(
     // Без рук: заговорили и замолчали на полторы секунды, фраза уходит сама.
     LaunchedEffect(recording, handsFree) {
         if (!recording || !handsFree) return@LaunchedEffect
-        var spoke = false; var quiet = 0
+        var spoke = false; var quiet = 0; var total = 0
         while (true) {
-            delay(50)
+            delay(50); total += 50
+            if (total < 300) continue   // вибрация при старте не считается речью
             if (voice.level > SPEECH_LEVEL) { spoke = true; quiet = 0 }
             else if (spoke) { quiet += 50; if (quiet >= SILENCE_MS) { finish(send = true); break } }
+            // Никто так и не заговорил: микрофон не держим, ничего не уходит.
+            else if (total >= NO_SPEECH_MS) { finish(send = false); break }
         }
     }
 
@@ -224,7 +232,7 @@ internal fun TalkRow(
                 else Side(Ic.mic, tr(R.string.sheet_to_voice)) { typing = false }
             } else {
                 val talk = tr(R.string.sheet_talk)
-                Box(Modifier.weight(1f).height(88.dp).semantics { contentDescription = talk }.pointerInput(Unit) {
+                Box(Modifier.weight(1f).height(88.dp).semantics { contentDescription = talk; onClick(label = talk) { if (voice.recording.value) finish(send = true) else start(free = true); true } }.pointerInput(Unit) {
                     detectTapGestures(onPress = {
                         if (voice.recording.value) { tryAwaitRelease(); finish(send = true) }
                         else if (start(free = false)) {
@@ -236,6 +244,7 @@ internal fun TalkRow(
                     })
                 }, contentAlignment = Alignment.Center) {
                     StateLine(mode, Modifier.fillMaxWidth().height(88.dp).alpha(if (installed) 1f else .35f), level = { voice.level })
+                    if (mode == LineMode.OFFLINE) Text(tr(R.string.sheet_offline), fontSize = 12.sp, color = Ink.soft, modifier = Modifier.align(Alignment.BottomCenter))
                     // Агент с камерой: главное действие здесь снимок.
                     if (photoMain && mode == LineMode.IDLE) Box(Modifier.size(46.dp).clip(CircleShape).background(Ink.accent)
                         .clickable(onClickLabel = tr(R.string.cmp_camera), onClick = onCamera), contentAlignment = Alignment.Center) {
@@ -245,12 +254,11 @@ internal fun TalkRow(
                 Side(Ic.kbd, tr(R.string.sheet_to_kbd)) { if (voice.recording.value) finish(send = false); typing = true }
             }
         }
-        if (mode == LineMode.OFFLINE && !typing) Text(tr(R.string.sheet_offline), fontSize = 12.sp, color = Ink.soft, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
     }
 }
 
 /** Громче этого уровня считаем речью, как в распознавании для других приложений (RecognizerService). */
 private const val SPEECH_LEVEL = 0.3f
 private const val SILENCE_MS = 1500
+private const val NO_SPEECH_MS = 8000
 private const val HOLD_MS = 400L

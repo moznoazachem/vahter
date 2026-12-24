@@ -192,13 +192,6 @@ class SheetActivity : MainActivity() {
 
     override fun leave() = collapse()
 
-    /** Конец мастера в развёрнутом листе — сам лист с «Вам чего?» и подсказками (MainActivity.finishOnboarding). */
-    override fun finishOnboarding() {
-        App.instance.conversation.updateSettings { it.copy(onboarded = true) }
-        App.instance.conversation.selectMode(Modes.MAIN)
-        Sheet.sideCue.value = true; Sheet.firstClose = true
-        collapse()
-    }
 
     /**
      * Доступы — прямо из листа: системное окно ложится поверх листа. Камеру разрешили — она сразу открывается.

@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -108,9 +109,11 @@ fun StateLine(mode: LineMode, modifier: Modifier = Modifier, level: () -> Float 
     val aThink by animateFloatAsState(if (mode == LineMode.THINK) 1f else 0f, tween(300), label = "think")
     val aOff by animateFloatAsState(if (mode == LineMode.OFFLINE) 1f else 0f, tween(300), label = "off")
     var t by remember { mutableFloatStateOf(0f) }
+    val slow by rememberUpdatedState(mode == LineMode.IDLE || mode == LineMode.OFFLINE)
     if (!still) LaunchedEffect(Unit) {
         val s = withFrameNanos { it }
-        while (true) withFrameNanos { t = (it - s) / 1e9f }
+        // В покое и без связи хватает ~15 кадров в секунду: линия едва движется, батарею не тратим.
+        while (true) { withFrameNanos { t = (it - s) / 1e9f }; if (slow) delay(66) }
     }
     // Громкость: вверх сразу, вниз плавно, чтобы удары не дёргались.
     val env = remember { mutableFloatStateOf(0f) }
@@ -140,8 +143,10 @@ fun StateLine(mode: LineMode, modifier: Modifier = Modifier, level: () -> Float 
                     val e = edge(i) * aThink
                     val glow = if (dd >= 0) exp(-dd / 3.2f) else exp(dd * 1.5f)
                     drawCircle(Ink.accent.copy(alpha = (e * (.16f + .84f * glow)).coerceIn(0f, 1f)), r + glow * .6.dp.toPx(), Offset(off + i * pitch, mid))
-                    if (glow > .35f) for (k in intArrayOf(-1, 1))
-                        drawCircle(Ink.accent.copy(alpha = (e * (glow - .35f) * .9f).coerceIn(0f, 1f)), 1.3.dp.toPx(), Offset(off + i * pitch, mid + k * pitch))
+                    if (glow > .35f) {
+                        val c = Ink.accent.copy(alpha = (e * (glow - .35f) * .9f).coerceIn(0f, 1f))
+                        drawCircle(c, 1.3.dp.toPx(), Offset(off + i * pitch, mid - pitch)); drawCircle(c, 1.3.dp.toPx(), Offset(off + i * pitch, mid + pitch))
+                    }
                 }
             }
             if (aOff > .01f) {

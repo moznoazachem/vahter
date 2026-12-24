@@ -134,6 +134,8 @@ open class MainActivity : ComponentActivity() {
     protected open val appShown get() = true
     override fun onResume() { App.instance.conversation.freshen(); App.instance.voice.refresh(); Updates.onAppResume(this); super.onResume(); App.instance.appVisible.value = appShown; resumed.intValue++ }
     override fun onPause() { super.onPause(); App.instance.appVisible.value = false }
+    /** Ушли с экрана: микрофон не оставляем включённым (запись без рук жила бы до пяти минут). */
+    override fun onStop() { super.onStop(); App.instance.voice.cancel() }
 
     protected open fun readIntent(i: Intent) {
         sheetReturn = null
@@ -169,12 +171,9 @@ open class MainActivity : ComponentActivity() {
      * Не выбран: окна у системы не попросить (showSession может только активный помощник), тогда разговор на весь экран.
      */
     fun openVahter() {
-        val conv = App.instance.conversation
-        val first = !conv.state.value.settings.onboarded
-        conv.updateSettings { it.copy(onboarded = true) }
-        if (Sheet.service == null) { go("chat"); return }
-        if (first) { conv.selectMode(Modes.MAIN); Sheet.sideCue.value = true; Sheet.firstClose = true }
-        finish(); Sheet.show(Bundle().apply { putString("src", "app") })
+        App.instance.conversation.updateSettings { it.copy(onboarded = true) }
+        // Настройки не закрываем: закрыл окно, вернулся сюда же.
+        if (Sheet.service == null) go("chat") else Sheet.show(Bundle().apply { putString("src", "app") })
     }
 
     fun go(page: String) { stack.add(page) }
@@ -201,18 +200,6 @@ open class MainActivity : ComponentActivity() {
     /** Свернуть обратно в лист: finish + showSession (Архитектура 3.1). */
     open fun collapse() { Sheet.shrinkOnShow = true; finish(); Sheet.show(Bundle().apply { putString("src", "app") }) }
 
-    /**
-     * Финал мастера — лист, а не приложение (Продукт 5.13): он интереснее полноэкранного разговора, и так Вахтёр выглядит каждый день.
-     * Пустой лист с «Вам чего?» и чипами, один раз — подсказка у боковой кнопки, при первом закрытии — «Вахтёр на месте».
-     * Без роли помощника листа нет (showSession может только активный помощник) — остаётся разговор в приложении и баннер.
-     */
-    protected open fun finishOnboarding() {
-        App.instance.conversation.updateSettings { it.copy(onboarded = true) }
-        if (Sheet.service == null) return
-        App.instance.conversation.selectMode(Modes.MAIN)
-        Sheet.sideCue.value = true; Sheet.firstClose = true
-        finish(); Sheet.show(Bundle().apply { putString("src", "app") })
-    }
 
     @Composable
     protected fun Screen() {
@@ -227,7 +214,7 @@ open class MainActivity : ComponentActivity() {
                 // Адреса onb:N остались для отладки: показывают корневую страницу настроек с кнопкой внизу.
                 if (page.startsWith("onb:")) {
                     SettingsPage(this@MainActivity) {
-                        if (page.startsWith("onb:")) { app.conversation.updateSettings { it.copy(onboarded = true) }; back() } else finishOnboarding()
+                        app.conversation.updateSettings { it.copy(onboarded = true) }; back()
                     }
                 } else {
                     // Каждая страница стопки помнит своё состояние (прокрутку): «Назад» в настройки — туда же, где был, а не в начало.

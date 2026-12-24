@@ -303,8 +303,7 @@ private fun StepsItem(item: FeedItem.Steps) {
             item.titles.forEach { t ->
                 Row(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ink.surf).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(Ink.localT), contentAlignment = Alignment.Center) { Text("📱", fontSize = 12.sp) }
-                    Text(t, fontSize = 12.5.sp, color = Ink.ink, modifier = Modifier.padding(start = 8.dp))
+                    Text(t, fontSize = 12.5.sp, color = Ink.ink)
                 }
             }
         }
@@ -323,9 +322,8 @@ private fun CardItem(item: FeedItem.Card, onCard: (FeedItem.Card, String) -> Uni
         }
         FlowRow(Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             item.buttons.forEachIndexed { i, (label, action) ->
-                Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) Color.White else Ink.ink,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (i == 0) Ink.ink else Ink.chipBg)
-                        .clickable { onCard(item, action) }.padding(horizontal = 13.dp, vertical = 8.dp))
+                Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) Ink.accent else Ink.soft,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onCard(item, action) }.padding(horizontal = 6.dp, vertical = 8.dp))
             }
         }
     }

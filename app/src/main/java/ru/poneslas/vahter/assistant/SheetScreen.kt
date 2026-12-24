@@ -166,6 +166,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
         val brain = Brains.byId(state.current.brain)
         val keyV by app.keyVersion.collectAsState()
         val connected = remember(keyV, brain.id) { app.hasKey(brain.id) }
+        val hermesOn = remember(keyV, state.current.brain) { state.current.brain == Brains.hermes.id && app.hermesLink() != null }
         val start = (state.saved.fresh[state.mode] ?: 0).coerceAtMost(state.feed.size)
         val empty = state.feed.size <= start
         val phase by RecUi.phase.collectAsState()
@@ -175,14 +176,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
             state.busy && state.feed.lastOrNull() !is FeedItem.Ai -> SheetSt.UP
             state.busy -> SheetSt.THINK
             else -> SheetSt.IDLE
-        }
-        // Часы свечения: читаются в drawBehind — перерисовка каждый кадр без перекомпоновки.
-        val glowT = seconds()
-        // громкость для свечения в записи — та же, что у знака: вверх сразу, вниз плавно
-        val glowLv = remember { mutableFloatStateOf(0f) }
-        LaunchedEffect(st == SheetSt.REC) {
-            if (st != SheetSt.REC) { glowLv.floatValue = 0f; return@LaunchedEffect }
-            while (true) { val l = app.voice.level; val v = glowLv.floatValue; glowLv.floatValue = if (l > v) v + (l - v) * .6f else v * .88f + l * .12f; delay(32) }
         }
         // Разворот в приложение и обратно: [grow] 0 — лист, 1 — полный экран.
         val scope = rememberCoroutineScope()
@@ -224,8 +217,6 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
             contentAlignment = Alignment.BottomCenter,
         ) {
             val fullPx = constraints.maxHeight
-            val cue by Sheet.sideCue.collectAsState()
-            if (cue) SideCue(Modifier.align(Alignment.TopEnd))
             val g = grow.value
             val corner = 34.dp
             // .sheet: на всю ширину, скруглены верхние углы, бумага до низа экрана; отступ под жесты и клавиатуру — внутри листа.
@@ -235,7 +226,8 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                     .then(when {
                         camera -> Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(top = 80.dp).fillMaxHeight()
                         g > 0f && natural > 0 -> Modifier.height(with(d) { (natural + (fullPx - natural) * g).toInt().toDp() })
-                        else -> Modifier
+                        // При клавиатуре и длинном разговоре карточка не заезжает под строку состояния.
+                        else -> Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(top = 8.dp)
                     })
                     .onGloballyPositioned { if (grow.value == 0f && !grow.isRunning) { natural = it.size.height; host.sheetPx = natural } }
                     .graphicsLayer { alpha = if (shrink && natural == 0) 0f else 1f; translationY = (1f - enter.value) * (size.height + 60.dp.toPx()) + pull.value }
@@ -298,10 +290,11 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                 }
                 if (camera) {
                     cameraPanel(Modifier.weight(1f).padding(top = 6.dp), false)
-                    ModeTabs(state, app.conversation::selectMode, onAddMode)
+                    AgentChips(state, app.conversation::selectMode)
                 } else {
                     AgentChips(state, app.conversation::selectMode)
-                    SheetStrip(state.mode == Modes.MAIN && !connected && brain.kind == BrainDesc.Kind.API) { host.openApp(settings = false, brain = true) }
+                    // Строка про нейросеть только в пустом окне: в разговоре об этом уже говорит карточка.
+                    SheetStrip(empty && !connected && brain.kind == BrainDesc.Kind.API, state.mode != Modes.MAIN) { host.openApp(settings = false, brain = true) }
                     // Разговор растёт вверх вместе с карточкой; пусто — карточка занимает около трети экрана.
                     if (!empty) Feed(state, onAct = { a, undo -> app.conversation.onActButton(a, undo) }, onCard = { c, a -> app.conversation.onCardButton(c, a) }, onCancelAttach = app.conversation::cancelAttach,
                         modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(min = 56.dp, max = 420.dp), from = start)
@@ -315,7 +308,7 @@ fun SheetScreen(onClose: () -> Unit, onExpand: () -> Unit, onSettings: () -> Uni
                         onNeedMic = { onNeedPerm(Manifest.permission.RECORD_AUDIO) },
                         onCamera = ::openCamera,
                         onGallery = { PickerActivity.launch(host) },
-                        onFile = if (state.current.brain == Brains.hermes.id && app.hermesLink() != null) ({ PickerActivity.launchFile(host) }) else null,
+                        onFile = if (hermesOn) ({ PickerActivity.launchFile(host) }) else null,
                     )
                 }
             }
@@ -329,26 +322,6 @@ private fun CBtn(icon: Int, label: String, onClick: () -> Unit) =
     Box(Modifier.size(36.dp).clip(CircleShape).background(Ink.chipBg).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), label, Modifier.size(18.dp), tint = Ink.soft)
     }
-
-/** Свечение снизу за строкой ввода (ui.js, .s2 .glow): ждёт — еле дышит; слушает — от громкости [lv], вместе со знаком; работает — пульс. Всё янтарное. */
-private fun DrawScope.glow(st: SheetSt, k: Float, t: Float, lv: Float = 0f) {
-    if (k <= 0f) return
-    val (alpha, hDp, period) = when (st) {
-        SheetSt.REC -> Triple(.55f + .45f * lv, 320f * (.92f + .2f * lv), 0f)
-        SheetSt.RECOG, SheetSt.THINK -> Triple(.85f, 260f, 1.8f)
-        SheetSt.UP -> Triple(.9f, 260f, 1.8f)
-        SheetSt.IDLE -> Triple(.4f + .25f * (.5f + .5f * sin(t / 4f * 2 * Math.PI.toFloat())), 260f, 0f)
-    }
-    val pulse = if (period > 0f) 1f + .12f * (.5f + .5f * sin(t / period * 2 * Math.PI.toFloat())) else 1f
-    val c = Ink.local
-    val h = hDp * density * pulse
-    val center = Offset(size.width / 2, size.height)
-    // эллипс 130% ширины × высота свечения: круг радиусом h, растянутый по горизонтали
-    withTransform({ scale(1.3f * size.width / h, 1f, center) }) {
-        drawCircle(Brush.radialGradient(0f to c.copy(alpha = .30f), .45f to c.copy(alpha = .10f), .75f to c.copy(alpha = 0f), 1f to c.copy(alpha = 0f), center = center, radius = h),
-            radius = h, center = center, alpha = alpha * k)
-    }
-}
 
 /**
  * Знак Вахтёра — «лампа на вахте» (ui.js, vMark): янтарное ядро и два кольца. Один на всё: лист, разговор, мастер, вступление, значок.
@@ -426,7 +399,7 @@ fun VMark(st: SheetSt, size: Dp, still: Boolean = false, fake: Boolean = false, 
  * «Скачать» / «Повторить» запускают загрузку прямо отсюда — дальше та же строка показывает проценты.
  */
 @Composable
-private fun SheetStrip(noBrain: Boolean, onConnect: () -> Unit) {
+private fun SheetStrip(noBrain: Boolean, agent: Boolean, onConnect: () -> Unit) {
     val ctx = LocalContext.current
     val dl by ModelDownload.state.collectAsState()
     val installed by App.instance.voice.installed.collectAsState()
@@ -438,25 +411,12 @@ private fun SheetStrip(noBrain: Boolean, onConnect: () -> Unit) {
         pct != null -> Triple("", tr(R.string.sheet_strip_dl, pct), null)
         noVoice && failed -> Triple("", tr(R.string.sheet_strip_dl_failed), tr(R.string.sheet_strip_retry) to { ModelDownload.start(ctx) })
         noVoice -> Triple("", tr(R.string.sheet_strip_no_voice), tr(R.string.voice_download) to { ModelDownload.start(ctx) })
-        else -> Triple("", tr(R.string.sheet_strip_no_brain), tr(R.string.ui_connect) to onConnect)
+        else -> Triple("", tr(if (agent) R.string.sheet_strip_agent else R.string.sheet_strip_no_brain), tr(R.string.ui_connect) to onConnect)
     }
     // Без плашки и значков: серая строка и синее действие.
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, fontSize = 13.sp, color = Ink.soft, modifier = Modifier.weight(1f).padding(vertical = 6.dp))
         if (act != null) TextButton(act.first, onClick = act.second)
-    }
-}
-
-/** Один раз после мастера — у боковой кнопки корпуса: откуда берётся лист (на незнакомом телефоне — «Домой»). */
-@Composable
-private fun SideCue(modifier: Modifier) {
-    val known = SideKey.read(LocalContext.current) != SideKey.State.UNKNOWN
-    LaunchedEffect(Unit) { delay(6000); Sheet.sideCue.value = false }
-    Row(modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(top = 150.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(tr(if (known) R.string.sheet_cue_side else R.string.sheet_cue_home), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White,
-            modifier = Modifier.shadow(10.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Ink.ink).padding(horizontal = 12.dp, vertical = 8.dp))
-        Text("▶", fontSize = 12.sp, color = Ink.ink, modifier = Modifier.padding(start = 0.dp))
     }
 }
 

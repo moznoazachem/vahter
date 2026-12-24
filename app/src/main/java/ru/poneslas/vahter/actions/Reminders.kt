@@ -74,7 +74,7 @@ object Reminders {
         // когда уведомления включат), но не дольше недели.
         if (!nm.areNotificationsEnabled()) { if (System.currentTimeMillis() - item.at > 7 * 86_400_000L) remove(ctx, id); return }
         remove(ctx, id)
-        val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_PAGE, "chat"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify("reminder", id, Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(tr(R.string.rem_title)).setContentText(item.text)

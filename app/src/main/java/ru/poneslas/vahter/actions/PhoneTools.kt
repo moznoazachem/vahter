@@ -298,7 +298,7 @@ class PhoneTools(
                     res(true) { put("count", 0); if (q.byPlace) { put("without_geotag", f.noGeo); put("note", tr(R.string.act_photos_geo_note)) } }
                 } else {
                     val first = f.items.first(); val last = f.items.last()
-                    val span = day.format(java.util.Date(first.taken)).let { a1 -> day.format(java.util.Date(last.taken)).let { b1 -> if (a1 == b1) a1 else "$a1 – $b1" } }
+                    val span = day.format(java.util.Date(first.taken)).let { a1 -> day.format(java.util.Date(last.taken)).let { b1 -> if (a1 == b1) a1 else "с $a1 по $b1" } }
                     val videos = f.items.count { it.video }
                     val title = tr(if (videos == 0) R.string.act_photos_found else if (videos == n) R.string.act_photos_found_video else R.string.act_photos_found_mixed, n)
                     act("🖼", title, span, tr(R.string.ui_open), "photo:" + first.uri, state = "info")

@@ -58,7 +58,7 @@ class Store(context: Context) {
     private fun read(): Saved {
         val text = runCatching { atomic.readFully().decodeToString() }.getOrElse { return Saved() }
         return runCatching { json.decodeFromString(Saved.serializer(), text) }.getOrElse { e ->
-            Log.e(TAG, "state.json не прочитался, копия рядом", e)
+            Log.e(TAG, "state.json не прочитался, копия рядом: " + e.javaClass.simpleName)   // без текста ошибки: в нём куски разговора
             runCatching {
                 File(file.path + ".bad-" + System.currentTimeMillis()).writeText(text)
                 file.parentFile?.listFiles { f -> f.name.startsWith(file.name + ".bad-") }?.sortedByDescending { it.name }?.drop(3)?.forEach { it.delete() }

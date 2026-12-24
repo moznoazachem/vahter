@@ -397,9 +397,10 @@ class HermesBrain(
                 val u = Uri.parse(t)
                 if (u.scheme == "vahter" && u.host == "connect") {
                     val url = u.getQueryParameter("url")?.trim()?.trimEnd('/'); val tok = u.getQueryParameter("token")?.trim()
-                    if (!url.isNullOrBlank() && !tok.isNullOrBlank()) return HermesLink(url, tok)
+                    // Адрес с «имя@хост» показывался бы как чужой сервер: такие приглашения не принимаем.
+                    if (!url.isNullOrBlank() && !tok.isNullOrBlank() && Uri.parse(url).userInfo == null) return HermesLink(url, tok)
                 }
-                if ((u.scheme == "https" || u.scheme == "http") && u.path?.endsWith("/vahter/connect") == true && !u.fragment.isNullOrBlank())
+                if ((u.scheme == "https" || u.scheme == "http") && u.userInfo == null && u.path?.endsWith("/vahter/connect") == true && !u.fragment.isNullOrBlank())
                     return HermesLink("${u.scheme}://${u.authority}", u.fragment!!.trim())
             }
             return null

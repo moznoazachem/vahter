@@ -153,7 +153,8 @@ fun SettingsPage(a: MainActivity, onDone: (() -> Unit)? = null) {
         Item(tr(R.string.set_actions), if (blockedN > 0) tr(R.string.set_actions_no_access, blockedN) else null, warn = blockedN > 0) { a.go("actions") }
         val has = remember(keyV) { app.hasKey(Brains.API) }
         Item(tr(R.string.set_cloud), if (has) tr(R.string.set_brain_has_key, Brains.api.title) else tr(R.string.set_cloud_off)) { a.go("brain:${Brains.API}") }
-        Item(tr(R.string.set_hot), state.modes.filter { it.enabled && it.id != ru.poneslas.vahter.core.Modes.MAIN }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }) { a.go("modes") }
+        Item(tr(R.string.set_main_rules), tr(R.string.set_main_rules_sub)) { a.go("mode:" + ru.poneslas.vahter.core.Modes.MAIN) }
+        Item(tr(R.string.set_hot), state.modes.filter { it.enabled && it.id != ru.poneslas.vahter.core.Modes.MAIN && it.title.isNotBlank() }.joinToString(", ") { it.title }.ifEmpty { tr(R.string.set_none) }) { a.go("modes") }
         }
         Group(null) {
         // Уведомления: нет разрешения — спросить; Android больше не спрашивает — наше окно → настройки; выключены в системе

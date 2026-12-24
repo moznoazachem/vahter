@@ -76,7 +76,7 @@ class Conversation(
         val current: Mode get() = modes.firstOrNull { it.id == mode } ?: modes.first()
         val feed: List<FeedItem> get() = saved.feeds[mode].orEmpty()
         val draft: String get() = drafts[mode].orEmpty()
-        val tabs: List<Mode> get() = modes.filter { it.enabled || it.id == Modes.MAIN }
+        val tabs: List<Mode> get() = modes.filter { (it.enabled && (it.builtin || it.title.isNotBlank())) || it.id == Modes.MAIN }   // без названия агента ещё нет
     }
 
     private val _state = MutableStateFlow(State(saved = store.load()))
@@ -156,7 +156,7 @@ class Conversation(
     private fun freshMode(id: String) = Mode(id = id, title = "", icon = "star", placeholder = tr(R.string.mode_assistant_hint))
     private var beforeAdd: String? = null
     /** Новый режим так и не заполнили: всё как при создании (название пустое или «Новый режим»), разговора нет. */
-    private fun blank(m: Mode) = !m.builtin && (m.title.isBlank() || m.title == tr(R.string.mode_new_title)) && m.copy(title = "") == freshMode(m.id) &&
+    private fun blank(m: Mode) = !m.builtin && m.title.isBlank() && m == freshMode(m.id) &&
         _state.value.saved.feeds[m.id].isNullOrEmpty()
 
     /** Агента начали заполнять? Пустого бросить можно молча, начатого без названия страница не выпускает. */
@@ -294,7 +294,7 @@ class Conversation(
         _state.update { it.copy(drafts = it.drafts + (mode.id to "")) }
         spoke(mode.id)
         val meId = nextId()
-        push(mode.id, FeedItem.Me(meId, listOf("📎 $name", q).filter { it.isNotBlank() }.joinToString("\n"), tr(R.string.conv_file_sending)))
+        push(mode.id, FeedItem.Me(meId, listOf(name, q).filter { it.isNotBlank() }.joinToString("\n"), tr(R.string.conv_file_sending)))
         scope.launch {
             val r = withContext(Dispatchers.IO) { App.instance.hermesBrain.upload(link, local, name) }
             local.delete()
@@ -403,7 +403,7 @@ class Conversation(
                                 ErrorKind.CONTEXT -> FeedItem.Card(nextId(), tr(R.string.conv_error_head, Brains.byId(mode.brain).title), tr(R.string.conv_too_long_h),
                                     tr(R.string.conv_too_long_p), listOf(tr(R.string.ui_restart) to "restart"), phone = false)
                                 // Не узнали телефон или ключ — это «нужна настройка», а не сбой: карточка с кнопкой, как без мозга.
-                                ErrorKind.AUTH -> FeedItem.Card(nextId(), tr(R.string.conv_error_head, who), tr(R.string.conv_need_brain), e.text,
+                                ErrorKind.AUTH -> FeedItem.Card(nextId(), tr(R.string.conv_error_head, who), tr(R.string.conv_key_rejected), e.text,
                                     listOf(tr(R.string.ui_connect) to "brain"), phone = false)
                                 else -> FeedItem.Err(nextId(), e.text)
                             })
@@ -414,7 +414,7 @@ class Conversation(
             } catch (e: CancellationException) { throw e
             } catch (e: Exception) {
                 // Сбой внутри мозга (не сеть: разбор ответа, пропавшее вложение…) — красная строка в ленте, а не падение приложения.
-                Log.e("Conversation", "ход мозга упал", e)
+                Log.e("Conversation", "ход нейросети упал: " + e.javaClass.simpleName)   // без текста ошибки: в нём может быть разговор
                 ended = true
                 push(modeId, FeedItem.Err(nextId(), tr(R.string.act_failed, e.message ?: e.javaClass.simpleName)))
             } finally {
