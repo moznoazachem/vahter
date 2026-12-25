@@ -131,7 +131,7 @@
             android:name=".assistant.SheetActivity"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="ru.poneslas.vahter.sheet"
+            android:taskAffinity="app.vahter.assistant.sheet"
             android:autoRemoveFromRecents="true"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"

@@ -7,13 +7,13 @@ plugins {
 }
 
 android {
-    namespace = "ru.poneslas.vahter"
+    namespace = "app.vahter.assistant"
     compileSdk {
         version = release(37) { minorApiLevel = 0 }
     }
 
     defaultConfig {
-        applicationId = "ru.poneslas.vahter"
+        applicationId = "app.vahter.assistant"
         minSdk = 33
         // Android 16 (SDK 36). На 37 поднимем вместе с разрешением на локальную сеть.
         targetSdk = 36
