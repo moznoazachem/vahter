@@ -21,7 +21,7 @@ render() {
 
 case "$cmd" in
   invite)
-    [ -n "$name" ] || { echo "Нужно имя телефона: invite \"S24 Ultra\"" >&2; exit 1; }
+    [ -n "$name" ] || { echo "Нужно имя телефона: invite \"Pixel\"" >&2; exit 1; }
     HOST=$(cat "$DIR/host" 2>/dev/null || true)
     [ -n "$HOST" ] || { echo "Нет $DIR/host — сначала install.sh на хосте" >&2; exit 1; }
     TOKEN=$(head -c 32 /dev/urandom | base64 | tr -d '/+=' | head -c 43)
@@ -36,7 +36,7 @@ case "$cmd" in
     if [ -s "$F" ]; then echo "Телефоны:"; cut -f1,3 "$F" | sed 's/\t/ · /; s/^/  /'; else echo "Телефонов нет."; fi
     ;;
   revoke)
-    [ -n "$name" ] || { echo "Нужно имя телефона: revoke \"S24 Ultra\"" >&2; exit 1; }
+    [ -n "$name" ] || { echo "Нужно имя телефона: revoke \"Pixel\"" >&2; exit 1; }
     grep -qF "$name	" "$F" || { echo "Нет телефона «$name»" >&2; exit 1; }
     grep -vF "$name	" "$F" > "$F.new" || true; cat "$F.new" > "$F"; rm -f "$F.new"
     render

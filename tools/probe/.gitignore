@@ -1,8 +1,0 @@
-.gradle/
-build/
-local.properties
-*.apk
-serve/
-reports/
-app/libs/
-out/

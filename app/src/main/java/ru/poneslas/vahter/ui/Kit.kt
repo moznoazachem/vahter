@@ -53,7 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 
-/** Строительные блоки экранов — по правилам docs/design/prototype/app.css (имена классов в комментариях). */
+/** Строительные блоки экранов. */
 
 /** .topbar: [назад] заголовок 19 / подзаголовок 12 с точкой связи, справа — действия. */
 @Composable
@@ -245,7 +245,7 @@ fun FormPage(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
 
-/** Раздел страницы настроек по канону (ui.js, sect): заголовок, карточка, пояснение. */
+/** Раздел страницы настроек по канону: заголовок, карточка, пояснение. */
 @Composable
 fun PageSection(title: String?, note: String? = null, content: @Composable ColumnScope.() -> Unit) = Column {
     if (title != null) Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Ink.soft, modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 8.dp))
@@ -253,7 +253,7 @@ fun PageSection(title: String?, note: String? = null, content: @Composable Colum
     if (note != null) MNote(note, Modifier.padding(horizontal = 6.dp))
 }
 
-/** Строка «Статус» (ui.js, statusRow): точка и одна фраза — проверяется сама при входе на страницу, без плашек. [ok] null — проверяю. */
+/** Строка «Статус»: точка и одна фраза — проверяется сама при входе на страницу, без плашек. [ok] null — проверяю. */
 @Composable
 fun StatusItem(ok: Boolean?, text: String, off: Boolean = false) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 22.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -268,6 +268,6 @@ fun StatusItem(ok: Boolean?, text: String, off: Boolean = false) {
     }
 }
 
-/** «Умеет» — один компонент у всех мозгов (ui.js, capsCard): значок, что, коротко; чего нет — бледно. */
+/** «Умеет» — один компонент у всех мозгов: значок, что, коротко; чего нет — бледно. */
 @Composable
 fun CapItem(icon: Int, title: String, sub: String, on: Boolean) = Box(Modifier.alpha(if (on) 1f else .45f)) { Item(title, sub, icon = icon) }

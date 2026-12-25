@@ -32,7 +32,7 @@
     <string name="cam_frame_delete">Удалить кадр %1$d</string>
     <string name="cam_fullscreen">Камера на весь экран</string>
     <string name="cam_collapse">Вернуть камеру в окно</string>
-    <!-- Перенесено из кода (tools/i18n/extract.py) -->
+    <!-- Перенесено из кода -->
     <string name="app_voice_loading">Загрузка модели: %1$s %%</string>
     <string name="app_voice_none">Не скачано · 172 МБ</string>
     <string name="sheet_via_album">альбом · %1$s</string>

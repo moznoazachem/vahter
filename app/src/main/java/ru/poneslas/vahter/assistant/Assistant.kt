@@ -62,7 +62,7 @@ object Sheet {
     /** Что делает «назад», пока открыта камера (ставит экран камеры). */
     @Volatile var cameraBack: (() -> Unit)? = null
 
-    /** Свернуть приложение обратно в лист (Архитектура 3.1: finish + showSession). */
+    /** Свернуть приложение обратно в лист. */
     fun show(args: Bundle = Bundle()) = service?.showSession(args, 0)
 
     /** Убрать лист сразу, без анимации (поверх уже нарисовано приложение). */
@@ -88,7 +88,7 @@ object Sheet {
 /**
  * Сессия помощника — только вход: принимает вызов, решает режим, камеру и запись (как раньше) и открывает экран листа
  * [SheetActivity] через startAssistantActivity. Своего окна не рисует: окно сессии не задача — жесты листали приложение
- * под ним, а системные окна разрешений уходили под него (Архитектура 3).
+ * под ним, а системные окна разрешений уходили под него.
  */
 class AssistSession(context: Context) : VoiceInteractionSession(context) {
 
@@ -111,7 +111,7 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
         val conv = app.conversation
         val settings = conv.state.value.settings
         val src = args?.getString("src")
-        // На заблокированном экране по умолчанию ничего не открывается: сначала разблокировка (Продукт 5.7).
+        // На заблокированном экране по умолчанию ничего не открывается: сначала разблокировка.
         val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if (locked && settings.lockScope == LockScope.OFF) {
             runCatching { startAssistantActivity(Intent(context, UnlockActivity::class.java)) }
@@ -122,7 +122,7 @@ class AssistSession(context: Context) : VoiceInteractionSession(context) {
         if (locked) { conv.selectMode(ru.poneslas.vahter.core.Modes.MAIN); conv.stopForLock() }
         // Вызов помощника: боковая кнопка, жест, экран блокировки, плитка в шторке. Уведомление, приложение, камера, выбор фото — не вызов.
         val call = src == null || src == "unlock" || src == "keyguard" || src == "tile" || src == "assist"
-        // Режим запоминается; после 30 минут без дела кнопка снова открывает Ассистента (Продукт 5.17).
+        // Режим запоминается; после 30 минут без дела кнопка снова открывает Ассистента.
         if (call && src != "unlock") {
             val idle = System.currentTimeMillis() - conv.state.value.saved.lastUse
             val back = when (settings.returnToAssistant) {

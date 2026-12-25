@@ -9,9 +9,9 @@ import kotlinx.serialization.Serializable
 import ru.poneslas.vahter.core.Mode
 
 /**
- * Мозг: реплика → поток событий (Архитектура, 2.2). Набор событий полный, по Hermes;
+ * Мозг: реплика → поток событий. Набор событий полный, по Hermes;
  * прямой API использует подмножество. Реализации: [FakeBrain], [ApiBrain] (DeepSeek и любой OpenAI-совместимый),
- * [HermesBrain] (Hermes через его API-сервер, Архитектура 9.0).
+ * [HermesBrain] (Hermes через его API-сервер).
  */
 interface Brain {
     fun send(turn: Turn, tools: ToolHost): Flow<BrainEvent>
@@ -72,7 +72,7 @@ data class CheckResult(val ok: Boolean, val text: String)
 
 enum class ErrorKind { AUTH, BALANCE, RATE, CONTEXT, NETWORK, NO_BRAIN, OTHER }
 
-/** Мозг не подключён: в ленте — карточка «Наверх не дозвониться» с «Подключить» (Продукт 5.13). Команды телефона работают и без него. */
+/** Мозг не подключён: в ленте — карточка «Наверх не дозвониться» с «Подключить». Команды телефона работают и без него. */
 class FakeBrain(private val why: () -> String = { tr(R.string.brain_no_key_long) }) : Brain {
     override fun send(turn: Turn, tools: ToolHost): Flow<BrainEvent> = flow {
         delay(300)

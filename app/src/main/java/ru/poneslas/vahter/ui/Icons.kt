@@ -2,7 +2,7 @@ package ru.poneslas.vahter.ui
 
 import ru.poneslas.vahter.R
 
-/** Иконки прототипа (docs/design/prototype/core.js, объект I) — векторные ресурсы res/drawable/ic_*.xml. */
+/** Иконки: векторные ресурсы res/drawable/ic_*.xml. */
 object Ic {
     val arrow = R.drawable.ic_arrow
     val back = R.drawable.ic_back

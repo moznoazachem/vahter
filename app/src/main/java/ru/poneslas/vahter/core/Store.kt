@@ -50,7 +50,7 @@ class Store(context: Context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     fun load(): Saved = read().let { s ->
-        // Встроенные режимы не редактируются (Бэклог №14), их тексты — из ресурсов на языке телефона (№15), а не из сохранённого.
+        // Встроенные режимы не редактируются, их тексты — из ресурсов на языке телефона (№15), а не из сохранённого.
         s.copy(modes = s.modes.map { m -> Modes.builtin.firstOrNull { it.id == m.id }?.let { b -> m.copy(title = b.title, hint = b.hint, placeholder = b.placeholder, prompt = if (m.promptEdited) m.prompt else b.prompt, icon = b.icon) } ?: m })
     }
 

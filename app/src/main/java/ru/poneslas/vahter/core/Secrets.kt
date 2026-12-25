@@ -11,8 +11,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Ключи API — зашифрованы ключом AES из Android Keystore (Архитектура 2.2).
- * Без привязки к разблокировке: лист работает поверх блокировки (проверено на S24; с
+ * Ключи API — зашифрованы ключом AES из Android Keystore.
+ * Без привязки к разблокировке: лист работает поверх блокировки (проверено на телефоне; с
  * setUnlockedDeviceRequired ключ на блокировке не расшифровывается).
  */
 class Secrets(context: Context) {

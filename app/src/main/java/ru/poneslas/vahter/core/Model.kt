@@ -6,8 +6,7 @@ import kotlinx.serialization.Serializable
 import ru.poneslas.vahter.actions.Registry
 
 /**
- * Модель данных — один к одному с прототипом (docs/design/prototype/model.js) и
- * Архитектурой (2.2 — мозги, 9.6.1 — режимы). Всё, что видно на экране режима, берётся из этих полей.
+ * Модель данных разговора. Всё, что видно на странице агента, берётся из этих полей.
  */
 
 @Serializable enum class Primary { VOICE, PHOTO }
@@ -192,7 +191,7 @@ object Brains {
         api = apiDesc(provider, s.brainUrl, s.brainModel, s.brainFolder)
     }
 
-    /** Hermes через его встроенный OpenAI-совместимый API: инструменты выполняются на сервере, действий телефона у него нет (Архитектура 9.0). */
+    /** Hermes через его встроенный OpenAI-совместимый API: инструменты выполняются на сервере, действий телефона у него нет. */
     val hermes = BrainDesc(
         id = "hermes", kind = BrainDesc.Kind.HERMES, title = "Hermes",
         model = "hermes-agent",
@@ -202,10 +201,10 @@ object Brains {
     fun byId(id: String) = if (id == hermes.id) hermes else api
 }
 
-/** Действие на телефоне: «Разрешено» / «Спрашивать» / «Не разрешено» (Архитектура Б.2). */
+/** Действие на телефоне: «Разрешено» / «Спрашивать» / «Не разрешено». */
 @Serializable enum class Policy { AUTO, ASK, OFF }
 
-/** Заблокированный экран: по умолчанию сначала разблокировка (Продукт 5.7). */
+/** Заблокированный экран: по умолчанию сначала разблокировка. */
 /** На заблокированном телефоне: ничего или безобидное (будильник, таймер, фонарик и вопросы нейросети без доступа к телефону). ON осталось от старых версий и работает как SAFE. */
 @Serializable enum class LockScope { OFF, SAFE, ON }
 
@@ -218,7 +217,7 @@ data class Settings(
     /** Только то, что пользователь менял; остальное — по умолчанию из реестра ([Registry]). */
     val policy: Map<String, Policy> = emptyMap(),
     val onboarded: Boolean = false,
-    /** Голосовой режим при вызове помощника сразу пишет (Бэклог №13). Только вызов — не уведомление и не возврат. */
+    /** Голосовой режим при вызове помощника сразу пишет. Только вызов — не уведомление и не возврат. */
     val listenOnCall: Boolean = true,
     /** Микрофон уже спрашивали системным окном: если доступа нет и объяснять уже нельзя — Android больше не спросит, ведём в настройки. */
     val micAsked: Boolean = false,
@@ -246,11 +245,11 @@ data class Settings(
     val sideProbe: Boolean? = null,
 )
 
-/** Сессия режима в Hermes: id из заголовка X-Hermes-Session-Id и время последней реплики — после 30 минут тишины начинается новая (Архитектура 9.7). */
+/** Сессия режима в Hermes: id из заголовка X-Hermes-Session-Id и время последней реплики — после 30 минут тишины начинается новая. */
 @Serializable
 data class HermesSession(val id: String, val at: Long)
 
-/** Незавершённый ход режима в Hermes: задача `/v1/runs` на сервере, последнее прочитанное событие, когда начат (Архитектура 9.0). */
+/** Незавершённый ход режима в Hermes: задача `/v1/runs` на сервере, последнее прочитанное событие, когда начат. */
 @Serializable
 data class HermesRun(val id: String, val seq: Int = -1, val at: Long = 0)
 
@@ -306,7 +305,7 @@ sealed interface FeedItem {
     @Serializable
     data class Err(override val id: Long, val text: String) : FeedItem
 
-    /** Файлы от мозга (Hermes): картинки — сеткой, остальные — карточками по одному (Продукт, С10). */
+    /** Файлы от мозга (Hermes): картинки — сеткой, остальные — карточками по одному. */
     @Serializable
     data class Files(override val id: Long, val images: List<String> = emptyList(), val files: List<FileRef> = emptyList()) : FeedItem
 }
@@ -315,7 +314,7 @@ sealed interface FeedItem {
 @Serializable
 data class FileRef(val name: String, val path: String? = null, val note: String? = null)
 
-/** Запись журнала действий (Архитектура Б.3): что, кто попросил, с какой фразы, чем кончилось. Только на телефоне. */
+/** Запись журнала действий: что, кто попросил, с какой фразы, чем кончилось. Только на телефоне. */
 @Serializable
 data class JournalEntry(
     val id: Long, val at: Long, val title: String, val who: String, val phrase: String,

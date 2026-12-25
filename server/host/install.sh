@@ -1,5 +1,5 @@
 #!/bin/bash
-# Один раз на сервере Hermes (от root): сайт Вахтёра в Caddy за SNI-роутером и навык vahter (Архитектура 9.0, 9.8).
+# Один раз на сервере Hermes (от root): сайт Вахтёра в Caddy за SNI-роутером и навык vahter.
 #   1. DNS: A-запись <имя> → адрес сервера (у регистратора; здесь не делается).
 #   2. scp -r server root@сервер:/root/vahter-server && ssh root@сервер 'bash /root/vahter-server/host/install.sh vahter.example.ru'
 # Пути и имена контейнеров этого сервера — в site.env рядом (не в git; образец — site.env.example).
@@ -84,5 +84,5 @@ fi
 sleep 3
 docker exec "$WEB_CONTAINER" caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && echo "Caddy: конфиг принят."
 echo "Готово. Приглашение — через Hermes («сделай приглашение для Вахтёра для <имя>») или с хоста:"
-echo "  HERMES_HOME=$HH bash $HH/skills/vahter/scripts/vahter-devices.sh invite \"S24 Ultra\""
+echo "  HERMES_HOME=$HH bash $HH/skills/vahter/scripts/vahter-devices.sh invite \"Pixel\""
 echo "Проверка: curl -sI https://$HOST/vahter/connect | head -1"

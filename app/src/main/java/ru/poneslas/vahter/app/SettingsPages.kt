@@ -97,7 +97,7 @@ import ru.poneslas.vahter.ui.Progress
 import ru.poneslas.vahter.ui.TextButton
 import ru.poneslas.vahter.update.Updates
 
-/** Страницы за шестерёнкой (ui.js: settings, brainPage, actionsPage, hermesPage). */
+/** Страницы за шестерёнкой. */
 
 /**
  * Единственная страница настроек (24.12): она же первый запуск ([onDone] задан: без «Назад», внизу «Готово») и она же за шестерёнкой.
@@ -216,7 +216,7 @@ fun ModesPage(a: MainActivity) {
 }
 
 /** model.js, modeSummary(). */
-/** Подпись режима — «для чего» (поле hint): та же строка, что под названием в пустом листе. Про голос и фото здесь не пишем (Продукт 5.17). */
+/** Подпись режима — «для чего» (поле hint): та же строка, что под названием в пустом листе. Про голос и фото здесь не пишем. */
 private fun modeSummary(m: Mode): String = m.hint.ifBlank { if (m.builtin) "" else tr(R.string.set_mode_no_purpose) }
 
 private fun returnLabel(r: ReturnToAssistant) = when (r) {
@@ -225,7 +225,7 @@ private fun returnLabel(r: ReturnToAssistant) = when (r) {
     ReturnToAssistant.ALWAYS -> tr(R.string.set_return_always)
 }
 
-/** «Запоминать режим» в строке настроек — коротко: «На 30 минут» / «Всегда» / «Нет» (ui.js, RETURN_OPTS). Ключи прежние: NEVER = помнить всегда. */
+/** «Запоминать режим» в строке настроек — коротко: «На 30 минут» / «Всегда» / «Нет». Ключи прежние: NEVER = помнить всегда. */
 private fun returnShort(r: ReturnToAssistant) = when (r) {
     ReturnToAssistant.MIN30 -> tr(R.string.set_return_30m_short)
     ReturnToAssistant.NEVER -> tr(R.string.set_return_never_short)
@@ -240,7 +240,7 @@ private fun lockLabel(s: LockScope) = when (s) {
 
 /** brainPage(): карточка «Адрес / Модель», ключ, «Умеет», пояснение. */
 /**
- * DeepSeek по канону (ui.js, brainPage): «Подключение» (статус проверяется сам при входе, адрес, модель, ключ), «Умеет», «Режимы»,
+ * DeepSeek по канону: «Подключение» (статус проверяется сам при входе, адрес, модель, ключ), «Умеет», «Режимы»,
  * «Отключить». Ключ — «Изменить» → поле и «Подключить» (проверить и сохранить). Ушли с непроверенным ключом — не теряем молча:
  * «Подключить / Не сохранять».
  */
@@ -313,7 +313,7 @@ fun BrainPage(a: MainActivity, id: String) {
     }
 }
 
-/** Ключ в карточке «Подключение» (ui.js, .kedit): поле, «Вставить», где взять, ошибка — строкой; «Отмена» и «Подключить». */
+/** Ключ в карточке «Подключение»: поле, «Вставить», где взять, ошибка — строкой; «Отмена» и «Подключить». */
 @Composable
 internal fun KeyInline(ctl: KeyCtl, onCancel: (() -> Unit)?, onConnect: () -> Unit) {
     val clipboard = LocalClipboardManager.current
@@ -441,7 +441,7 @@ class HermesCtl {
 }
 
 /**
- * Hermes (ui.js, hermesPage): подключение к своему серверу через ссылку-приглашение или адрес и ключ телефона (Архитектура 9.8);
+ * Hermes: подключение к своему серверу через ссылку-приглашение или адрес и ключ телефона;
  * подключён — адрес, ключ, «Умеет», режимы на нём, «Отключить». Честно: действий телефона у Hermes нет (9.0).
  */
 @Composable
@@ -552,7 +552,7 @@ internal fun Field(value: String, hint: String, bad: Boolean = false, paste: (()
 internal fun policyWord(p: Policy) = when (p) { Policy.AUTO -> tr(R.string.actions_policy_auto); Policy.ASK -> tr(R.string.actions_policy_ask); Policy.OFF -> tr(R.string.actions_policy_off) }
 
 
-/** «Как позвать Вахтёра» (ui.js, callPage): всё про встраивание в систему — подробно, сюда заходят редко. */
+/** «Как позвать Вахтёра»: всё про встраивание в систему — подробно, сюда заходят редко. */
 @Composable
 fun CallPage(a: MainActivity) {
     val app = App.instance
@@ -613,7 +613,7 @@ fun CallPage(a: MainActivity) {
     }
 }
 
-/** «О программе» (ui.js, about): значок, версия, обновление — как в Docsy (update/Updates): проверка при входе, «Обновить», процент, установка. */
+/** «О программе»: значок, версия, обновление (update/Updates): проверка при входе, «Обновить», процент, установка. */
 @Composable
 fun AboutPage(a: MainActivity) {
     val ver = a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: ""

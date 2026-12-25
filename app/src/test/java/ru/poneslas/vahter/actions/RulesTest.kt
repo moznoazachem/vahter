@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Бэклог №19: составную фразу локальное правило не забирает. */
+/** Составную фразу локальное правило не забирает. */
 class RulesTest {
     @Test fun single() {
         assertFalse(Rules.isCompound("Поставь таймер на 5 минут"))

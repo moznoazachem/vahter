@@ -33,7 +33,7 @@ import ru.poneslas.vahter.core.Modes
 import ru.poneslas.vahter.media.Attachments
 
 /**
- * Прямой OpenAI-совместимый API (DeepSeek). Цикл хода — в приложении (Архитектура 2.2):
+ * Прямой OpenAI-совместимый API (DeepSeek). Цикл хода — в приложении:
  * system + вся история режима → поток (SSE) → вызов функции → результат в историю → следующий запрос.
  * Не больше [maxToolRounds] вызовов за реплику. reasoning_content не храним и не отправляем.
  */

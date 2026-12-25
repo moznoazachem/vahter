@@ -40,7 +40,7 @@ import androidx.compose.runtime.getValue
 @Composable
 fun VoicePage(onBack: () -> Unit) {
     val app = App.instance
-    // По канону (ui.js, voicePage): «Модель» (что, где, сколько) → «Проверить» (та же кнопка, что в листе, с замочком).
+    // По канону: «Модель» (что, где, сколько) → «Проверить» (та же кнопка, что в листе, с замочком).
     val installed by app.voice.installed.collectAsState()
     val dl by ModelDownload.state.collectAsState()
     TopBar(tr(R.string.set_voice_title), onBack = onBack)

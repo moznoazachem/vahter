@@ -41,7 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import ru.poneslas.vahter.update.Updates
 
 /**
- * Приложение — тот же разговор, что в листе, на весь экран; плюс настройки (Продукт 5.1, 5.11).
+ * Приложение — тот же разговор, что в листе, на весь экран; плюс настройки.
  * С 0.9.0 лист ([ru.poneslas.vahter.assistant.SheetActivity]) — тоже MainActivity: развёрнутый лист показывает этот же [Screen],
  * «Назад» и ⌄ сворачивают его обратно в лист в том же окне. Сама MainActivity — вход с иконки, из уведомлений и ссылок.
  */
@@ -95,7 +95,7 @@ open class MainActivity : ComponentActivity() {
     fun showSheet(s: PermSheet) { permSheet = s }
 
     /**
-     * Микрофон, как в Android 11+ (Продукт 5.13): первый раз — системное окно; после одного отказа — наше объяснение
+     * Микрофон, как в Android 11+: первый раз — системное окно; после одного отказа — наше объяснение
      * и снова системное; после второго система больше не спрашивает — наше окно ведёт в настройки разрешений.
      */
     fun askMic() {
@@ -139,7 +139,7 @@ open class MainActivity : ComponentActivity() {
 
     protected open fun readIntent(i: Intent) {
         sheetReturn = null
-        // Разрешение микрофона спрашиваем из приложения: из листа системное окно на S24 уходит под лист.
+        // Разрешение микрофона спрашиваем из приложения: из листа системное окно на части телефонов уходит под лист.
         // Из листа — после ответа вернуть лист; из приложения — остаться.
         i.getStringExtra(EXTRA_ASK_PERM)?.let { perms -> askMicThenSheet = fromSheet; if (perms == Manifest.permission.RECORD_AUDIO) askMic() else requestPermissions(perms.split(",").toTypedArray(), REQ_PERMS) }
         route(i)
@@ -198,7 +198,7 @@ open class MainActivity : ComponentActivity() {
     /** Свернули в лист — открытые окна выбора и разрешений не оставлять. */
     protected fun dialogsOff() { dialog = null; permSheet = null }
 
-    /** Свернуть обратно в лист: finish + showSession (Архитектура 3.1). */
+    /** Свернуть обратно в лист: finish + showSession. */
     open fun collapse() { Sheet.shrinkOnShow = true; finish(); Sheet.show(Bundle().apply { putString("src", "app") }) }
 
 

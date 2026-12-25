@@ -20,7 +20,7 @@ host reloads the proxy when `devices.caddy` changes.
 
 ## When to Use
 
-- The owner asks for an invite for a phone: «сделай приглашение для Вахтёра для S24», "invite my phone to Vahter".
+- The owner asks for an invite for a phone: «сделай приглашение для Вахтёра для телефона», "invite my phone to Vahter".
 - The owner asks which phones are connected, or to revoke one.
 
 Do not run it for anyone but the owner, and never paste a phone key into a group chat.
@@ -50,7 +50,7 @@ bash scripts/vahter-devices.sh revoke "<phone name>"   # key stops working at on
 
 ## Procedure
 
-1. Pick a short phone name from the request (`S24 Ultra`, `Pixel`). Ask only if the name is really missing.
+1. Pick a short phone name from the request (`Pixel`, `Galaxy`). Ask only if the name is really missing.
 2. Run the command with `terminal`. The script writes `devices.txt` and rebuilds `devices.caddy`; the proxy
    reloads itself within a second.
 3. Send the link exactly as printed. The owner opens it on the phone; the Vahter app connects by itself.

@@ -38,23 +38,23 @@ import java.util.Locale
 import java.util.UUID
 import javax.net.ssl.SSLException
 
-/** Подключение к Hermes: адрес (`https://…`) и ключ телефона. Ключ — не ключ API Hermes: сервер (Caddy) меняет его на свой (Архитектура 9.8). */
+/** Подключение к Hermes: адрес (`https://…`) и ключ телефона. Ключ — не ключ API Hermes: сервер (Caddy) меняет его на свой. */
 data class HermesLink(val url: String, val token: String)
 
 /**
- * Hermes через его встроенный API-сервер (Архитектура 9.0). Ход — задача на сервере (`POST /v1/runs`): она живёт независимо
+ * Hermes через его встроенный API-сервер. Ход — задача на сервере (`POST /v1/runs`): она живёт независимо
  * от соединения, события читаются потоком `GET /v1/runs/{id}/events` с любого места (`last_seq`), статус и итог — `GET /v1/runs/{id}`.
  * Поэтому «задал и ушёл» работает без пуша: оборвалась связь — переподключаемся; приложение убили — при запуске дочитываем ([resume]).
  * Отличия от [ApiBrain]:
  * - история режима живёт на сервере: шлём промпт режима и новую реплику, сессию держит `session_id`;
  * - инструменты выполняются на сервере, действий телефона у Hermes нет; его шаги — события `tool.started`;
  * - опасную команду сервер просит подтвердить событием `approval.request` — карточка в ленте, ответ `POST /v1/runs/{id}/approval`;
- * - «дописал вдогонку» — `POST /v1/runs/{id}/steer`: реплика вливается в идущий ход, как в Telegram (Архитектура 9.4).
+ * - «дописал вдогонку» — `POST /v1/runs/{id}/steer`: реплика вливается в идущий ход, как в Telegram.
  */
 class HermesBrain(
     private val desc: BrainDesc,
     private val link: () -> HermesLink?,
-    /** Сессия режима в Hermes: сохранённый id или null — новая. После 30 минут тишины — новая (Архитектура 9.7). */
+    /** Сессия режима в Hermes: сохранённый id или null — новая. После 30 минут тишины — новая. */
     private val session: (modeId: String) -> String?,
     private val saveSession: (modeId: String, id: String) -> Unit,
     /** Куда класть файлы от мозга ([fetch]); чистит их [ru.poneslas.vahter.media.Attachments.sweep]. */
@@ -245,7 +245,7 @@ class HermesBrain(
         if (f.text.isEmpty() && output.isNotBlank()) filter.feed(output)
         filter.finish()
         for (m in f.media) out.emit(fetch(l, m))
-        // Ошибки провайдера Hermes присылает обычным ответом — узнаём по словарю и показываем красной плашкой (Продукт 5.16).
+        // Ошибки провайдера Hermes присылает обычным ответом — узнаём по словарю и показываем красной плашкой.
         val provider = providerError(f.text.toString())
         when {
             provider != null -> out.emit(provider)
@@ -297,7 +297,7 @@ class HermesBrain(
         } finally { c.disconnect() }
     }
 
-    /** `approval.request`: команда и причина — как прислал сервер (Продукт 5: пересказ не выдумываем), варианты — его список. */
+    /** `approval.request`: команда и причина — как прислал сервер, варианты — его список. */
     private fun ask(l: HermesLink, obj: JsonObject): BrainEvent.Ask {
         val runId = obj.str("run_id").orEmpty()
         val requestId = obj.str("request_id")

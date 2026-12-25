@@ -47,12 +47,12 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-/** 30 минут без дела: новый разговор режима, возврат к Ассистенту, а у Hermes — новая сессия (Архитектура 9.7). */
+/** 30 минут без дела: новый разговор режима, возврат к Ассистенту, а у Hermes — новая сессия. */
 private const val IDLE = 30 * 60_000L
 
 /**
  * Разговор: лента и история каждого режима, текущий режим, черновики поля, настройки.
- * Один на лист и приложение (Продукт 5.1). Хранится на телефоне ([Store]).
+ * Один на лист и приложение. Хранится на телефоне ([Store]).
  */
 @OptIn(FlowPreview::class)
 class Conversation(
@@ -62,7 +62,7 @@ class Conversation(
     private val brainFor: (Mode) -> Brain,
     /** Ответ пришёл — показать уведомление, если ни лист, ни приложение не на экране. */
     private val onAnswer: (Mode, String) -> Unit,
-    /** Hermes, если подключён: дочитать незавершённый ход, дописать вдогонку, остановить (Архитектура 9.0). */
+    /** Hermes, если подключён: дочитать незавершённый ход, дописать вдогонку, остановить. */
     private val hermes: () -> HermesBrain? = { null },
 ) {
     data class State(
@@ -127,7 +127,7 @@ class Conversation(
     }
 
     /**
-     * «30 минут без дела» — чистый лист (Продукт 5.17): у каждого режима, где с последнего использования прошло больше 30 минут,
+     * «30 минут без дела» — чистый лист: у каждого режима, где с последнего использования прошло больше 30 минут,
      * старое уходит под «Прошлый разговор». Зовётся при каждом показе листа и приложения и при выборе режима — не только
      * при вызове кнопкой (раньше проверка жила в onShow сессии и открытие из уведомления или приложения её пропускало).
      * Мозг начинает с чистого листа вместе с экраном: история режима для модели очищается (25.10 — Гастрогид отвечал «опять
@@ -203,14 +203,14 @@ class Conversation(
         edit { it.copy(feeds = it.feeds - modeId, histories = it.histories - modeId, hermesSessions = it.hermesSessions - modeId, hermesRuns = it.hermesRuns - modeId, fresh = it.fresh - modeId) }
     }
 
-    /** Сменить мозг режима: разговор начинается заново — историю между мозгами не переносим (Архитектура 2.2). */
+    /** Сменить мозг режима: разговор начинается заново — историю между мозгами не переносим. */
     fun setBrain(modeId: String, brainId: String) {
         if (_state.value.modes.firstOrNull { it.id == modeId }?.brain == brainId) return
         editMode(modeId) { it.copy(brain = brainId) }
         restart(modeId)
     }
 
-    /** Сессия режима в Hermes — id из заголовка; после 30 минут тишины — новая (Архитектура 9.7). */
+    /** Сессия режима в Hermes — id из заголовка; после 30 минут тишины — новая. */
     fun hermesSession(modeId: String): String? {
         val s = _state.value.saved.hermesSessions[modeId] ?: return null
         return if (System.currentTimeMillis() - s.at > IDLE) null else s.id
@@ -220,7 +220,7 @@ class Conversation(
     fun forgetApiHistories() = edit { s -> s.copy(histories = s.histories - s.modes.filter { it.brain != Brains.hermes.id }.map { it.id }.toSet()) }
     fun clearHermesSessions() = edit { it.copy(hermesSessions = emptyMap()) }
 
-    /** Вложение ждёт отправки: 2 с на «✕» и на вопрос; начат вопрос — ждёт его (Продукт 5.17). */
+    /** Вложение ждёт отправки: 2 с на «✕» и на вопрос; начат вопрос — ждёт его. */
     private data class Pending(val modeId: String, val meId: Long, val paths: List<String>, val via: String)
     private var pendingAttach: Pending? = null
 
@@ -303,7 +303,7 @@ class Conversation(
         if (Rules.isRestart(clean)) { askRestart(mode.id); return }
         if (mode.tools) {
             // Составная фраза («будильник на 7 и таймер на минуту») — мозгу: он разложит на шаги.
-            // Без сети — по частям локально; что не понято, честно сказать (Бэклог №19).
+            // Без сети — по частям локально; что не понято, честно сказать.
             if (Rules.isCompound(clean)) { if (!online() && localParts(mode, clean)) return }
             else if (localRule(mode, clean)) return
         }
@@ -337,7 +337,7 @@ class Conversation(
         val userMsg = ChatMsg("user", clean.ifEmpty { null }, images = images)
         appendHistory(mode.id, userMsg)
         val history = _state.value.saved.histories[mode.id].orEmpty()
-        // Hermes ещё отвечает — реплика вливается в идущий ход (как в Telegram, Архитектура 9.4); не вышло — новая задача.
+        // Hermes ещё отвечает — реплика вливается в идущий ход (как в Telegram); не вышло — новая задача.
         val active = _state.value.saved.hermesRuns[mode.id]
         val h = hermes()
         if (h != null && mode.brain == Brains.hermes.id && active != null && jobs[mode.id]?.isActive == true && images.isEmpty()) {
@@ -484,7 +484,7 @@ class Conversation(
         }
     }
 
-    /** Точные короткие команды — без мозга и без сети (Архитектура 5). */
+    /** Точные короткие команды — без мозга и без сети. */
     private fun online(): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false

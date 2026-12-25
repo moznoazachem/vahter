@@ -38,8 +38,8 @@ import ru.poneslas.vahter.assistant.Sheet
 import ru.poneslas.vahter.media.Attachments
 
 /**
- * Строка интерфейса из ресурсов (мультиязычность, Бэклог №15). Работает и в Compose, и вне его —
- * тексты, которые раньше были зашиты в код, перенесены в res/values/strings.xml (tools/i18n/extract.py).
+ * Строка интерфейса из ресурсов (мультиязычность). Работает и в Compose, и вне его —
+ * тексты, которые раньше были зашиты в код, перенесены в res/values/strings.xml.
  */
 fun tr(@androidx.annotation.StringRes id: Int, vararg args: Any?): String = App.instance.getString(id, *args)
 
@@ -76,7 +76,7 @@ class App : Application() {
         setKey(Brains.API, key)
     }
 
-    /** Hermes: адрес — в настройках, ключ телефона — в Keystore; сессии режимов — в разговоре (Архитектура 9.0). */
+    /** Hermes: адрес — в настройках, ключ телефона — в Keystore; сессии режимов — в разговоре. */
     val hermesBrain: HermesBrain by lazy {
         HermesBrain(Brains.hermes, ::hermesLink, { id -> conversation.hermesSession(id) }, { id, sid -> conversation.setHermesSession(id, sid) }, Attachments.brainDir(this))
     }
