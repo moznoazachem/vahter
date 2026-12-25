@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Вахтёр</string>
+    <string name="app_name">Valet</string>
     <!-- Гига Писарь для Android: запись и модель -->
     <string name="button_idle">Голосовой ввод</string>
     <string name="button_recording">Идёт запись</string>
@@ -53,7 +53,7 @@
     <string name="mode_more">Дополнительно</string>
     <string name="mode_more_show">Показать</string>
     <string name="mode_more_hide">Скрыть</string>
-    <string name="cmp_no_voice">Распознавание речи ещё не скачано. Скачай его в настройках Вахтёра</string>
+    <string name="cmp_no_voice">Распознавание речи ещё не скачано. Скачай его в настройках Valet</string>
     <string name="cmp_empty_record">Ничего не расслышал, запись пустая</string>
     <string name="cmp_not_recognized">Не распознал: %1$s</string>
     <string name="cmp_mic_failed">Микрофон не завёлся, звук не идёт</string>
@@ -64,7 +64,7 @@
     <string name="cmp_need_mic">Нужен доступ к микрофону</string>
     <string name="cmp_try_here">Попробуй здесь…</string>
     <string name="ntf_channel">Ответы</string>
-    <string name="ntf_answer_while_closed">Ответ пришёл, пока окно Вахтёра было закрыто</string>
+    <string name="ntf_answer_while_closed">Ответ пришёл, пока окно Valet было закрыто</string>
     <string name="ntf_answer_ready">Ответ готов</string>
     <string name="mode_assistant_hint">Вопрос или задача</string>
     <string name="mode_assistant">Ассистент</string>
@@ -115,14 +115,14 @@
     <string name="key_h">Нейросеть</string>
     <string name="key_paste">Вставить</string>
     <string name="key_checking">Подключаю…</string>
-    <string name="set_call">Как позвать Вахтёра</string>
+    <string name="set_call">Как позвать Valet</string>
     <string name="set_return_eg">Например, ты пользовался агентом «Переводчик» и закрыл его. Зажал кнопку снова, и опять откроется Переводчик.</string>
-    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик» или спросил «как сыграл Спартак». На любую просьбу про сам телефон Вахтёр предложит разблокировать его и после этого выполнит.</string>
-    <string name="set_call_role_ok">Вахтёр выбран помощником</string>
+    <string name="set_lock_eg">Например, телефон заблокирован, а ты зажал кнопку и сказал «включи фонарик» или спросил «как сыграл Спартак». На любую просьбу про сам телефон Valet предложит разблокировать его и после этого выполнит.</string>
+    <string name="set_call_role_ok">Valet выбран помощником</string>
     <string name="call_behave_h">Когда позвал</string>
     <string name="set_hot">Агенты</string>
-    <string name="set_hot_note">Это горячие кнопки: они всегда на виду вверху окна Вахтёра.</string>
-    <string name="set_open">Протестировать Вахтёра</string>
+    <string name="set_hot_note">Это горячие кнопки: они всегда на виду вверху окна Valet.</string>
+    <string name="set_open">Протестировать Valet</string>
     <string name="set_main_rules">Правила Ассистента</string>
     <string name="set_main_rules_sub">Что ему помнить о тебе и как отвечать</string>
     <string name="sheet_strip_agent">Агентам нужна нейросеть</string>
@@ -132,13 +132,13 @@
     <string name="conv_unlock">Разблокировать</string>
     <string name="act_unlock_desc">Вызови, если просьба касается телефона или личных данных человека (сообщения, контакты, файлы, приложения, настройки, прошлый разговор), а подходящей функции нет. Приложение предложит разблокировку.</string>
     <string name="brain_system_locked">Телефон сейчас заблокирован, и неизвестно, кто говорит. На вопросы о мире отвечай как обычно. На любую просьбу про телефон или личные данные человека не отвечай словами и не объясняй: вызови подходящую функцию телефона, а если её нет, phone_unlock. Приложение само предложит разблокировку.\u0020</string>
-    <string name="sheet_title">Вахтёр</string>
+    <string name="sheet_title">Valet</string>
     <string name="sheet_offline">Нет связи</string>
     <string name="sheet_talk">Держи и говори</string>
     <string name="sheet_to_kbd">Клавиатура</string>
     <string name="sheet_to_voice">Голос</string>
     <string name="set_own_server">Свой сервер</string>
-    <string name="call_ok">Зажал, и Вахтёр уже тут</string>
+    <string name="call_ok">Зажал, и Valet уже тут</string>
     <string name="set_call_way">Вызов</string>
     <string name="call_section">Помощник телефона</string>
     <string name="call_note_samsung">Кнопку Samsung настраивают в «Дополнительных функциях»: для зажатия выбери «Цифровой помощник».</string>
@@ -172,7 +172,7 @@
     <string name="set_notif_denied">Запрещены, разрешить в настройках</string>
     <string name="set_notif_system">Выключены в настройках телефона</string>
     <string name="notif_off_h">Уведомления запрещены</string>
-    <string name="notif_off_p">Android больше не спрашивает. Чтобы Вахтёр сообщал об ответе, пока он закрыт, включи уведомления в настройках.</string>
+    <string name="notif_off_p">Android больше не спрашивает. Чтобы Valet сообщал об ответе, пока он закрыт, включи уведомления в настройках.</string>
     <string name="upd_checking">Проверяю…</string>
     <string name="upd_latest">Это последняя версия</string>
     <string name="upd_failed">Не удалось проверить: нет связи</string>
@@ -180,7 +180,7 @@
     <string name="upd_now">Обновить</string>
     <string name="upd_downloading">Скачиваю %1$s · %2$d %%</string>
     <string name="upd_install">Установить</string>
-    <string name="upd_need_perm">Разреши установку из Вахтёра, дальше продолжу сам</string>
+    <string name="upd_need_perm">Разреши установку из Valet, дальше продолжу сам</string>
     <string name="upd_bad_file">Файл скачался с ошибкой, скачаю заново</string>
     <string name="upd_net_fail">Не скачалось: нет связи</string>
     <string name="upd_retry">Повторить</string>
@@ -213,7 +213,7 @@
     <string name="set_cap_tools">Команды телефона</string>
     <string name="set_cap_memory">Память</string>
     <string name="set_none">нет</string>
-    <string name="actions_blocked">Чтобы включать «%1$s» по команде, телефон требует отдельное разрешение. Нажми «Разрешить» и включи Вахтёра в списке, который откроется.</string>
+    <string name="actions_blocked">Чтобы включать «%1$s» по команде, телефон требует отдельное разрешение. Нажми «Разрешить» и включи Valet в списке, который откроется.</string>
     <string name="actions_fix">Разрешить</string>
     <string name="actions_policy_auto">Разрешено</string>
     <string name="actions_policy_ask">Спрашивать</string>
@@ -235,10 +235,10 @@
     <string name="hermes_will_phone">Пока нет: будильник и таймер ставит сам телефон</string>
     <string name="hermes_pair_h">Как подключить</string>
     <string name="hermes_pair_tg">Ссылка-приглашение</string>
-    <string name="hermes_pair_tg_sub">На сервере: vahter-invite.sh «имя телефона». Ссылку можно переслать себе в Telegram и открыть здесь</string>
+    <string name="hermes_pair_tg_sub">На сервере: valet-invite.sh «имя телефона». Ссылку можно переслать себе в Telegram и открыть здесь</string>
     <string name="hermes_paste_invite">Вставить приглашение</string>
     <string name="hermes_paste_invite_sub">Ссылка скопирована, вставить из буфера</string>
-    <string name="hermes_paste_bad">В буфере нет приглашения. Скопируй ссылку vahter://connect… целиком.</string>
+    <string name="hermes_paste_bad">В буфере нет приглашения. Скопируй ссылку valet://connect… целиком.</string>
         <string name="hermes_pair_addr">Ввести адрес и ключ</string>
     <string name="hermes_pair_addr_sub">Адрес вида https://hermes.example.ru и ключ телефона из приглашения</string>
     <string name="phone_screen">Экран</string>
@@ -284,7 +284,7 @@
     <string name="phone_screen_language">Язык</string>
     <string name="phone_screen_datetime">Дата и время</string>
     <string name="phone_screen_accessibility">Специальные возможности</string>
-    <string name="phone_screen_app_info">Вахтёр: сведения о приложении</string>
+    <string name="phone_screen_app_info">Valet: сведения о приложении</string>
     <string name="phone_in_hours">через %1$s ч</string>
     <string name="phone_minutes_tail">\u0020%1$s мин</string>
     <string name="phone_in_minutes">через %1$s мин</string>
@@ -346,7 +346,7 @@
     <string name="photos_cloud_search">Искать в Immich</string>
     <string name="photos_cloud_search_sub">По смыслу, людям, дате и месту</string>
     <string name="photos_cloud_note">Ключ создаётся в Immich: Настройки аккаунта → Ключи API. Хватит прав на чтение: asset.read, asset.view, person.read. Ключ хранится только на этом телефоне.</string>
-    <string name="photos_cloud_note_on">Вахтёр ходит на сервер сам. Нейросети уходят только число снимков, даты и места. Ключ хранится только на этом телефоне.</string>
+    <string name="photos_cloud_note_on">Valet ходит на сервер сам. Нейросети уходят только число снимков, даты и места. Ключ хранится только на этом телефоне.</string>
     <string name="immich_addr_ph">https://photos.example.ru</string>
     <string name="immich_key_ph">Ключ API</string>
     <string name="immich_disconnect_sub">Ключ стирается с телефона; в Immich его можно удалить</string>
@@ -437,7 +437,7 @@
     <string name="act_route_no_geo">Адрес не удалось превратить в координаты, в навигаторе открыт поиск по тексту.</string>
     <string name="act_route_failed">Навигатор не открылся.</string>
     <string name="act_cloud_desc">Найти фото и видео в облачном фотоархиве человека (Immich): по смыслу — что на снимке, по людям, дате, городу и стране. Используй, когда просят найти снимок по содержанию или по человеку. Найденное человек видит сам миниатюрами; тебе приходят число, даты и места.</string>
-    <string name="act_cloud_off">Облачный фотоархив не подключён. Его подключают в настройках Вахтёра: Команды через нейросеть → Фото и видео.</string>
+    <string name="act_cloud_off">Облачный фотоархив не подключён. Его подключают в настройках Valet: Команды через нейросеть → Фото и видео.</string>
     <string name="act_cloud_empty">Нужно хотя бы одно условие: что на снимке, человек, даты или место.</string>
     <string name="act_cloud_ask">Поискать в Immich?</string>
     <string name="act_cloud_failed">Immich не ответил</string>
@@ -455,7 +455,7 @@
     <string name="act_message_desc">Подготовить сообщение — отправляет человек сам.</string>
     <string name="act_bad_args">Не разобрал аргументы</string>
     <string name="act_no_such_tool">Такой функции нет</string>
-    <string name="act_policy_off_long">Команда «%1$s» выключена в настройках Вахтёра.</string>
+    <string name="act_policy_off_long">Команда «%1$s» выключена в настройках Valet.</string>
     <string name="act_locked_long">Телефон заблокирован: для этой команды нужна разблокировка.</string>
     <string name="act_no_access">Нет доступа: %1$s</string>
     <string name="act_needed_for">нужен для «%1$s»</string>
@@ -510,9 +510,9 @@
     <string name="act_cal_del_failed">Календарь не удалил событие</string>
     <string name="act_torch_failed">Фонарик недоступен: камера занята или вспышки нет</string>
     <string name="act_dnd_no_access">Нет доступа к «Не беспокоить»</string>
-    <string name="act_dnd_no_access_sub">включи «Вахтёр» в списке, это один раз</string>
+    <string name="act_dnd_no_access_sub">включи «Valet» в списке, это один раз</string>
     <string name="act_dnd_open_access">Разрешить</string>
-    <string name="act_dnd_no_access_long">Нужен доступ к «Не беспокоить»: в разговоре появилась кнопка «Разрешить», попроси нажать её и включить «Вахтёр» в списке.</string>
+    <string name="act_dnd_no_access_long">Нужен доступ к «Не беспокоить»: в разговоре появилась кнопка «Разрешить», попроси нажать её и включить «Valet» в списке.</string>
     <string name="act_dnd_on">Не беспокоить · включено</string>
     <string name="act_dnd_off">Не беспокоить · выключено</string>
     <string name="act_cancel">Отменить</string>
@@ -597,7 +597,7 @@
     <string name="restart_text">Настройки останутся.</string>
     <string name="restart_yes">Стереть</string>
 
-    <!-- 0.6.0: Вахтёр, приветствие v3, проба голоса, отказы в микрофоне -->
+    <!-- 0.6.0: Valet, приветствие v3, проба голоса, отказы в микрофоне -->
     <string name="set_listen_on_call_off">Запись по нажатию</string>
     <string name="set_mic_denied">Запрещён</string>
     <string name="brain_up_no_net">Нет связи с %1$s. Проверь интернет.</string>
@@ -614,7 +614,7 @@
     <string name="sidekey_now_power">Сейчас меню выключения</string>
     <string name="sidekey_now_double">Сейчас двойное нажатие</string>
     <string name="sidekey_call_any">Кнопка или жест, зависит от телефона</string>
-    <string name="sidekey_probe">Зажми кнопку помощника. Вахтёр открылся?</string>
+    <string name="sidekey_probe">Зажми кнопку помощника. Valet открылся?</string>
     <string name="ui_no">Нет</string>
     <string name="sidekey_tile">Плитка в шторке</string>
     <string name="sidekey_tile_sub">Из быстрых настроек</string>
@@ -634,7 +634,7 @@
     <string name="sheet_strip_no_voice">Распознавание речи не скачано, пока клавиатура</string>
     <string name="sheet_strip_dl_failed">Распознавание речи не скачалось, пока клавиатура</string>
     <string name="sheet_strip_retry">Повторить</string>
-    <string name="sheet_first_close">Вахтёр на месте: зажми боковую кнопку, когда понадобится.</string>
+    <string name="sheet_first_close">Valet на месте: зажми боковую кнопку, когда понадобится.</string>
     <string name="conv_need_brain">Нужна нейросеть</string>
     <string name="conv_up_no_brain">Нейросеть не подключена</string>
     <string name="conv_up_no_brain_p">Без неё работают только команды телефона.</string>
@@ -687,8 +687,8 @@
     <string name="hermes_disconnect">Отключить</string>
     <string name="hermes_disconnect_sub">Ключ телефона стирается; на сервере его можно отозвать</string>
     <string name="hermes_no_link">Hermes не подключён. Подключи его: Настройки → Команды через нейросеть → Hermes.</string>
-    <string name="hermes_system_1">Ты отвечаешь в приложении «Вахтёр» на телефоне: человек говорит голосом и читает ответ с маленького экрана. Отвечай по-русски, коротко и по делу. Приложение показывает Markdown: заголовки, списки, жирный, код и таблицы (таблицы делай узкими — экран маленький). Действий на телефоне (будильник, таймер, звонки) у тебя нет — простые команды телефон выполняет сам, не обещай их выполнить. Файлы и картинки для телефона сохраняй только в папку vahter-out в домашней папке Hermes (HERMES_HOME/vahter-out, права уже есть) и отдавай каждый отдельной строкой тегом MEDIA:/полный/путь — иначе телефон их не увидит.\u0020</string>
-    <string name="hermes_file_server_only">Остался на сервере: %1$s. Телефон видит только папку vahter-out.</string>
+    <string name="hermes_system_1">Ты отвечаешь в приложении «Valet» на телефоне: человек говорит голосом и читает ответ с маленького экрана. Отвечай по-русски, коротко и по делу. Приложение показывает Markdown: заголовки, списки, жирный, код и таблицы (таблицы делай узкими — экран маленький). Действий на телефоне (будильник, таймер, звонки) у тебя нет — простые команды телефон выполняет сам, не обещай их выполнить. Файлы и картинки для телефона сохраняй только в папку valet-out в домашней папке Hermes (HERMES_HOME/valet-out, права уже есть) и отдавай каждый отдельной строкой тегом MEDIA:/полный/путь — иначе телефон их не увидит.\u0020</string>
+    <string name="hermes_file_server_only">Остался на сервере: %1$s. Телефон видит только папку valet-out.</string>
     <string name="hermes_file_failed">Не удалось скачать</string>
     <string name="feed_open">Открыть</string>
     <string name="feed_size_kb">%1$d КБ</string>
@@ -733,7 +733,7 @@
     <string name="mode_brain_pick">Нейросеть агента</string>
     <string name="mode_brain_hermes_off">Hermes не подключён</string>
     <!-- Новый первый запуск (app/Onboarding.kt, app/OnboardingSetup.kt): «Настроим» и «Попробуй», на «ты» -->
-    <string name="onb_btn_role_sub">Выбери Вахтёра помощником</string>
+    <string name="onb_btn_role_sub">Выбери Valet помощником</string>
     <string name="onb_btn_key_sub">%1$s. Выбери для кнопки цифрового помощника</string>
     <string name="upd_off">Обновления в этой сборке выключены</string>
     <string name="voice_legacy_sub">GigaAM v3 · есть v4: понимает английские слова, 172 МБ</string>

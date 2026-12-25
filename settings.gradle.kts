@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "vahter"
+rootProject.name = "valet"
 include(":app")

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:sessionService="app.vahter.assistant.assistant.SessionService"
-    android:recognitionService="app.vahter.assistant.voice.RecognizerService"
-    android:settingsActivity="app.vahter.assistant.app.SettingsEntry"
+    android:sessionService="app.valet.assistant.assistant.SessionService"
+    android:recognitionService="app.valet.assistant.voice.RecognizerService"
+    android:settingsActivity="app.valet.assistant.app.SettingsEntry"
     android:supportsAssist="true"
     android:supportsLaunchVoiceAssistFromKeyguard="true" />

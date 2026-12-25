@@ -1,8 +1,8 @@
-# Вахтёр
+# Valet
 
 Голосовой помощник для Android вместо системного. Зажал кнопку, сказал, готово.
 
-> **Vahter** is a voice assistant for Android that replaces the system one. Speech is recognized on the phone, simple commands run without network, everything else goes to the AI model you connect with your own key.
+> **Valet** is a voice assistant for Android that replaces the system one. Speech is recognized on the phone, simple commands run without network, everything else goes to the AI model you connect with your own key.
 
 ## Что умеет
 
@@ -20,8 +20,8 @@
 Нужен Android 13 или новее.
 
 1. Собрать приложение (см. ниже) и установить APK.
-2. В настройках телефона выбрать Вахтёра цифровым помощником.
-3. Открыть Вахтёра, разрешить микрофон и уведомления.
+2. В настройках телефона выбрать Valet цифровым помощником.
+3. Открыть Valet, разрешить микрофон и уведомления.
 4. На странице «Команды через нейросеть» вставить ключ.
 
 Ключи хранятся только на телефоне.
@@ -30,7 +30,7 @@
 
 В папке `server/` лежит всё, чтобы подключить телефоны к своему [Hermes Agent](https://github.com/NousResearch/hermes-agent):
 
-- `server/skill/vahter/`: навык Hermes, который выдаёт и отзывает приглашения для телефонов;
+- `server/skill/valet/`: навык Hermes, который выдаёт и отзывает приглашения для телефонов;
 - `server/host/`: Caddy перед сервером Hermes, страница приглашения, приём файлов с телефона. Установка: `install.sh`, свои пути и адрес указываются в `site.env` (образец: `site.env.example`).
 
 ## Сборка

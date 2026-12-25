@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Вахтёр · подключение к Hermes</title>
+<title>Valet · подключение к Hermes</title>
 <style>
   :root{--page:#DFE3DA;--paper:#F7F8F4;--surf:#FFFFFF;--ink:#0E1A36;--soft:#4A5670;--faint:#8A93A6;--line:#D3D8CE;--server:#2F4BE8;--server-d:#2238B8;--server-t:#E1E6FD;--danger:#C2412D}
   html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -23,22 +23,22 @@
   .warn{color:var(--danger)}
 </style>
 <div class="card">
-  <div class="brand"><div class="logo"></div><div><b>Вахтёр</b><small>подключение к Hermes</small></div></div>
+  <div class="brand"><div class="logo"></div><div><b>Valet</b><small>подключение к Hermes</small></div></div>
   <h1>Пустить этот телефон к&nbsp;Hermes</h1>
   <p>Ссылка из приглашения. В ней ключ телефона: не пересылайте её другим.</p>
-  <a class="btn" id="go" href="#">Открыть в Вахтёре</a>
+  <a class="btn" id="go" href="#">Открыть в Valet</a>
   <div class="state" id="s">Открываю приложение…</div>
   <div class="alt">
     <h2>Не открылось?</h2>
     <p>Скопируйте ссылку и вставьте её в приложении: Настройки → Мозги → Hermes → <b>Вставить приглашение</b>.</p>
     <div class="link"><code id="l">…</code><button class="copy" id="c">Скопировать</button></div>
-    <p>Нет приложения? Поставьте «Вахтёр» и откройте это приглашение снова.</p>
+    <p>Нет приложения? Поставьте «Valet» и откройте это приглашение снова.</p>
   </div>
 </div>
 <script>
 (function(){
   var t=location.hash.replace(/^#/,'');
-  var u='vahter://connect?url='+encodeURIComponent(location.origin)+'&token='+encodeURIComponent(t);
+  var u='valet://connect?url='+encodeURIComponent(location.origin)+'&token='+encodeURIComponent(t);
   var s=document.getElementById('s'), go=document.getElementById('go'), l=document.getElementById('l'), c=document.getElementById('c');
   if(!t){ s.className='state warn'; s.textContent='В ссылке нет ключа — попросите новое приглашение.'; go.style.opacity=.4; return; }
   go.href=u; l.textContent=u;

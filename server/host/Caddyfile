@@ -1,8 +1,8 @@
-# Caddy перед Hermes: сайт для Вахтёра. Кладётся вместо $WEB/caddy/Caddyfile (site.env)
+# Caddy перед Hermes: сайт для Valet. Кладётся вместо $WEB/caddy/Caddyfile (site.env)
 # (прежний сайт сервера — {$PROXY_HOST}, оставлен как был). Порт 443 держит SNI-роутер (nginx stream), он отдаёт сюда
-# соединения с именем {$VAHTER_HOST}; сертификат Caddy получает сам по TLS-ALPN через тот же порт (http-проверка выключена:
+# соединения с именем {$VALET_HOST}; сертификат Caddy получает сам по TLS-ALPN через тот же порт (http-проверка выключена:
 # 80 наружу закрыт). Ключ API Hermes телефон не знает: Caddy проверяет ключ телефона и подставляет свой.
-# Ключи телефонов пишет навык vahter в $HERMES_HOME/vahter/devices.caddy (примонтировано в /etc/vahter).
+# Ключи телефонов пишет навык valet в $HERMES_HOME/valet/devices.caddy (примонтировано в /etc/valet).
 {
 	https_port 9443
 }
@@ -13,7 +13,7 @@ https://{$PROXY_HOST}:9443 {
 	respond 403
 }
 
-https://{$VAHTER_HOST}:9443 {
+https://{$VALET_HOST}:9443 {
 	bind 127.0.0.1
 	tls {
 		issuer acme {
@@ -24,7 +24,7 @@ https://{$VAHTER_HOST}:9443 {
 		max_size 25MB
 	}
 	log {
-		output file /data/vahter-access.log {
+		output file /data/valet-access.log {
 			roll_size 10MB
 			roll_keep 3
 		}
@@ -37,8 +37,8 @@ https://{$VAHTER_HOST}:9443 {
 		}
 	}
 
-	# Ключи телефонов: по строке на устройство, файл ведёт навык vahter (перезагрузка — systemd path-юнит)
-	import /etc/vahter/devices.caddy
+	# Ключи телефонов: по строке на устройство, файл ведёт навык valet (перезагрузка — systemd path-юнит)
+	import /etc/valet/devices.caddy
 
 	# Только то, что нужно приложению: модели (проверка), чат, задачи и ответы на подтверждения. Остальной API Hermes закрыт.
 	@api {
@@ -60,8 +60,8 @@ https://{$VAHTER_HOST}:9443 {
 		respond 401
 	}
 
-	# Файлы от Hermes для телефона: только папка vahter-out дома Hermes, тем же ключом телефона, только чтение
-	handle /vahter/files/* {
+	# Файлы от Hermes для телефона: только папка valet-out дома Hermes, тем же ключом телефона, только чтение
+	handle /valet/files/* {
 		handle @device {
 			root * /srv
 			file_server {
@@ -71,17 +71,17 @@ https://{$VAHTER_HOST}:9443 {
 		respond 401
 	}
 
-	# Файлы от телефона для Hermes: API Hermes документы не принимает — телефон кладёт файл в vahter-in (vahter-upload.py,
+	# Файлы от телефона для Hermes: API Hermes документы не принимает — телефон кладёт файл в valet-in (valet-upload.py,
 	# только 127.0.0.1), в реплике — путь. Тот же ключ телефона; лимит тела — выше (25 МБ), приёмник режет на 20.
-	handle /vahter/upload/* {
+	handle /valet/upload/* {
 		handle @device {
 			reverse_proxy 127.0.0.1:8650
 		}
 		respond 401
 	}
 
-	# Страница приглашения: ключ в #фрагменте, на сервер не уходит; открывает vahter://connect?url=…&token=…
-	handle /vahter/connect {
+	# Страница приглашения: ключ в #фрагменте, на сервер не уходит; открывает valet://connect?url=…&token=…
+	handle /valet/connect {
 		root * /etc/caddy
 		rewrite * /connect.html
 		file_server

@@ -7,13 +7,13 @@ plugins {
 }
 
 android {
-    namespace = "app.vahter.assistant"
+    namespace = "app.valet.assistant"
     compileSdk {
         version = release(37) { minorApiLevel = 0 }
     }
 
     defaultConfig {
-        applicationId = "app.vahter.assistant"
+        applicationId = "app.valet.assistant"
         minSdk = 33
         // Android 16 (SDK 36). На 37 поднимем вместе с разрешением на локальную сеть.
         targetSdk = 36
@@ -26,16 +26,16 @@ android {
 
     // Выпускная подпись — из local.properties (не в git): ключ лежит вне репозитория. Нет записей — выпускная сборка без подписи.
     val localProps = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
-    // Вариант: vahter.release.keyProps=/путь/к/android.properties — тот же файл, что у Гига Писаря (GIGA_PISAR_RELEASE_*):
+    // Вариант: valet.release.keyProps=/путь/к/android.properties — тот же файл, что у Гига Писаря (GIGA_PISAR_RELEASE_*):
     // подпись одна на оба приложения, поэтому они доверяют друг другу (общий голос), а пароли лежат в одном месте.
-    val keyProps = localProps.getProperty("vahter.release.keyProps")?.let { p -> Properties().apply { file(p).inputStream().use { load(it) } } }
-    val releaseStore = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_FILE") ?: localProps.getProperty("vahter.release.storeFile")
+    val keyProps = localProps.getProperty("valet.release.keyProps")?.let { p -> Properties().apply { file(p).inputStream().use { load(it) } } }
+    val releaseStore = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_FILE") ?: localProps.getProperty("valet.release.storeFile")
     signingConfigs {
         if (releaseStore != null) create("release") {
             storeFile = file(releaseStore)
-            storePassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_PASSWORD") ?: localProps.getProperty("vahter.release.storePassword")
-            keyAlias = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_ALIAS") ?: localProps.getProperty("vahter.release.keyAlias")
-            keyPassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_PASSWORD") ?: localProps.getProperty("vahter.release.keyPassword")
+            storePassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_STORE_PASSWORD") ?: localProps.getProperty("valet.release.storePassword")
+            keyAlias = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_ALIAS") ?: localProps.getProperty("valet.release.keyAlias")
+            keyPassword = keyProps?.getProperty("GIGA_PISAR_RELEASE_KEY_PASSWORD") ?: localProps.getProperty("valet.release.keyPassword")
         }
     }
 
@@ -45,12 +45,12 @@ android {
 
     // Откуда приходят обновления: свой репозиторий на GitHub («владелец/имя»), где лежат update.json и выпуски, подписанные
     // нашим ключом. Пусто — проверка выключена: чужой update.json предложил бы APK с другой подписью, Android его не поставит.
-    val updateRepo = (localProps.getProperty("vahter.update.repo") ?: "").trim()
-    require(updateRepo.isEmpty() || Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+").matches(updateRepo)) { "vahter.update.repo: владелец/имя" }
+    val updateRepo = (localProps.getProperty("valet.update.repo") ?: "").trim()
+    require(updateRepo.isEmpty() || Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+").matches(updateRepo)) { "valet.update.repo: владелец/имя" }
     buildFeatures { buildConfig = true }
     // Отпечатки (SHA-256) подписей наших приложений, с которыми делим голос и модель, через запятую — нужны, когда Писарь
-    // из Google Play (подписывает Google). Приложения с той же подписью, что у Вахтёра, доверенные и без списка.
-    val trustedCerts = (localProps.getProperty("vahter.trusted.certs") ?: "").replace("\"", "").trim()
+    // из Google Play (подписывает Google). Приложения с той же подписью, что у Valet, доверенные и без списка.
+    val trustedCerts = (localProps.getProperty("valet.trusted.certs") ?: "").replace("\"", "").trim()
     defaultConfig { buildConfigField("String", "TRUSTED_CERTS", "\"$trustedCerts\"") }
 
     buildTypes {

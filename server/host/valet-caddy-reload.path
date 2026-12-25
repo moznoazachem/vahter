@@ -1,0 +1,9 @@
+[Unit]
+Description=Valet: reload Caddy when phone keys change
+
+[Path]
+PathChanged=/root/.hermes/valet/devices.caddy
+Unit=valet-caddy-reload.service
+
+[Install]
+WantedBy=multi-user.target
